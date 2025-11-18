@@ -296,7 +296,7 @@ class ArrowWhen:
 
         if self._otherwise_value is None:
             otherwise_native = pa.array(
-                [None] * len(condition_native), type=value_series_native.type
+                len(condition_native) * [None], type=value_series_native.type
             )
             return [
                 value_series._from_native_series(
