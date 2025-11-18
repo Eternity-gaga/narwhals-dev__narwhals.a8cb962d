@@ -51,7 +51,8 @@ class PandasSelectorNamespace:
             ],
         )
 
-    def categorical(self) -> PandasSelector:
+    def categorical(self) ->PandasSelector:
+        """TODO: Implement this function"""
         return self.by_dtype([dtypes.Categorical])
 
     def string(self) -> PandasSelector:
