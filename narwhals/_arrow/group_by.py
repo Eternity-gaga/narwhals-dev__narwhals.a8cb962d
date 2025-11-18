@@ -54,6 +54,14 @@ class ArrowGroupBy:
             namespace=self._df.__narwhals_namespace__(),
             **named_aggs,
         )
+
+        return agg_arrow(
+            self._grouped,
+            exprs,
+            self._keys,
+            output_names,
+            self._df._from_native_frame,
+        )
         output_names: list[str] = copy(self._keys)
         for expr in exprs:
             if expr._output_names is None:
@@ -64,14 +72,6 @@ class ArrowGroupBy:
                 )
                 raise ValueError(msg)
             output_names.extend(expr._output_names)
-
-        return agg_arrow(
-            self._grouped,
-            exprs,
-            self._keys,
-            output_names,
-            self._df._from_native_frame,
-        )
 
     def __iter__(self) -> Iterator[tuple[Any, ArrowDataFrame]]:
         key_values = (
