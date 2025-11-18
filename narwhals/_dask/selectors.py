@@ -116,13 +116,13 @@ class DaskSelector(DaskExpr):
         else:
             return self._to_expr() - other
 
-    def __or__(self: Self, other: DaskSelector | Any) -> DaskSelector | Any:
+    def __or__(self: Self, other: Any | DaskSelector) -> Any | DaskSelector:
         if isinstance(other, DaskSelector):
 
             def call(df: DaskLazyFrame) -> list[dask_expr.Series]:
                 lhs = self._call(df)
                 rhs = other._call(df)
-                return [x for x in lhs if x.name not in {x.name for x in rhs}] + rhs
+                return rhs + [x for x in lhs if x.name not in {x.name for x in rhs}]
 
             return DaskSelector(
                 call,
