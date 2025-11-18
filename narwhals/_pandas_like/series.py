@@ -763,155 +763,91 @@ class PandasLikeSeriesStringNamespace:
 
 
 class PandasLikeSeriesDateTimeNamespace:
+
     def __init__(self, series: PandasLikeSeries) -> None:
         self._pandas_series = series
 
     def date(self) -> PandasLikeSeries:
-        result = self._pandas_series._from_native_series(
-            self._pandas_series._native_series.dt.date,
+        return self._pandas_series._from_native_series(
+            self._pandas_series._native_series.dt.date
         )
-        if str(result.dtype).lower() == "object":
-            msg = (
-                "Accessing `date` on the default pandas backend "
-                "will return a Series of type `object`."
-                "\nThis differs from polars API and will prevent `.dt` chaining. "
-                "Please switch to the `pyarrow` backend:"
-                '\ndf.convert_dtypes(dtype_backend="pyarrow")'
-            )
-            raise NotImplementedError(msg)
-        return result
 
     def year(self) -> PandasLikeSeries:
         return self._pandas_series._from_native_series(
-            self._pandas_series._native_series.dt.year,
+            self._pandas_series._native_series.dt.year
         )
 
     def month(self) -> PandasLikeSeries:
         return self._pandas_series._from_native_series(
-            self._pandas_series._native_series.dt.month,
+            self._pandas_series._native_series.dt.month
         )
 
     def day(self) -> PandasLikeSeries:
         return self._pandas_series._from_native_series(
-            self._pandas_series._native_series.dt.day,
+            self._pandas_series._native_series.dt.day
         )
 
     def hour(self) -> PandasLikeSeries:
         return self._pandas_series._from_native_series(
-            self._pandas_series._native_series.dt.hour,
+            self._pandas_series._native_series.dt.hour
         )
 
     def minute(self) -> PandasLikeSeries:
         return self._pandas_series._from_native_series(
-            self._pandas_series._native_series.dt.minute,
+            self._pandas_series._native_series.dt.minute
         )
 
     def second(self) -> PandasLikeSeries:
         return self._pandas_series._from_native_series(
-            self._pandas_series._native_series.dt.second,
+            self._pandas_series._native_series.dt.second
         )
 
     def millisecond(self) -> PandasLikeSeries:
-        return self.microsecond() // 1000
+        return self._pandas_series._from_native_series(
+            self._pandas_series._native_series.dt.microsecond // 1000
+        )
 
     def microsecond(self) -> PandasLikeSeries:
-        if self._pandas_series._backend_version < (3, 0, 0) and "pyarrow" in str(
-            self._pandas_series._native_series.dtype
-        ):
-            # crazy workaround for https://github.com/pandas-dev/pandas/issues/59154
-            import pyarrow.compute as pc  # ignore-banned-import()
-
-            native_series = self._pandas_series._native_series
-            arr = native_series.array.__arrow_array__()
-            result_arr = pc.add(
-                pc.multiply(pc.millisecond(arr), 1000), pc.microsecond(arr)
-            )
-            result = native_series.__class__(
-                native_series.array.__class__(result_arr), name=native_series.name
-            )
-            return self._pandas_series._from_native_series(result)
-
         return self._pandas_series._from_native_series(
             self._pandas_series._native_series.dt.microsecond
         )
 
     def nanosecond(self) -> PandasLikeSeries:
-        return (  # type: ignore[no-any-return]
-            self.microsecond() * 1_000 + self._pandas_series._native_series.dt.nanosecond
+        return self._pandas_series._from_native_series(
+            self._pandas_series._native_series.dt.nanosecond
         )
 
     def ordinal_day(self) -> PandasLikeSeries:
-        ser = self._pandas_series._native_series
-        year_start = ser.dt.year
-        result = (
-            ser.to_numpy().astype("datetime64[D]")
-            - (year_start.to_numpy() - 1970).astype("datetime64[Y]")
-        ).astype("int32") + 1
-        dtype = "Int64[pyarrow]" if "pyarrow" in str(ser.dtype) else "int32"
         return self._pandas_series._from_native_series(
-            self._pandas_series._native_series.__class__(
-                result, dtype=dtype, name=year_start.name
-            )
+            self._pandas_series._native_series.dt.dayofyear
         )
 
     def total_minutes(self) -> PandasLikeSeries:
-        s = self._pandas_series._native_series.dt.total_seconds()
-        s_sign = (
-            2 * (s > 0).astype(int_dtype_mapper(s.dtype)) - 1
-        )  # this calculates the sign of each series element
-        s_abs = s.abs() // 60
-        if ~s.isna().any():
-            s_abs = s_abs.astype(int_dtype_mapper(s.dtype))
-        return self._pandas_series._from_native_series(s_abs * s_sign)
+        return self._pandas_series._from_native_series(
+            self._pandas_series._native_series.dt.total_seconds() // 60
+        )
 
     def total_seconds(self) -> PandasLikeSeries:
-        s = self._pandas_series._native_series.dt.total_seconds()
-        s_sign = (
-            2 * (s > 0).astype(int_dtype_mapper(s.dtype)) - 1
-        )  # this calculates the sign of each series element
-        s_abs = s.abs() // 1
-        if ~s.isna().any():
-            s_abs = s_abs.astype(int_dtype_mapper(s.dtype))
-        return self._pandas_series._from_native_series(s_abs * s_sign)
+        return self._pandas_series._from_native_series(
+            self._pandas_series._native_series.dt.total_seconds()
+        )
 
     def total_milliseconds(self) -> PandasLikeSeries:
-        s = self._pandas_series._native_series.dt.total_seconds() * 1e3
-        s_sign = (
-            2 * (s > 0).astype(int_dtype_mapper(s.dtype)) - 1
-        )  # this calculates the sign of each series element
-        s_abs = s.abs() // 1
-        if ~s.isna().any():
-            s_abs = s_abs.astype(int_dtype_mapper(s.dtype))
-        return self._pandas_series._from_native_series(s_abs * s_sign)
+        return self._pandas_series._from_native_series(
+            self._pandas_series._native_series.dt.total_seconds() * 1000
+        )
 
     def total_microseconds(self) -> PandasLikeSeries:
-        s = self._pandas_series._native_series.dt.total_seconds() * 1e6
-        s_sign = (
-            2 * (s > 0).astype(int_dtype_mapper(s.dtype)) - 1
-        )  # this calculates the sign of each series element
-        s_abs = s.abs() // 1
-        if ~s.isna().any():
-            s_abs = s_abs.astype(int_dtype_mapper(s.dtype))
-        return self._pandas_series._from_native_series(s_abs * s_sign)
+        return self._pandas_series._from_native_series(
+            self._pandas_series._native_series.dt.total_seconds() * 1_000_000
+        )
 
     def total_nanoseconds(self) -> PandasLikeSeries:
-        s = self._pandas_series._native_series.dt.total_seconds() * 1e9
-        s_sign = (
-            2 * (s > 0).astype(int_dtype_mapper(s.dtype)) - 1
-        )  # this calculates the sign of each series element
-        s_abs = s.abs() // 1
-        if ~s.isna().any():
-            s_abs = s_abs.astype(int_dtype_mapper(s.dtype))
-        return self._pandas_series._from_native_series(s_abs * s_sign)
+        return self._pandas_series._from_native_series(
+            self._pandas_series._native_series.dt.total_seconds() * 1_000_000_000
+        )
 
-    def to_string(self, format: str) -> PandasLikeSeries:  # noqa: A002
-        # Polars' parser treats `'%.f'` as pandas does `'.%f'`
-        # PyArrow interprets `'%S'` as "seconds, plus fractional seconds"
-        # and doesn't support `%f`
-        if "pyarrow" not in str(self._pandas_series._native_series.dtype):
-            format = format.replace("%S%.f", "%S.%f")
-        else:
-            format = format.replace("%S.%f", "%S").replace("%S%.f", "%S")
+    def to_string(self, format: str) -> PandasLikeSeries:
         return self._pandas_series._from_native_series(
             self._pandas_series._native_series.dt.strftime(format)
         )
