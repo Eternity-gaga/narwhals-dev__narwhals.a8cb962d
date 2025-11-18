@@ -56,13 +56,6 @@ class ArrowGroupBy:
         )
         output_names: list[str] = copy(self._keys)
         for expr in exprs:
-            if expr._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in group_by.agg.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
-                )
-                raise ValueError(msg)
             output_names.extend(expr._output_names)
 
         return agg_arrow(
