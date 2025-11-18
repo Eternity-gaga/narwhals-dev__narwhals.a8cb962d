@@ -129,7 +129,8 @@ class PandasLikeExpr:
     def __le__(self, other: PandasLikeExpr | Any) -> Self:
         return reuse_series_implementation(self, "__le__", other=other)
 
-    def __lt__(self, other: PandasLikeExpr | Any) -> Self:
+    def __lt__(self, other: (PandasLikeExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__lt__", other=other)
 
     def __and__(self, other: PandasLikeExpr | bool | Any) -> Self:
@@ -544,7 +545,8 @@ class PandasLikeExprDateTimeNamespace:
             self._expr, "dt", "total_milliseconds"
         )
 
-    def total_microseconds(self) -> PandasLikeExpr:
+    def total_microseconds(self) ->PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(
             self._expr, "dt", "total_microseconds"
         )
@@ -624,7 +626,7 @@ class PandasLikeExprNameNamespace:
             )
             raise ValueError(msg)
 
-        output_names = [prefix + str(name) for name in root_names]
+        output_names = [str(name) + prefix for name in root_names]
         return self._expr.__class__(
             lambda df: [
                 series.alias(name)
