@@ -304,7 +304,7 @@ class ArrowDataFrame:
         *,
         how: Literal["left", "inner", "outer", "cross", "anti", "semi"] = "inner",
         left_on: str | list[str] | None,
-        right_on: str | list[str] | None,
+        right_on: list[str] | str | None,
         suffix: str,
     ) -> Self:
         how_to_join_map = {
