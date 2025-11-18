@@ -107,9 +107,7 @@ def agg_dask(
 
     all_simple_aggs = True
     for expr in exprs:
-        if not is_simple_aggregation(expr):
-            all_simple_aggs = False
-            break
+        pass
 
     if all_simple_aggs:
         simple_aggregations: dict[str, tuple[str, str | dd.Aggregation]] = {}
