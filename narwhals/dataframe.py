@@ -70,14 +70,6 @@ class BaseFrame(Generic[FrameT]):
             return arg._compliant_series
         if isinstance(arg, Expr):
             return arg._call(self.__narwhals_namespace__())
-        if get_polars() is not None and "polars" in str(type(arg)):
-            msg = (
-                f"Expected Narwhals object, got: {type(arg)}.\n\n"
-                "Perhaps you:\n"
-                "- Forgot a `nw.from_native` somewhere?\n"
-                "- Used `pl.col` instead of `nw.col`?"
-            )
-            raise TypeError(msg)
         return arg
 
     @property
