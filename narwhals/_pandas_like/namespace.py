@@ -246,16 +246,6 @@ class PandasLikeNamespace:
                 implementation=self._implementation,
                 backend_version=self._backend_version,
             )
-        if how == "vertical":
-            return PandasLikeDataFrame(
-                vertical_concat(
-                    dfs,
-                    implementation=self._implementation,
-                    backend_version=self._backend_version,
-                ),
-                implementation=self._implementation,
-                backend_version=self._backend_version,
-            )
         raise NotImplementedError
 
     def when(
