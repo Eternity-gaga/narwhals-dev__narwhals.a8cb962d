@@ -54,13 +54,6 @@ class PandasLikeGroupBy:
         *aggs: IntoPandasLikeExpr,
         **named_aggs: IntoPandasLikeExpr,
     ) -> PandasLikeDataFrame:
-        exprs = parse_into_exprs(
-            *aggs,
-            namespace=self._df.__narwhals_namespace__(),
-            **named_aggs,
-        )
-        implementation: Implementation = self._df._implementation
-        output_names: list[str] = copy(self._keys)
         for expr in exprs:
             if expr._output_names is None:
                 msg = (
@@ -70,6 +63,11 @@ class PandasLikeGroupBy:
                 )
                 raise ValueError(msg)
             output_names.extend(expr._output_names)
+        exprs = parse_into_exprs(
+            *aggs,
+            namespace=self._df.__narwhals_namespace__(),
+            **named_aggs,
+        )
 
         return agg_pandas(
             self._grouped,
@@ -82,6 +80,8 @@ class PandasLikeGroupBy:
             backend_version=self._df._backend_version,
             native_namespace=self._df.__native_namespace__(),
         )
+        output_names: list[str] = copy(self._keys)
+        implementation: Implementation = self._df._implementation
 
     def _from_native_frame(self, df: PandasLikeDataFrame) -> PandasLikeDataFrame:
         from narwhals._pandas_like.dataframe import PandasLikeDataFrame
