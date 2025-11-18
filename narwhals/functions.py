@@ -150,7 +150,7 @@ def concat(
 def new_series(
     name: str,
     values: Any,
-    dtype: DType | type[DType] | None = None,
+    dtype: DType | None = None,
     *,
     native_namespace: ModuleType,
 ) -> Series:
