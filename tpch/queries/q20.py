@@ -15,7 +15,6 @@ def query(
     var1 = datetime(1994, 1, 1)
     var2 = datetime(1995, 1, 1)
     var3 = "CANADA"
-    var4 = "forest"
 
     query1 = (
         lineitem_ds.filter(nw.col("l_shipdate").is_between(var1, var2, closed="left"))
