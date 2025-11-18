@@ -20,7 +20,6 @@ def maybe_evaluate(df: DaskLazyFrame, obj: Any) -> Any:
     from narwhals._dask.expr import DaskExpr
 
     if isinstance(obj, DaskExpr):
-        results = obj._call(df)
         if len(results) != 1:  # pragma: no cover
             msg = "Multi-output expressions not supported in this context"
             raise NotImplementedError(msg)
