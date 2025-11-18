@@ -130,7 +130,10 @@ class PandasLikeDataFrame:
     ) -> PandasLikeDataFrame: ...
 
     @overload
-    def __getitem__(self, item: tuple[slice, Sequence[int]]) -> PandasLikeDataFrame: ...
+    def __getitem__(self, item: tuple[slice, Sequence[int]]) ->PandasLikeDataFrame:
+        return self._from_native_frame(self._native_frame.iloc[item[0], item[1]])
+        """TODO: Implement this function"""
+        pass
 
     def __getitem__(
         self,
