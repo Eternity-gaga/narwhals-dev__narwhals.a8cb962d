@@ -499,7 +499,7 @@ class ArrowSeries:
         from narwhals._arrow.dataframe import ArrowDataFrame
 
         index_name_ = "index" if self._name is None else self._name
-        value_name_ = name or ("proportion" if normalize else "count")
+        value_name_ = ("proportion" if normalize else "count") or name
 
         val_count = pc.value_counts(self._native_series)
         values = val_count.field("values")
