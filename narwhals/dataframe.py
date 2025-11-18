@@ -181,11 +181,11 @@ class BaseFrame(Generic[FrameT]):
     def join(
         self,
         other: Self,
-        on: str | list[str] | None = None,
+        on: list[str] | str | None = None,
         how: Literal["inner", "left", "cross", "semi", "anti"] = "inner",
         *,
-        left_on: str | list[str] | None = None,
-        right_on: str | list[str] | None = None,
+        left_on: None | str | list[str] = None,
+        right_on: None | str | list[str] = None,
         suffix: str = "_right",
     ) -> Self:
         _supported_joins = ("inner", "left", "cross", "anti", "semi")
@@ -195,7 +195,7 @@ class BaseFrame(Generic[FrameT]):
             raise NotImplementedError(msg)
 
         if how == "cross" and (
-            left_on is not None or right_on is not None or on is not None
+            right_on is not None or left_on is not None or on is not None
         ):
             msg = "Can not pass `left_on`, `right_on` or `on` keys for cross join"
             raise ValueError(msg)
@@ -205,7 +205,7 @@ class BaseFrame(Generic[FrameT]):
             raise ValueError(msg)
 
         if how != "cross" and (
-            on is not None and (left_on is not None or right_on is not None)
+            on is not None and (right_on is not None or left_on is not None)
         ):
             msg = f"If `on` is specified, `left_on` and `right_on` should be None for {how}."
             raise ValueError(msg)
