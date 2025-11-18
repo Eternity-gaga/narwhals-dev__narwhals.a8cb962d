@@ -65,11 +65,4 @@ class DuckDBInterchangeFrame:
                     self._native_frame.columns, self._native_frame.types
                 )
             }
-
-        msg = (  # pragma: no cover
-            f"Attribute {attr} is not supported for metadata-only dataframes.\n\n"
-            "If you would like to see this kind of object better supported in "
-            "Narwhals, please open a feature request "
-            "at https://github.com/narwhals-dev/narwhals/issues."
-        )
-        raise NotImplementedError(msg)  # pragma: no cover
+        raise NotImplementedError(msg)
