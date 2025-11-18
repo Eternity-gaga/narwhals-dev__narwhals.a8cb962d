@@ -124,12 +124,17 @@ def _is_iterable(arg: Any | Iterable[Any]) -> bool:
     return isinstance(arg, Iterable) and not isinstance(arg, (str, bytes, Series))
 
 
-def parse_version(version: Sequence[str | int]) -> tuple[int, ...]:
+def parse_version(version: Sequence[str | int]) ->tuple[int, ...]:
     """Simple version parser; split into a tuple of ints for comparison."""
-    # lifted from Polars
-    if isinstance(version, str):  # pragma: no cover
-        version = version.split(".")
-    return tuple(int(re.sub(r"\D", "", str(v))) for v in version)
+    result = []
+    for component in version:
+        str_component = str(component)
+        # Split on any non-digit character
+        parts = re.split(r'[^0-9]', str_component)
+        for part in parts:
+            if part:  # Skip empty strings from split
+                result.append(int(part))
+    return tuple(result)
 
 
 def isinstance_or_issubclass(obj: Any, cls: Any) -> bool:
