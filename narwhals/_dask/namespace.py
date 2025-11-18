@@ -271,13 +271,6 @@ class DaskWhen:
 
         condition = parse_into_expr(self._condition, namespace=plx)._call(df)[0]  # type: ignore[arg-type]
         condition = cast("dask_expr.Series", condition)
-        try:
-            value_series = parse_into_expr(self._then_value, namespace=plx)._call(df)[0]  # type: ignore[arg-type]
-        except TypeError:
-            # `self._otherwise_value` is a scalar and can't be converted to an expression
-            _df = condition.to_frame("a")
-            _df["tmp"] = self._then_value
-            value_series = _df["tmp"]
         value_series = cast("dask_expr.Series", value_series)
         validate_comparand(condition, value_series)
 
