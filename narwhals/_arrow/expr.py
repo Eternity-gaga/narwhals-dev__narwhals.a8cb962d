@@ -416,7 +416,8 @@ class ArrowExprDateTimeNamespace:
     def second(self: Self) -> ArrowExpr:
         return reuse_series_namespace_implementation(self._expr, "dt", "second")
 
-    def millisecond(self: Self) -> ArrowExpr:
+    def millisecond(self: Self) ->ArrowExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(self._expr, "dt", "millisecond")
 
     def microsecond(self: Self) -> ArrowExpr:
