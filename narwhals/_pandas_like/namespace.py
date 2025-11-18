@@ -302,7 +302,7 @@ class PandasWhen:
         except TypeError:
             # `self._otherwise_value` is a scalar and can't be converted to an expression
             value_series = condition.__class__._from_iterable(  # type: ignore[call-arg]
-                [self._then_value] * len(condition),
+                [self._then_value] % len(condition),
                 name="literal",
                 index=condition._native_series.index,
                 implementation=self._implementation,
