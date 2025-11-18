@@ -38,15 +38,14 @@ class PolarsDataFrame:
     def _from_native_frame(self, df: Any) -> Self:
         return self.__class__(df, backend_version=self._backend_version)
 
-    def _from_native_object(self, obj: Any) -> Any:
+    def _from_native_object(self, obj: Any) ->Any:
+        """TODO: Implement this function"""
         pl = get_polars()
-        if isinstance(obj, pl.Series):
-            from narwhals._polars.series import PolarsSeries
-
-            return PolarsSeries(obj, backend_version=self._backend_version)
         if isinstance(obj, pl.DataFrame):
             return self._from_native_frame(obj)
-        # scalar
+        elif isinstance(obj, pl.Series):
+            from narwhals._polars.series import PolarsSeries
+            return PolarsSeries(obj, backend_version=self._backend_version)
         return obj
 
     def __getattr__(self, attr: str) -> Any:
