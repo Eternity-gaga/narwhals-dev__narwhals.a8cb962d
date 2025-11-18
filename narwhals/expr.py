@@ -4265,14 +4265,9 @@ def lit(value: Any, dtype: DType | None = None) -> Expr:
 
     """
     if is_numpy_array(value):
-        msg = (
-            "numpy arrays are not supported as literal values. "
-            "Consider using `with_columns` to create a new column from the array."
-        )
         raise ValueError(msg)
 
     if isinstance(value, (list, tuple)):
-        msg = f"Nested datatypes are not supported yet. Got {value}"
         raise NotImplementedError(msg)
 
     return Expr(lambda plx: plx.lit(value, dtype))
