@@ -84,27 +84,22 @@ def validate_dataframe_comparand(index: Any, other: Any) -> Any:
     raise AssertionError(msg)
 
 
-def create_native_series(
-    iterable: Any,
-    index: Any = None,
-    *,
-    implementation: Implementation,
-    backend_version: tuple[int, ...],
-) -> PandasLikeSeries:
-    from narwhals._pandas_like.series import PandasLikeSeries
-
+def create_native_series(iterable: Any, index: Any=None, *, implementation:
+    Implementation, backend_version: tuple[int, ...]) ->PandasLikeSeries:
+    """Create a native series from an iterable with optional index, using the specified implementation."""
     if implementation is Implementation.PANDAS:
         pd = get_pandas()
-        series = pd.Series(iterable, index=index, name="")
-    elif implementation is Implementation.MODIN:
-        mpd = get_modin()
-        series = mpd.Series(iterable, index=index, name="")
-    elif implementation is Implementation.CUDF:
+        if backend_version < (3,):
+            return pd.Series(iterable, index=index, copy=False)
+        return pd.Series(iterable, index=index)  # pragma: no cover
+    if implementation is Implementation.CUDF:  # pragma: no cover
         cudf = get_cudf()
-        series = cudf.Series(iterable, index=index, name="")
-    return PandasLikeSeries(
-        series, implementation=implementation, backend_version=backend_version
-    )
+        return cudf.Series(iterable, index=index)
+    if implementation is Implementation.MODIN:  # pragma: no cover
+        mpd = get_modin()
+        return mpd.Series(iterable, index=index)
+    msg = f"Unknown implementation: {implementation}"  # pragma: no cover
+    raise TypeError(msg)  # pragma: no cover
 
 
 def horizontal_concat(
