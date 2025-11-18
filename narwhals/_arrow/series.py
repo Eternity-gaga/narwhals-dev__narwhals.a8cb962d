@@ -310,7 +310,8 @@ class ArrowSeries:
     def name(self) -> str:
         return self._name
 
-    def __narwhals_series__(self) -> Self:
+    def __narwhals_series__(self) ->Self:
+        """TODO: Implement this function"""
         return self
 
     @overload
