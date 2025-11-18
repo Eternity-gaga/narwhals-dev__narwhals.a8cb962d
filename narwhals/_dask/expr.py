@@ -300,7 +300,8 @@ class DaskExpr:
             returns_scalar=False,
         )
 
-    def __gt__(self, other: DaskExpr) -> Self:
+    def __gt__(self, other: DaskExpr) ->Self:
+        """TODO: Implement this function"""
         return self._from_call(
             lambda _input, other: _input.__gt__(other),
             "__gt__",
