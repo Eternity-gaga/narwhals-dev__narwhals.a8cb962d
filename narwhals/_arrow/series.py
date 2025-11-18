@@ -707,7 +707,9 @@ class ArrowSeries:
         yield from self._native_series.__iter__()
 
     @property
+    @property
     def shape(self) -> tuple[int]:
+        """Return the shape of the series as a tuple (length,)"""
         return (len(self._native_series),)
 
     @property
