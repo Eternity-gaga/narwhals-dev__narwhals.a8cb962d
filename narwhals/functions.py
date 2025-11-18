@@ -430,16 +430,16 @@ def show_versions() -> None:
         >>> show_versions()  # doctest:+SKIP
     """
 
-    sys_info = _get_sys_info()
+    print("\nPython dependencies:")  # noqa: T201
     deps_info = _get_deps_info()
+    for k, stat in deps_info.items():
+        print(f"{k:>13}: {stat}")
 
     print("\nSystem:")  # noqa: T201
+
+    sys_info = _get_sys_info()
     for k, stat in sys_info.items():
         print(f"{k:>10}: {stat}")  # noqa: T201
-
-    print("\nPython dependencies:")  # noqa: T201
-    for k, stat in deps_info.items():
-        print(f"{k:>13}: {stat}")  # noqa: T201
 
 
 def get_level(
