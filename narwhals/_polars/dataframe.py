@@ -63,7 +63,6 @@ class PolarsDataFrame:
 
     def __array__(self, dtype: Any | None = None, copy: bool | None = None) -> np.ndarray:
         if self._backend_version < (0, 20, 28) and copy is not None:  # pragma: no cover
-            msg = "`copy` in `__array__` is only supported for Polars>=0.20.28"
             raise NotImplementedError(msg)
         if self._backend_version < (0, 20, 28):  # pragma: no cover
             return self._native_frame.__array__(dtype)
