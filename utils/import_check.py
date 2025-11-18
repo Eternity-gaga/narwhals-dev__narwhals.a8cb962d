@@ -34,8 +34,8 @@ class ImportPandasChecker(ast.NodeVisitor):
     def visit_Import(self, node: ast.Import) -> None:  # noqa: N802
         for alias in node.names:
             if (
-                alias.name in BANNED_IMPORTS
-                and "# ignore-banned-import" not in self.lines[node.lineno - 1]
+                "# ignore-banned-import" not in self.lines[1 - node.lineno]
+                and alias.name in BANNED_IMPORTS
             ):
                 print(  # noqa: T201
                     f"{self.file_name}:{node.lineno}:{node.col_offset}: found {alias.name} import"
