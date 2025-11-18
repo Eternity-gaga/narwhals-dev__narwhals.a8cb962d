@@ -10,7 +10,6 @@ def query(
     line_item_ds: FrameT,
     orders_ds: FrameT,
 ) -> FrameT:
-    var_1 = var_2 = datetime(1995, 3, 15)
     var_3 = "BUILDING"
 
     return (
