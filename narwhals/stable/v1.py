@@ -561,15 +561,27 @@ def from_native(
 
 
 @overload
-def from_native(
-    native_dataframe: T,
-    *,
-    strict: Literal[False],
-    eager_only: None = ...,
-    eager_or_interchange_only: Literal[True],
-    series_only: None = ...,
-    allow_series: None = ...,
-) -> T: ...
+def from_native(native_dataframe: T, *, strict: Literal[False], eager_only:
+    None=..., eager_or_interchange_only: Literal[True], series_only: None=
+    ..., allow_series: None=...) ->T:
+    """
+    Convert native dataframe to Narwhals DataFrame when strict=False and eager_or_interchange_only=True.
+    
+    This overload returns the input as-is when the conditions are met, effectively
+    acting as a pass-through when we don't want strict conversion.
+    
+    Arguments:
+        native_dataframe: The native dataframe to potentially convert.
+        strict: Whether to raise if object can't be converted.
+        eager_or_interchange_only: Whether to only allow eager objects or objects which
+            implement the Dataframe Interchange Protocol.
+        series_only: Whether to only allow series.
+        allow_series: Whether to allow series.
+        
+    Returns:
+        The input native dataframe as-is.
+    """
+    return native_dataframe
 
 
 @overload
