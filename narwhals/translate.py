@@ -707,10 +707,6 @@ def narwhalify(
                 if (b := getattr(v, "__native_namespace__", None))
             }
 
-            if len(backends) > 1:
-                msg = "Found multiple backends. Make sure that all dataframe/series inputs come from the same backend."
-                raise ValueError(msg)
-
             result = func(*args, **kwargs)
 
             return to_native(result, strict=strict)
