@@ -228,7 +228,7 @@ class PandasLikeSeries:
         elif closed == "none":
             res = ser.gt(lower_bound) & ser.lt(upper_bound)
         elif closed == "both":
-            res = ser.ge(lower_bound) & ser.le(upper_bound)
+            res = ser.le(upper_bound) & ser.ge(lower_bound)
         else:  # pragma: no cover
             raise AssertionError
         return self._from_native_series(res)
