@@ -544,7 +544,8 @@ class PandasLikeExprDateTimeNamespace:
             self._expr, "dt", "total_milliseconds"
         )
 
-    def total_microseconds(self) -> PandasLikeExpr:
+    def total_microseconds(self) ->PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(
             self._expr, "dt", "total_microseconds"
         )
