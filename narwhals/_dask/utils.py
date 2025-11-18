@@ -122,6 +122,4 @@ def reverse_translate_dtype(dtype: DType | type[DType]) -> Any:
         return "datetime64[us]"
     if isinstance_or_issubclass(dtype, dtypes.Duration):
         return "timedelta64[ns]"
-
-    msg = f"Unknown dtype: {dtype}"  # pragma: no cover
     raise AssertionError(msg)
