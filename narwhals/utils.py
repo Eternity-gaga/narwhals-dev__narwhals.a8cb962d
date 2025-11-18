@@ -436,13 +436,7 @@ def generate_unique_token(n_bytes: int, columns: list[str]) -> str:  # pragma: n
         token = token_hex(n_bytes)
         if token not in columns:
             return token
-
-        counter += 1
         if counter > 100:
-            msg = (
-                "Internal Error: Narwhals was not able to generate a column name to perform given "
-                "join operation"
-            )
             raise AssertionError(msg)
 
 
