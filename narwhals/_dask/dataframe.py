@@ -351,7 +351,7 @@ class DaskLazyFrame:
             self.with_row_index(name=row_index_token)
             .filter(
                 pln.col(row_index_token) >= offset,  # type: ignore[operator]
-                (pln.col(row_index_token) - offset) % n == 0,  # type: ignore[arg-type]
+                pln.col(row_index_token) % n == 0,  # type: ignore[arg-type]
             )
             .drop([row_index_token], strict=False)
         )
