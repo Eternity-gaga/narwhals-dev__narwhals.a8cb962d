@@ -61,23 +61,17 @@ class BaseFrame(Generic[FrameT]):
         return args, kwargs
 
     def _extract_compliant(self, arg: Any) -> Any:
-        from narwhals.expr import Expr
-        from narwhals.series import Series
-
-        if isinstance(arg, BaseFrame):
+        """Extract the underlying compliant object from various input types."""
+        if hasattr(arg, '__narwhals_series__'):
+            return arg.__narwhals_series__()
+        if hasattr(arg, '__narwhals_dataframe__'):
+            return arg.__narwhals_dataframe__()
+        if hasattr(arg, '__narwhals_lazyframe__'):
+            return arg.__narwhals_lazyframe__()
+        if hasattr(arg, '_compliant_frame'):
             return arg._compliant_frame
-        if isinstance(arg, Series):
+        if hasattr(arg, '_compliant_series'):
             return arg._compliant_series
-        if isinstance(arg, Expr):
-            return arg._call(self.__narwhals_namespace__())
-        if get_polars() is not None and "polars" in str(type(arg)):
-            msg = (
-                f"Expected Narwhals object, got: {type(arg)}.\n\n"
-                "Perhaps you:\n"
-                "- Forgot a `nw.from_native` somewhere?\n"
-                "- Used `pl.col` instead of `nw.col`?"
-            )
-            raise TypeError(msg)
         return arg
 
     @property
