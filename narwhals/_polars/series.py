@@ -176,9 +176,7 @@ class PolarsSeries:
             result = self._native_series.to_dummies(separator=separator)
             result = result.select(result.columns[int(drop_first) :])
         else:
-            result = self._native_series.to_dummies(
-                separator=separator, drop_first=drop_first
-            )
+            pass
 
         return PolarsDataFrame(result, backend_version=self._backend_version)
 
