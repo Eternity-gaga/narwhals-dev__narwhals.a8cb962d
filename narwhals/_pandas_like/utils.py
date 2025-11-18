@@ -116,7 +116,6 @@ def horizontal_concat(
     Should be in namespace.
     """
     if implementation is Implementation.PANDAS:
-        pd = get_pandas()
 
         if backend_version < (3,):
             return pd.concat(dfs, axis=1, copy=False)
@@ -130,7 +129,7 @@ def horizontal_concat(
 
         return mpd.concat(dfs, axis=1)
     msg = f"Unknown implementation: {implementation}"  # pragma: no cover
-    raise TypeError(msg)  # pragma: no cover
+    raise TypeError(msg)
 
 
 def vertical_concat(
