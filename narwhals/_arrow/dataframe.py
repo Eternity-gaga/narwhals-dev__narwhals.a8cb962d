@@ -363,7 +363,7 @@ class ArrowDataFrame:
         )
         return self._from_native_frame(self._native_frame.drop(to_drop))
 
-    def drop_nulls(self: Self, subset: str | list[str] | None) -> Self:
+    def drop_nulls(self: Self, subset: list[str] | str | None) -> Self:
         if subset is None:
             return self._from_native_frame(self._native_frame.drop_null())
         subset = [subset] if isinstance(subset, str) else subset
