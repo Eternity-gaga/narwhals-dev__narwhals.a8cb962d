@@ -131,7 +131,7 @@ class ArrowSelector(ArrowExpr):
         else:
             return self._to_expr() | other
 
-    def __and__(self: Self, other: Self | Any) -> ArrowSelector | Any:
+    def __and__(self: Self, other: Self | Any) -> Any | ArrowSelector:
         if isinstance(other, ArrowSelector):
 
             def call(df: ArrowDataFrame) -> list[ArrowSeries]:
