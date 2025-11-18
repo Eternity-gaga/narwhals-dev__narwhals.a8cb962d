@@ -1492,7 +1492,7 @@ class Expr:
         return self.__class__(lambda plx: self._call(plx).is_first_distinct())
 
     def is_last_distinct(self) -> Self:
-        r"""Return a boolean mask indicating the last occurrence of each distinct value.
+        """Return a boolean mask indicating the last occurrence of each distinct value.
 
         Examples:
             >>> import narwhals as nw
