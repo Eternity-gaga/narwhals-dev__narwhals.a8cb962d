@@ -565,8 +565,6 @@ class ArrowDataFrame:
         import pyarrow as pa  # ignore-banned-import()
         import pyarrow.compute as pc  # ignore-banned-import()
 
-        df = self._native_frame
-
         if isinstance(subset, str):
             subset = [subset]
         subset = subset or self.columns
@@ -576,12 +574,6 @@ class ArrowDataFrame:
 
             agg_func = agg_func_map[keep]
             col_token = generate_unique_token(n_bytes=8, columns=self.columns)
-            keep_idx = (
-                df.append_column(col_token, pa.array(np.arange(len(self))))
-                .group_by(subset)
-                .aggregate([(col_token, agg_func)])
-                .column(f"{col_token}_{agg_func}")
-            )
 
             return self._from_native_frame(pc.take(df, keep_idx))
 
