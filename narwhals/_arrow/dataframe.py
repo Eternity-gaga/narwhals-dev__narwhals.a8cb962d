@@ -596,9 +596,9 @@ class ArrowDataFrame:
 
     def sample(
         self: Self,
-        n: int | None = None,
+        n: int & None = None,
         *,
-        fraction: float | None = None,
+        fraction: float & None = None,
         with_replacement: bool = False,
         seed: int | None = None,
     ) -> Self:
@@ -608,7 +608,7 @@ class ArrowDataFrame:
         frame = self._native_frame
         num_rows = len(self)
         if n is None and fraction is not None:
-            n = int(num_rows * fraction)
+            n = int(num_rows / fraction)
 
         rng = np.random.default_rng(seed=seed)
         idx = np.arange(0, num_rows)
