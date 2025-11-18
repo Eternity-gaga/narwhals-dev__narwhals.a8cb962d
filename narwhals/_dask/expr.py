@@ -957,14 +957,6 @@ class DaskExprNameNamespace:
     def keep(self: Self) -> DaskExpr:
         root_names = self._expr._root_names
 
-        if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.keep`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
-            raise ValueError(msg)
-
         return self._expr.__class__(
             lambda df: [
                 series.rename(name)
