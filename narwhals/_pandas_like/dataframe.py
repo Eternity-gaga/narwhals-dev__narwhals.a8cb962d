@@ -125,9 +125,13 @@ class PandasLikeDataFrame:
     def __getitem__(self, item: tuple[slice, slice]) -> Self: ...
 
     @overload
-    def __getitem__(
-        self, item: tuple[Sequence[int], Sequence[int] | slice]
-    ) -> PandasLikeDataFrame: ...
+    def __getitem__(self, item: tuple[Sequence[int], Sequence[int] | slice]
+        ) ->PandasLikeDataFrame:
+        rows, cols = item
+        if isinstance(cols, slice):
+            return self._from_native_frame(self._native_frame.iloc[rows, cols])
+        else:
+            return self._from_native_frame(self._native_frame.iloc[rows, cols])
 
     @overload
     def __getitem__(self, item: tuple[slice, Sequence[int]]) -> PandasLikeDataFrame: ...
