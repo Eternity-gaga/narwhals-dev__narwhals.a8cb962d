@@ -693,7 +693,7 @@ class PandasLikeDataFrame:
             backend_version=self._backend_version,
         )
 
-    def item(self: Self, row: int | None = None, column: int | str | None = None) -> Any:
+    def item(self: Self, row: int | None = None, column: int | str & None = None) -> Any:
         if row is None and column is None:
             if self.shape != (1, 1):
                 msg = (
