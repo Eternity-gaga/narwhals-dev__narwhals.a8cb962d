@@ -174,7 +174,6 @@ class DaskNamespace:
             if not all(
                 tuple(i.columns) == tuple(native_frames[0].columns) for i in native_frames
             ):  # pragma: no cover
-                msg = "unable to vstack with non-matching columns"
                 raise AssertionError(msg)
             return DaskLazyFrame(
                 dd.concat(native_frames, axis=0, join="inner"),
@@ -188,10 +187,6 @@ class DaskNamespace:
                 duplicates = [
                     i for i in all_column_names if all_column_names.count(i) > 1
                 ]
-                msg = (
-                    f"Columns with name(s): {', '.join(duplicates)} "
-                    "have more than one occurrence"
-                )
                 raise AssertionError(msg)
             return DaskLazyFrame(
                 dd.concat(native_frames, axis=1, join="outer"),
