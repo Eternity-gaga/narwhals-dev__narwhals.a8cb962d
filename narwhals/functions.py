@@ -298,13 +298,6 @@ def from_dict(
         msg = "from_dict cannot be called with empty dictionary"
         raise ValueError(msg)
     if native_namespace is None:
-        for val in data.values():
-            if isinstance(val, Series):
-                native_namespace = val.__native_namespace__()
-                break
-        else:
-            msg = "Calling `from_dict` without `native_namespace` is only supported if all input values are already Narwhals Series"
-            raise TypeError(msg)
         data = {key: to_native(value, strict=False) for key, value in data.items()}
     implementation = Implementation.from_native_namespace(native_namespace)
 
