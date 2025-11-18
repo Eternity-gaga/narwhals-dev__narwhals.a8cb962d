@@ -177,7 +177,8 @@ class PandasLikeExpr:
     def __pow__(self, other: PandasLikeExpr | Any) -> Self:
         return reuse_series_implementation(self, "__pow__", other=other)
 
-    def __rpow__(self, other: Any) -> Self:
+    def __rpow__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__rpow__", other=other)
 
     def __mod__(self, other: PandasLikeExpr | Any) -> Self:
