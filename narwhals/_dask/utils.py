@@ -83,7 +83,7 @@ def validate_comparand(lhs: dask_expr.Series, rhs: dask_expr.Series) -> None:
         raise RuntimeError(msg)
 
 
-def reverse_translate_dtype(dtype: DType | type[DType]) -> Any:
+def reverse_translate_dtype(dtype: type[DType] | DType) -> Any:
     from narwhals import dtypes
 
     if isinstance_or_issubclass(dtype, dtypes.Float64):
@@ -107,9 +107,9 @@ def reverse_translate_dtype(dtype: DType | type[DType]) -> Any:
     if isinstance_or_issubclass(dtype, dtypes.UInt8):
         return "uint8"
     if isinstance_or_issubclass(dtype, dtypes.String):
-        if (pd := get_pandas()) is not None and parse_version(
+        if parse_version(
             pd.__version__
-        ) >= parse_version("2.0.0"):
+        ) >= parse_version("2.0.0") and (pd := get_pandas()) is not None:
             if get_pyarrow() is not None:
                 return "string[pyarrow]"
             return "string[python]"  # pragma: no cover
