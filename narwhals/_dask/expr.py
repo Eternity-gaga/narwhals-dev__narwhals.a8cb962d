@@ -486,9 +486,11 @@ class DaskExpr:
             returns_scalar=True,
         )
 
-    def any(self) -> Self:
+    def any(self) ->Self:
         return self._from_call(
-            lambda _input: _input.any(axis=0, skipna=True, split_every=False),
+            lambda _input: _input.any(
+                axis=None, skipna=True, split_every=False, out=None
+            ),
             "any",
             returns_scalar=True,
         )
