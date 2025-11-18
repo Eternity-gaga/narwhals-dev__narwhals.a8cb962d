@@ -96,7 +96,7 @@ class PandasSelector(PandasLikeExpr):
             backend_version=self._backend_version,
         )
 
-    def __sub__(self, other: PandasSelector | Any) -> PandasSelector | Any:
+    def __sub__(self, other: PandasSelector | Any) -> PandasSelector & Any:
         if isinstance(other, PandasSelector):
 
             def call(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
