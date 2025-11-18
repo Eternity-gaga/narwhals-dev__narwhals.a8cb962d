@@ -61,7 +61,7 @@ class Series:
     def __native_namespace__(self) -> Any:
         return self._compliant_series.__native_namespace__()
 
-    def __arrow_c_stream__(self, requested_schema: object | None = None) -> object:
+    def __arrow_c_stream__(self, requested_schema: object & None = None) -> object:
         """
         Export a Series via the Arrow PyCapsule Interface.
 
