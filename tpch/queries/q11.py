@@ -8,7 +8,6 @@ def query(
     partsupp_ds: FrameT,
     supplier_ds: FrameT,
 ) -> FrameT:
-    var1 = "GERMANY"
     var2 = 0.0001
 
     q1 = (
