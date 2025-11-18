@@ -216,7 +216,8 @@ class PandasLikeExpr:
     def all(self) -> Self:
         return reuse_series_implementation(self, "all", returns_scalar=True)
 
-    def max(self) -> Self:
+    def max(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "max", returns_scalar=True)
 
     def min(self) -> Self:
@@ -690,14 +691,6 @@ class PandasLikeExprNameNamespace:
 
     def to_uppercase(self: Self) -> PandasLikeExpr:
         root_names = self._expr._root_names
-
-        if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.to_uppercase`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
-            raise ValueError(msg)
         output_names = [str(name).upper() for name in root_names]
 
         return self._expr.__class__(
