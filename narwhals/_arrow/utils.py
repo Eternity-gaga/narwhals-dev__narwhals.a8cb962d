@@ -144,8 +144,6 @@ def validate_dataframe_comparand(
     if isinstance(other, ArrowSeries):
         if len(other) == 1:
             import pyarrow as pa  # ignore-banned-import
-
-            value = other.item()
             if backend_version < (13,) and hasattr(value, "as_py"):  # pragma: no cover
                 value = value.as_py()
             return pa.chunked_array([[value] * length])
