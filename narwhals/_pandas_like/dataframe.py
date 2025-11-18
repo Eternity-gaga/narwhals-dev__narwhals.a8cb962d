@@ -234,13 +234,17 @@ class PandasLikeDataFrame:
     def columns(self) -> list[str]:
         return self._native_frame.columns.tolist()  # type: ignore[no-any-return]
 
-    def rows(
-        self, *, named: bool = False
-    ) -> list[tuple[Any, ...]] | list[dict[str, Any]]:
+    def rows(self, *, named: bool=False) ->(list[tuple[Any, ...]] | list[dict[
+        str, Any]]):
+        """TODO: Implement this function"""
         if not named:
             return list(self._native_frame.itertuples(index=False, name=None))
-
-        return self._native_frame.to_dict(orient="records")  # type: ignore[no-any-return]
+        else:
+            col_names = self._native_frame.columns
+            return [
+                dict(zip(col_names, row))
+                for row in self._native_frame.itertuples(index=False)
+            ]
 
     def iter_rows(
         self,
