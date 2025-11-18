@@ -168,7 +168,8 @@ class PandasLikeExpr:
     def __rtruediv__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rtruediv__", other=other)
 
-    def __floordiv__(self, other: PandasLikeExpr | Any) -> Self:
+    def __floordiv__(self, other: (PandasLikeExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__floordiv__", other=other)
 
     def __rfloordiv__(self, other: Any) -> Self:
@@ -180,7 +181,8 @@ class PandasLikeExpr:
     def __rpow__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rpow__", other=other)
 
-    def __mod__(self, other: PandasLikeExpr | Any) -> Self:
+    def __mod__(self, other: (PandasLikeExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__mod__", other=other)
 
     def __rmod__(self, other: Any) -> Self:
