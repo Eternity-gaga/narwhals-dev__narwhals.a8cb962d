@@ -344,14 +344,8 @@ class DaskLazyFrame:
             msg = "`LazyFrame.tail` is not supported for Dask backend with multiple partitions."
             raise NotImplementedError(msg)
 
-    def gather_every(self: Self, n: int, offset: int) -> Self:
-        row_index_token = generate_unique_token(n_bytes=8, columns=self.columns)
-        pln = self.__narwhals_namespace__()
-        return (
-            self.with_row_index(name=row_index_token)
-            .filter(
-                pln.col(row_index_token) >= offset,  # type: ignore[operator]
-                (pln.col(row_index_token) - offset) % n == 0,  # type: ignore[arg-type]
-            )
-            .drop([row_index_token], strict=False)
-        )
+    def gather_every(self: Self, n: int, offset: int) ->Self:
+        """Return a new dataframe containing every nth row starting from the given offset."""
+        # Create a boolean mask where (index - offset) % n == 0
+        mask = (self._native_frame.index - offset) % n == 0
+        return self._from_native_frame(self._native_frame.loc[mask])
