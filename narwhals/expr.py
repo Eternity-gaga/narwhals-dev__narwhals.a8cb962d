@@ -989,11 +989,6 @@ class Expr:
             │ 10  ┆ false │
             └─────┴───────┘
         """
-        if isinstance(other, Iterable) and not isinstance(other, (str, bytes)):
-            return self.__class__(lambda plx: self._call(plx).is_in(other))
-        else:
-            msg = "Narwhals `is_in` doesn't accept expressions as an argument, as opposed to Polars. You should provide an iterable instead."
-            raise NotImplementedError(msg)
 
     def filter(self, *predicates: Any) -> Self:
         """
@@ -1492,7 +1487,7 @@ class Expr:
         return self.__class__(lambda plx: self._call(plx).is_first_distinct())
 
     def is_last_distinct(self) -> Self:
-        r"""Return a boolean mask indicating the last occurrence of each distinct value.
+        """Return a boolean mask indicating the last occurrence of each distinct value.
 
         Examples:
             >>> import narwhals as nw
