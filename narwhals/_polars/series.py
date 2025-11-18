@@ -42,7 +42,6 @@ class PolarsSeries:
         return self.__class__(series, backend_version=self._backend_version)
 
     def _from_native_object(self, series: Any) -> Any:
-        pl = get_polars()
         if isinstance(series, pl.Series):
             return self._from_native_series(series)
         if isinstance(series, pl.DataFrame):
