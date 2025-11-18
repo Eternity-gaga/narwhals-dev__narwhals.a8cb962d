@@ -3228,62 +3228,8 @@ class LazyFrame(BaseFrame[FrameT]):
         """
         return super().rename(mapping)
 
-    def head(self, n: int = 5) -> Self:
-        r"""
-        Get the first `n` rows.
-
-        Arguments:
-            n: Number of rows to return.
-
-        Examples:
-            >>> import narwhals as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> data = {
-            ...     "a": [1, 2, 3, 4, 5, 6],
-            ...     "b": [7, 8, 9, 10, 11, 12],
-            ... }
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-            >>> lf_pl = pl.LazyFrame(data)
-
-            Let's define a dataframe-agnostic function that gets the first 3 rows.
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.head(3)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-               a  b
-            0  1  7
-            1  2  8
-            2  3  9
-            >>> func(df_pl)
-            shape: (3, 2)
-            ┌─────┬─────┐
-            │ a   ┆ b   │
-            │ --- ┆ --- │
-            │ i64 ┆ i64 │
-            ╞═════╪═════╡
-            │ 1   ┆ 7   │
-            │ 2   ┆ 8   │
-            │ 3   ┆ 9   │
-            └─────┴─────┘
-            >>> func(lf_pl).collect()
-            shape: (3, 2)
-            ┌─────┬─────┐
-            │ a   ┆ b   │
-            │ --- ┆ --- │
-            │ i64 ┆ i64 │
-            ╞═════╪═════╡
-            │ 1   ┆ 7   │
-            │ 2   ┆ 8   │
-            │ 3   ┆ 9   │
-            └─────┴─────┘
-        """
-        return super().head(n)
+    def head(self, n: int) -> Self:
+        return self._from_compliant_dataframe(self._compliant_frame.head(n))
 
     def tail(self, n: int = 5) -> Self:
         r"""
