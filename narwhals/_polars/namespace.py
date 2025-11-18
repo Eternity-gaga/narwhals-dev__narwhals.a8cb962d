@@ -107,8 +107,6 @@ class PolarsNamespace:
 
     def mean_horizontal(self, *exprs: IntoPolarsExpr) -> PolarsExpr:
         from narwhals._polars.expr import PolarsExpr
-
-        pl = get_polars()
         polars_exprs = parse_into_exprs(*exprs, namespace=self)
 
         if self._backend_version < (0, 20, 8):  # pragma: no cover
