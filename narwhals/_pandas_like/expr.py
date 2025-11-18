@@ -216,7 +216,8 @@ class PandasLikeExpr:
     def all(self) -> Self:
         return reuse_series_implementation(self, "all", returns_scalar=True)
 
-    def max(self) -> Self:
+    def max(self) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "max", returns_scalar=True)
 
     def min(self) -> Self:
@@ -407,65 +408,37 @@ class PandasLikeExprStringNamespace:
     def __init__(self, expr: PandasLikeExpr) -> None:
         self._expr = expr
 
-    def len_chars(
-        self,
-    ) -> PandasLikeExpr:
+    def len_chars(self) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(self._expr, "str", "len_chars")
 
-    def replace(
-        self,
-        pattern: str,
-        value: str,
-        *,
-        literal: bool = False,
-        n: int = 1,
-    ) -> PandasLikeExpr:
+    def replace(self, pattern: str, value: str, *, literal: bool = False, n: int = 1) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(
             self._expr, "str", "replace", pattern, value, literal=literal, n=n
         )
 
-    def replace_all(
-        self,
-        pattern: str,
-        value: str,
-        *,
-        literal: bool = False,
-    ) -> PandasLikeExpr:
+    def replace_all(self, pattern: str, value: str, *, literal: bool = False) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(
             self._expr, "str", "replace_all", pattern, value, literal=literal
         )
 
     def strip_chars(self, characters: str | None = None) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "strip_chars",
-            characters,
+            self._expr, "str", "strip_chars", characters
         )
 
     def starts_with(self, prefix: str) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "starts_with",
-            prefix,
+            self._expr, "str", "starts_with", prefix
         )
 
     def ends_with(self, suffix: str) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "ends_with",
-            suffix,
+            self._expr, "str", "ends_with", suffix
         )
 
     def contains(self, pattern: str, *, literal: bool) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "contains",
-            pattern,
-            literal=literal,
+            self._expr, "str", "contains", pattern, literal=literal
         )
 
     def slice(self, offset: int, length: int | None = None) -> PandasLikeExpr:
@@ -473,27 +446,16 @@ class PandasLikeExprStringNamespace:
             self._expr, "str", "slice", offset, length
         )
 
-    def to_datetime(self, format: str | None = None) -> PandasLikeExpr:  # noqa: A002
+    def to_datetime(self, format: str | None = None) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "to_datetime",
-            format,
+            self._expr, "str", "to_datetime", format
         )
 
     def to_uppercase(self) -> PandasLikeExpr:
-        return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "to_uppercase",
-        )
+        return reuse_series_namespace_implementation(self._expr, "str", "to_uppercase")
 
     def to_lowercase(self) -> PandasLikeExpr:
-        return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "to_lowercase",
-        )
+        return reuse_series_namespace_implementation(self._expr, "str", "to_lowercase")
 
 
 class PandasLikeExprDateTimeNamespace:
@@ -692,13 +654,7 @@ class PandasLikeExprNameNamespace:
         root_names = self._expr._root_names
 
         if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.to_uppercase`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
             raise ValueError(msg)
-        output_names = [str(name).upper() for name in root_names]
 
         return self._expr.__class__(
             lambda df: [

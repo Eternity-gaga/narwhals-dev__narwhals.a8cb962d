@@ -17,9 +17,9 @@ if TYPE_CHECKING:
 
 
 class ArrowSelectorNamespace:
-    def __init__(self: Self, *, backend_version: tuple[int, ...]) -> None:
+    def __init__(self: Self, *, backend_version: tuple[int, ...]) ->None:
+        """TODO: Implement this function"""
         self._backend_version = backend_version
-        self._implementation = Implementation.PYARROW
 
     def by_dtype(self: Self, dtypes: list[DType | type[DType]]) -> ArrowSelector:
         def func(df: ArrowDataFrame) -> list[ArrowSeries]:
