@@ -519,66 +519,6 @@ class DataFrame(BaseFrame[FrameT]):
         """
         return self._compliant_frame.write_csv(file)
 
-    def write_parquet(self, file: str | Path | BytesIO) -> Any:
-        """
-        Write dataframe to parquet file.
-
-        Examples:
-            Construct pandas and Polars DataFrames:
-
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            We define a library agnostic function:
-
-            >>> def func(df):
-            ...     df = nw.from_native(df)
-            ...     df.write_parquet("foo.parquet")
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)  # doctest:+SKIP
-            >>> func(df_pl)  # doctest:+SKIP
-        """
-        self._compliant_frame.write_parquet(file)
-
-    def to_numpy(self) -> np.ndarray:
-        """
-        Convert this DataFrame to a NumPy ndarray.
-
-        Examples:
-            Construct pandas and polars DataFrames:
-
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {"foo": [1, 2, 3], "bar": [6.5, 7.0, 8.5], "ham": ["a", "b", "c"]}
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            We define a library agnostic function:
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.to_numpy()
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-            array([[1, 6.5, 'a'],
-                   [2, 7.0, 'b'],
-                   [3, 8.5, 'c']], dtype=object)
-            >>> func(df_pl)
-            array([[1, 6.5, 'a'],
-                   [2, 7.0, 'b'],
-                   [3, 8.5, 'c']], dtype=object)
-        """
-        return self._compliant_frame.to_numpy()
-
     @property
     def shape(self) -> tuple[int, int]:
         """
@@ -669,14 +609,9 @@ class DataFrame(BaseFrame[FrameT]):
     @overload
     def __getitem__(self, item: tuple[Sequence[int], Sequence[str]]) -> Self: ...
     @overload
-    def __getitem__(self, item: tuple[slice, Sequence[str]]) -> Self: ...
-    @overload
     def __getitem__(self, item: tuple[Sequence[int], int]) -> Series: ...  # type: ignore[overload-overlap]
     @overload
     def __getitem__(self, item: tuple[slice, int]) -> Series: ...  # type: ignore[overload-overlap]
-
-    @overload
-    def __getitem__(self, item: Sequence[int]) -> Self: ...
 
     @overload
     def __getitem__(self, item: str) -> Series: ...  # type: ignore[overload-overlap]
@@ -686,9 +621,6 @@ class DataFrame(BaseFrame[FrameT]):
 
     @overload
     def __getitem__(self, item: slice) -> Self: ...
-
-    @overload
-    def __getitem__(self, item: tuple[slice, slice]) -> Self: ...
 
     def __getitem__(
         self,
@@ -1267,71 +1199,6 @@ class DataFrame(BaseFrame[FrameT]):
         """
         return self._compliant_frame.iter_rows(named=named, buffer_size=buffer_size)  # type: ignore[no-any-return]
 
-    def with_columns(
-        self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
-    ) -> Self:
-        r"""
-        Add columns to this DataFrame.
-
-        Added columns will replace existing columns with the same name.
-
-        Arguments:
-            *exprs: Column(s) to add, specified as positional arguments.
-                     Accepts expression input. Strings are parsed as column names, other
-                     non-expression inputs are parsed as literals.
-
-            **named_exprs: Additional columns to add, specified as keyword arguments.
-                            The columns will be renamed to the keyword used.
-
-        Returns:
-            DataFrame: A new DataFrame with the columns added.
-
-        Note:
-            Creating a new DataFrame using this method does not create a new copy of
-            existing data.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df = {
-            ...     "a": [1, 2, 3, 4],
-            ...     "b": [0.5, 4, 10, 13],
-            ...     "c": [True, True, False, True],
-            ... }
-            >>> df_pd = pd.DataFrame(df)
-            >>> df_pl = pl.DataFrame(df)
-
-            Let's define a dataframe-agnostic function in which we pass an expression
-            to add it as a new column:
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.with_columns((nw.col("a") * 2).alias("a*2"))
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-               a     b      c  a*2
-            0  1   0.5   True    2
-            1  2   4.0   True    4
-            2  3  10.0  False    6
-            3  4  13.0   True    8
-            >>> func(df_pl)
-            shape: (4, 4)
-            ┌─────┬──────┬───────┬─────┐
-            │ a   ┆ b    ┆ c     ┆ a*2 │
-            │ --- ┆ ---  ┆ ---   ┆ --- │
-            │ i64 ┆ f64  ┆ bool  ┆ i64 │
-            ╞═════╪══════╪═══════╪═════╡
-            │ 1   ┆ 0.5  ┆ true  ┆ 2   │
-            │ 2   ┆ 4.0  ┆ true  ┆ 4   │
-            │ 3   ┆ 10.0 ┆ false ┆ 6   │
-            │ 4   ┆ 13.0 ┆ true  ┆ 8   │
-            └─────┴──────┴───────┴─────┘
-        """
-        return super().with_columns(*exprs, **named_exprs)
-
     def select(
         self,
         *exprs: IntoExpr | Iterable[IntoExpr],
@@ -1590,73 +1457,6 @@ class DataFrame(BaseFrame[FrameT]):
             └─────┴─────┴─────┘
         """
         return super().tail(n)
-
-    def drop(self, *columns: str | Iterable[str], strict: bool = True) -> Self:
-        """
-        Remove columns from the dataframe.
-
-        Arguments:
-            *columns: Names of the columns that should be removed from the dataframe.
-            strict: Validate that all column names exist in the schema and throw an
-                exception if a column name does not exist in the schema.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> data = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            We define a library agnostic function:
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.drop("ham")
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-               foo  bar
-            0    1  6.0
-            1    2  7.0
-            2    3  8.0
-            >>> func(df_pl)
-            shape: (3, 2)
-            ┌─────┬─────┐
-            │ foo ┆ bar │
-            │ --- ┆ --- │
-            │ i64 ┆ f64 │
-            ╞═════╪═════╡
-            │ 1   ┆ 6.0 │
-            │ 2   ┆ 7.0 │
-            │ 3   ┆ 8.0 │
-            └─────┴─────┘
-
-            Use positional arguments to drop multiple columns.
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.drop("foo", "ham")
-
-            >>> func(df_pd)
-               bar
-            0  6.0
-            1  7.0
-            2  8.0
-            >>> func(df_pl)
-            shape: (3, 1)
-            ┌─────┐
-            │ bar │
-            │ --- │
-            │ f64 │
-            ╞═════╡
-            │ 6.0 │
-            │ 7.0 │
-            │ 8.0 │
-            └─────┘
-        """
-        return super().drop(*flatten(columns), strict=strict)
 
     def unique(
         self,
@@ -2555,66 +2355,6 @@ class DataFrame(BaseFrame[FrameT]):
             bar: [["a","b","c"]]
         """
         return self._compliant_frame.to_arrow()
-
-    def sample(
-        self: Self,
-        n: int | None = None,
-        *,
-        fraction: float | None = None,
-        with_replacement: bool = False,
-        seed: int | None = None,
-    ) -> Self:
-        r"""
-        Sample from this DataFrame.
-
-        Arguments:
-            n: Number of items to return. Cannot be used with fraction.
-            fraction: Fraction of items to return. Cannot be used with n.
-            with_replacement: Allow values to be sampled more than once.
-            seed: Seed for the random number generator. If set to None (default), a random
-                seed is generated for each sample operation.
-
-        Notes:
-            The results may not be consistent across libraries.
-
-        Examples:
-            >>> import narwhals as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> data = {"a": [1, 2, 3, 4], "b": ["x", "y", "x", "y"]}
-            >>> df_pd = pd.DataFrame(data)
-            >>> df_pl = pl.DataFrame(data)
-
-            We define a library agnostic function:
-
-            >>> @nw.narwhalify
-            ... def func(df):
-            ...     return df.sample(n=2, seed=123)
-
-            We can then pass either pandas or Polars to `func`:
-            >>> func(df_pd)
-               a  b
-            3  4  y
-            0  1  x
-            >>> func(df_pl)
-            shape: (2, 2)
-            ┌─────┬─────┐
-            │ a   ┆ b   │
-            │ --- ┆ --- │
-            │ i64 ┆ str │
-            ╞═════╪═════╡
-            │ 2   ┆ y   │
-            │ 3   ┆ x   │
-            └─────┴─────┘
-
-            As you can see, by using the same seed, the result will be consistent within
-            the same backend, but not necessarely across different backends.
-        """
-        return self._from_compliant_dataframe(
-            self._compliant_frame.sample(
-                n=n, fraction=fraction, with_replacement=with_replacement, seed=seed
-            )
-        )
 
 
 class LazyFrame(BaseFrame[FrameT]):
