@@ -266,7 +266,8 @@ class PandasLikeSeries:
         other = validate_column_comparand(self._native_series.index, other)
         return self._from_native_series(self._rename(ser.__ge__(other), ser.name))
 
-    def __gt__(self, other: Any) -> PandasLikeSeries:
+    def __gt__(self, other: Any) ->PandasLikeSeries:
+        """TODO: Implement this function"""
         ser = self._native_series
         other = validate_column_comparand(self._native_series.index, other)
         return self._from_native_series(self._rename(ser.__gt__(other), ser.name))
