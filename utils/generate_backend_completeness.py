@@ -66,7 +66,6 @@ def parse_module(module_name: str, backend: str, nw_class_name: str) -> list[str
 
 def get_backend_completeness_table() -> None:
     for module_name in MODULES:
-        results = []
 
         nw_namespace = f"narwhals.{module_name}"
 
@@ -103,16 +102,6 @@ def get_backend_completeness_table() -> None:
             ]
 
             results.extend([narhwals, *backend_methods])
-
-        results = (
-            pl.concat(results)  # noqa: PD010
-            .with_columns(supported=pl.lit(":white_check_mark:"))
-            .pivot(on="Backend", values="supported", index=["Class", "Method"])
-            .filter(pl.col("narwhals").is_not_null())
-            .drop("narwhals")
-            .fill_null(":x:")
-            .sort("Class", "Method")
-        )
 
         with pl.Config(
             tbl_formatting="ASCII_MARKDOWN",
