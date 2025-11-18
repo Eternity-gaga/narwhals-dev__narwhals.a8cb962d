@@ -341,7 +341,6 @@ class DaskLazyFrame:
         if n_partitions == 1:
             return self._from_native_frame(self._native_frame.tail(n=n, compute=False))
         else:
-            msg = "`LazyFrame.tail` is not supported for Dask backend with multiple partitions."
             raise NotImplementedError(msg)
 
     def gather_every(self: Self, n: int, offset: int) -> Self:
