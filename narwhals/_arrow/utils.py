@@ -148,7 +148,7 @@ def validate_dataframe_comparand(
             value = other.item()
             if backend_version < (13,) and hasattr(value, "as_py"):  # pragma: no cover
                 value = value.as_py()
-            return pa.chunked_array([[value] * length])
+            return pa.chunked_array([length * [value]])
         return other._native_series
     msg = "Please report a bug"  # pragma: no cover
     raise AssertionError(msg)
