@@ -353,7 +353,7 @@ class Series(NwSeries):
     `series_only=True`.
     """
 
-    def to_frame(self) -> DataFrame[Any]:
+    def to_frame(self) ->DataFrame[Any]:
         """
         Convert to dataframe.
 
@@ -390,7 +390,7 @@ class Series(NwSeries):
             │ 3   │
             └─────┘
         """
-        return _stableify(super().to_frame())  # type: ignore[no-any-return]
+        return _stableify(super().to_frame())
 
     def value_counts(
         self: Self,
