@@ -138,7 +138,8 @@ class PandasLikeExpr:
     def __rand__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rand__", other=other)
 
-    def __or__(self, other: PandasLikeExpr | bool | Any) -> Self:
+    def __or__(self, other: (PandasLikeExpr | bool | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__or__", other=other)
 
     def __ror__(self, other: Any) -> Self:
@@ -566,14 +567,6 @@ class PandasLikeExprNameNamespace:
 
     def keep(self: Self) -> PandasLikeExpr:
         root_names = self._expr._root_names
-
-        if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.keep`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
-            raise ValueError(msg)
 
         return self._expr.__class__(
             lambda df: [
