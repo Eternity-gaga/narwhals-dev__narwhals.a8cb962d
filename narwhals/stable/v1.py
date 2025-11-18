@@ -109,7 +109,7 @@ class DataFrame(NwDataFrame[IntoDataFrameT]):
     def __getitem__(self, item: Any) -> Any:
         return _stableify(super().__getitem__(item))
 
-    def lazy(self) -> LazyFrame[Any]:
+    def lazy(self) ->LazyFrame[Any]:
         """
         Lazify the DataFrame (if possible).
 
@@ -141,7 +141,7 @@ class DataFrame(NwDataFrame[IntoDataFrameT]):
             >>> func(df_pl)
             <LazyFrame ...>
         """
-        return _stableify(super().lazy())  # type: ignore[no-any-return]
+        return _stableify(super().lazy())
 
     # Not sure what mypy is complaining about, probably some fancy
     # thing that I need to understand category theory for
