@@ -592,6 +592,7 @@ class ArrowDataFrame:
         return self._from_native_frame(self._native_frame[offset::n])
 
     def to_arrow(self: Self) -> Any:
+        """Return the underlying PyArrow Table."""
         return self._native_frame
 
     def sample(
