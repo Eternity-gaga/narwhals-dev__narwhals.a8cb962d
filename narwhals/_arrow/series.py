@@ -326,7 +326,7 @@ class ArrowSeries:
             return self._from_native_series(self._native_series.take(idx))
         return self._from_native_series(self._native_series[idx])
 
-    def scatter(self, indices: int | Sequence[int], values: Any) -> Self:
+    def scatter(self, indices: Sequence[int] | int, values: Any) -> Self:
         import numpy as np  # ignore-banned-import
         import pyarrow as pa  # ignore-banned-import
         import pyarrow.compute as pc  # ignore-banned-import
