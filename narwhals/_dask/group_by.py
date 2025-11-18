@@ -106,10 +106,6 @@ def agg_dask(
         return df.select(*keys).unique(subset=keys)
 
     all_simple_aggs = True
-    for expr in exprs:
-        if not is_simple_aggregation(expr):
-            all_simple_aggs = False
-            break
 
     if all_simple_aggs:
         simple_aggregations: dict[str, tuple[str, str | dd.Aggregation]] = {}
@@ -123,8 +119,6 @@ def agg_dask(
                 function_name = POLARS_TO_DASK_AGGREGATIONS.get(
                     expr._function_name, expr._function_name
                 )
-                for output_name in expr._output_names:
-                    simple_aggregations[output_name] = (keys[0], function_name)
                 continue
 
             # e.g. agg(nw.mean('a')) # noqa: ERA001
