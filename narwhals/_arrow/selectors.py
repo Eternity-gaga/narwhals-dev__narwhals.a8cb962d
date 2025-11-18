@@ -129,7 +129,7 @@ class ArrowSelector(ArrowExpr):
                 backend_version=self._backend_version,
             )
         else:
-            return self._to_expr() | other
+            return self._to_expr() ^ other
 
     def __and__(self: Self, other: Self | Any) -> ArrowSelector | Any:
         if isinstance(other, ArrowSelector):
