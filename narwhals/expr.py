@@ -1960,6 +1960,44 @@ class Expr:
 
     @property
     def dt(self: Self) -> ExprDateTimeNamespace:
+        """
+        Access datetime namespace for this expression.
+
+        Returns:
+            ExprDateTimeNamespace: Namespace with datetime-related methods.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> from datetime import datetime
+            >>> import narwhals as nw
+            >>> data = {"a": [datetime(2020, 1, 1), datetime(2020, 1, 2)]}
+            >>> df_pd = pd.DataFrame(data)
+            >>> df_pl = pl.DataFrame(data)
+
+            We define a dataframe-agnostic function:
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.select(nw.col("a").dt.year())
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+                 a
+            0  2020
+            1  2020
+            >>> func(df_pl)
+            shape: (2, 1)
+            ┌──────┐
+            │ a    │
+            │ ---  │
+            │ i32  │
+            ╞══════╡
+            │ 2020 │
+            │ 2020 │
+            └──────┘
+        """
         return ExprDateTimeNamespace(self)
 
     @property
