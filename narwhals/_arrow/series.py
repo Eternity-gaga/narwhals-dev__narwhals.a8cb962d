@@ -380,12 +380,10 @@ class ArrowSeries:
             pc.round(self._native_series, decimals, round_mode="half_towards_infinity")
         )
 
-    def diff(self) -> Self:
-        import pyarrow.compute as pc  # ignore-banned-import()
-
-        return self._from_native_series(
-            pc.pairwise_diff(self._native_series.combine_chunks())
-        )
+    def diff(self) ->Self:
+        """Calculate the difference between consecutive elements in the series."""
+        shifted = self.shift(1)
+        return self - shifted
 
     def any(self) -> bool:
         import pyarrow.compute as pc  # ignore-banned-import()
