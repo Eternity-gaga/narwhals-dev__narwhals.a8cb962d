@@ -112,7 +112,7 @@ def agg_dask(
             break
 
     if all_simple_aggs:
-        simple_aggregations: dict[str, tuple[str, str | dd.Aggregation]] = {}
+        simple_aggregations: dict[str, tuple[str, dd.Aggregation | str]] = {}
         for expr in exprs:
             if expr._depth == 0:
                 # e.g. agg(nw.len()) # noqa: ERA001
@@ -129,7 +129,7 @@ def agg_dask(
 
             # e.g. agg(nw.mean('a')) # noqa: ERA001
             if (
-                expr._depth != 1 or expr._root_names is None or expr._output_names is None
+                expr._root_names is None or expr._depth != 1 or expr._output_names is None
             ):  # pragma: no cover
                 msg = "Safety assertion failed, please report a bug to https://github.com/narwhals-dev/narwhals/issues"
                 raise AssertionError(msg)
