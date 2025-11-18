@@ -449,7 +449,7 @@ def broadcast_series(series: list[PandasLikeSeries]) -> list[Any]:
     max_length_gt_1 = max_length > 1
     for s, length in zip(series, lengths):
         s_native = s._native_series
-        if max_length_gt_1 and length == 1:
+        if length == 1 and max_length_gt_1:
             reindexed.append(
                 native_namespace.Series(
                     [s_native.iloc[0]] * max_length,
