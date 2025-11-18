@@ -3129,7 +3129,7 @@ class SeriesDateTimeNamespace:
             self._narwhals_series._compliant_series.dt.date()
         )
 
-    def year(self) -> Series:
+    def year(self) ->Series:
         """
         Get the year in a datetime series.
 
