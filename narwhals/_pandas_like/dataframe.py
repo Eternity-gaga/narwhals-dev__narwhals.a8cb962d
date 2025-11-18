@@ -686,12 +686,11 @@ class PandasLikeDataFrame:
             backend_version=self._backend_version,
         )
 
-    def null_count(self: Self) -> PandasLikeDataFrame:
-        return PandasLikeDataFrame(
-            self._native_frame.isna().sum(axis=0).to_frame().transpose(),
-            implementation=self._implementation,
-            backend_version=self._backend_version,
-        )
+    def null_count(self: Self) ->PandasLikeDataFrame:
+        """TODO: Implement this function"""
+        null_counts = self._native_frame.isna().sum()
+        native_df = self.__native_namespace__().DataFrame([null_counts])
+        return self._from_native_frame(native_df)
 
     def item(self: Self, row: int | None = None, column: int | str | None = None) -> Any:
         if row is None and column is None:
