@@ -452,7 +452,7 @@ class ArrowDataFrame:
             return self._from_native_frame(df.slice(0, n))
         else:
             num_rows = df.num_rows
-            return self._from_native_frame(df.slice(0, max(0, num_rows + n)))
+            return self._from_native_frame(df.slice(0, max(0, n + num_rows)))
 
     def tail(self, n: int) -> Self:
         df = self._native_frame
