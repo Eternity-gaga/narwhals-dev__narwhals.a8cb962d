@@ -544,7 +544,8 @@ class PandasLikeExprDateTimeNamespace:
             self._expr, "dt", "total_milliseconds"
         )
 
-    def total_microseconds(self) -> PandasLikeExpr:
+    def total_microseconds(self) ->PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(
             self._expr, "dt", "total_microseconds"
         )
@@ -598,8 +599,6 @@ class PandasLikeExprNameNamespace:
                 "`nw.col('a', 'b')`\n"
             )
             raise ValueError(msg)
-
-        output_names = [function(str(name)) for name in root_names]
 
         return self._expr.__class__(
             lambda df: [
