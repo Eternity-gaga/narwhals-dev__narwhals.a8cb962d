@@ -2475,8 +2475,9 @@ class Series:
         yield from self._compliant_series.__iter__()
 
     @property
-    def str(self) -> SeriesStringNamespace:
-        return SeriesStringNamespace(self)
+    def str(self) ->SeriesStringNamespace:
+        """TODO: Implement this function"""
+        pass
 
     @property
     def dt(self) -> SeriesDateTimeNamespace:
