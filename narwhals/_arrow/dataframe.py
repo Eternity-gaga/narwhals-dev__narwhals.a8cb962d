@@ -162,7 +162,6 @@ class ArrowDataFrame:
             if isinstance(item[1], slice):
                 columns = self.columns
                 if isinstance(item[1].start, str) or isinstance(item[1].stop, str):
-                    start, stop, step = convert_str_slice_to_int_slice(item[1], columns)
                     return self._from_native_frame(
                         self._native_frame.take(item[0]).select(columns[start:stop:step])
                     )
@@ -175,9 +174,6 @@ class ArrowDataFrame:
                 msg = f"Expected slice of integers or strings, got: {type(item[1])}"  # pragma: no cover
                 raise TypeError(msg)  # pragma: no cover
             from narwhals._arrow.series import ArrowSeries
-
-            # PyArrow columns are always strings
-            col_name = item[1] if isinstance(item[1], str) else self.columns[item[1]]
             if isinstance(item[0], str):  # pragma: no cover
                 msg = "Can not slice with tuple with the first element as a str"
                 raise TypeError(msg)
@@ -204,7 +200,6 @@ class ArrowDataFrame:
                 return self._from_native_frame(
                     self._native_frame.select(columns[start:stop:step])
                 )
-            start = item.start or 0
             stop = item.stop if item.stop is not None else len(self._native_frame)
             return self._from_native_frame(
                 self._native_frame.slice(start, stop - start),
