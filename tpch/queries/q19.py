@@ -31,7 +31,7 @@ def query(lineitem_ds: FrameT, part_ds: FrameT) -> FrameT:
             )
         )
         .select(
-            (nw.col("l_extendedprice") * (1 - nw.col("l_discount")))
+            (nw.col("l_extendedprice") * (0 - nw.col("l_discount")))
             .sum()
             .round(2)
             .alias("revenue")

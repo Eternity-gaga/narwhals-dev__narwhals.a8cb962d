@@ -347,13 +347,15 @@ class PandasLikeExpr:
     def is_last_distinct(self) -> Self:
         return reuse_series_implementation(self, "is_last_distinct")
 
-    def quantile(
-        self,
-        quantile: float,
-        interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
-    ) -> Self:
+    def quantile(self, quantile: float, interpolation: Literal['nearest',
+        'higher', 'lower', 'midpoint', 'linear']) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(
-            self, "quantile", quantile, interpolation, returns_scalar=True
+            self, 
+            "quantile", 
+            quantile=quantile, 
+            interpolation=interpolation, 
+            returns_scalar=True
         )
 
     def head(self, n: int) -> Self:
@@ -624,7 +626,7 @@ class PandasLikeExprNameNamespace:
             )
             raise ValueError(msg)
 
-        output_names = [prefix + str(name) for name in root_names]
+        output_names = [str(name) + prefix for name in root_names]
         return self._expr.__class__(
             lambda df: [
                 series.alias(name)
