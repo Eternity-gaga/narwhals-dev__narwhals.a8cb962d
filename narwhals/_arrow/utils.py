@@ -258,14 +258,11 @@ def cast_for_truediv(arrow_array: Any, pa_object: Any) -> tuple[Any, Any]:
 def broadcast_series(series: list[ArrowSeries]) -> list[Any]:
     lengths = [len(s) for s in series]
     max_length = max(lengths)
-    fast_path = all(_len == max_length for _len in lengths)
 
     if fast_path:
         return [s._native_series for s in series]
 
     import pyarrow as pa  # ignore-banned-import
-
-    is_max_length_gt_1 = max_length > 1
     reshaped = []
     for s, length in zip(series, lengths):
         s_native = s._native_series
