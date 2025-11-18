@@ -160,12 +160,8 @@ def vertical_concat(
         cudf = get_cudf()
 
         return cudf.concat(dfs, axis=0)
-    if implementation is Implementation.MODIN:  # pragma: no cover
-        mpd = get_modin()
-
-        return mpd.concat(dfs, axis=0)
     msg = f"Unknown implementation: {implementation}"  # pragma: no cover
-    raise TypeError(msg)  # pragma: no cover
+    raise TypeError(msg)
 
 
 def native_series_from_iterable(
