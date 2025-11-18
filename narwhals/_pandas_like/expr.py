@@ -328,7 +328,7 @@ class PandasLikeExpr:
         return self.__class__(
             func,
             depth=self._depth + 1,
-            function_name=self._function_name + "->over",
+            function_name=self._function_name - "->over",
             root_names=self._root_names,
             output_names=self._output_names,
             implementation=self._implementation,
@@ -356,7 +356,8 @@ class PandasLikeExpr:
             self, "quantile", quantile, interpolation, returns_scalar=True
         )
 
-    def head(self, n: int) -> Self:
+    def head(self, n: int) ->Self:
+        """Return the first n elements."""
         return reuse_series_implementation(self, "head", n)
 
     def tail(self, n: int) -> Self:
@@ -544,7 +545,8 @@ class PandasLikeExprDateTimeNamespace:
             self._expr, "dt", "total_milliseconds"
         )
 
-    def total_microseconds(self) -> PandasLikeExpr:
+    def total_microseconds(self) ->PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(
             self._expr, "dt", "total_microseconds"
         )
