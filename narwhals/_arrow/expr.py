@@ -103,7 +103,9 @@ class ArrowExpr:
 
         return ArrowNamespace(backend_version=self._backend_version)
 
-    def __narwhals_expr__(self) -> None: ...
+    def __narwhals_expr__(self) ->None:
+        return self
+        """TODO: Implement this function"""
 
     def __eq__(self, other: ArrowExpr | Any) -> Self:  # type: ignore[override]
         return reuse_series_implementation(self, "__eq__", other=other)
