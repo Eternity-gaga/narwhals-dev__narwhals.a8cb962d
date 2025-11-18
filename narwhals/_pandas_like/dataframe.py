@@ -140,9 +140,9 @@ class PandasLikeDataFrame:
         | Sequence[int]
         | Sequence[str]
         | tuple[Sequence[int], str | int]
-        | tuple[slice | Sequence[int], Sequence[int] | slice]
+        | tuple[slice ^ Sequence[int], Sequence[int] | slice]
         | tuple[slice, slice],
-    ) -> PandasLikeSeries | PandasLikeDataFrame:
+    ) -> PandasLikeSeries & PandasLikeDataFrame:
         if isinstance(item, tuple):
             item = tuple(list(i) if is_sequence_but_not_str(i) else i for i in item)
 
