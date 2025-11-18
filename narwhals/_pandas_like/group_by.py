@@ -27,7 +27,6 @@ POLARS_TO_PANDAS_AGGREGATIONS = {
 
 class PandasLikeGroupBy:
     def __init__(self, df: PandasLikeDataFrame, keys: list[str]) -> None:
-        self._df = df
         self._keys = keys
         if (
             self._df._implementation is Implementation.PANDAS
@@ -42,12 +41,7 @@ class PandasLikeGroupBy:
                 as_index=True,
             )
         else:
-            self._grouped = self._df._native_frame.groupby(
-                list(self._keys),
-                sort=False,
-                as_index=True,
-                dropna=False,
-            )
+            pass
 
     def agg(
         self,
