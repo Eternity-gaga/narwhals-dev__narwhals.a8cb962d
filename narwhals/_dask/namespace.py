@@ -44,119 +44,32 @@ class DaskNamespace:
     Duration = dtypes.Duration
     Date = dtypes.Date
 
-    @property
-    def selectors(self) -> DaskSelectorNamespace:
-        return DaskSelectorNamespace(backend_version=self._backend_version)
-
-    def __init__(self, *, backend_version: tuple[int, ...]) -> None:
-        self._backend_version = backend_version
-
-    def all(self) -> DaskExpr:
-        def func(df: DaskLazyFrame) -> list[Any]:
-            return [df._native_frame.loc[:, column_name] for column_name in df.columns]
-
-        return DaskExpr(
-            func,
-            depth=0,
-            function_name="all",
-            root_names=None,
-            output_names=None,
-            returns_scalar=False,
-            backend_version=self._backend_version,
+    def _create_expr_from_callable(  # pragma: no cover
+        self,
+        func: Callable[[DaskLazyFrame], list[DaskExpr]],
+        *,
+        depth: int,
+        function_name: str,
+        root_names: list[str] | None,
+        output_names: list[str] | None,
+    ) -> DaskExpr:
+        msg = (
+            "`_create_expr_from_callable` for DaskNamespace exists only for compatibility"
         )
+        raise NotImplementedError(msg)
 
-    def col(self, *column_names: str) -> DaskExpr:
-        return DaskExpr.from_column_names(
-            *column_names,
-            backend_version=self._backend_version,
-        )
+    def when(
+        self,
+        *predicates: IntoDaskExpr,
+    ) -> DaskWhen:
+        plx = self.__class__(backend_version=self._backend_version)
+        if predicates:
+            condition = plx.all_horizontal(*predicates)
+        else:
+            msg = "at least one predicate needs to be provided"
+            raise TypeError(msg)
 
-    def nth(self, *column_indices: int) -> DaskExpr:
-        return DaskExpr.from_column_indices(
-            *column_indices,
-            backend_version=self._backend_version,
-        )
-
-    def lit(self, value: Any, dtype: dtypes.DType | None) -> DaskExpr:
-        def convert_if_dtype(
-            series: dask_expr.Series, dtype: DType | type[DType]
-        ) -> dask_expr.Series:
-            return series.astype(reverse_translate_dtype(dtype)) if dtype else series
-
-        return DaskExpr(
-            lambda df: [
-                df._native_frame.assign(lit=value)
-                .loc[:, "lit"]
-                .pipe(convert_if_dtype, dtype)
-            ],
-            depth=0,
-            function_name="lit",
-            root_names=None,
-            output_names=["lit"],
-            returns_scalar=False,
-            backend_version=self._backend_version,
-        )
-
-    def min(self, *column_names: str) -> DaskExpr:
-        return DaskExpr.from_column_names(
-            *column_names,
-            backend_version=self._backend_version,
-        ).min()
-
-    def max(self, *column_names: str) -> DaskExpr:
-        return DaskExpr.from_column_names(
-            *column_names,
-            backend_version=self._backend_version,
-        ).max()
-
-    def mean(self, *column_names: str) -> DaskExpr:
-        return DaskExpr.from_column_names(
-            *column_names,
-            backend_version=self._backend_version,
-        ).mean()
-
-    def sum(self, *column_names: str) -> DaskExpr:
-        return DaskExpr.from_column_names(
-            *column_names,
-            backend_version=self._backend_version,
-        ).sum()
-
-    def len(self) -> DaskExpr:
-        import dask.dataframe as dd  # ignore-banned-import
-        import pandas as pd  # ignore-banned-import
-
-        def func(df: DaskLazyFrame) -> list[Any]:
-            if not df.columns:
-                return [
-                    dd.from_pandas(
-                        pd.Series([0], name="len"),
-                        npartitions=df._native_frame.npartitions,
-                    )
-                ]
-            return [df._native_frame.loc[:, df.columns[0]].size.to_series().rename("len")]
-
-        # coverage bug? this is definitely hit
-        return DaskExpr(  # pragma: no cover
-            func,
-            depth=0,
-            function_name="len",
-            root_names=None,
-            output_names=["len"],
-            returns_scalar=True,
-            backend_version=self._backend_version,
-        )
-
-    def all_horizontal(self, *exprs: IntoDaskExpr) -> DaskExpr:
-        return reduce(lambda x, y: x & y, parse_into_exprs(*exprs, namespace=self))
-
-    def any_horizontal(self, *exprs: IntoDaskExpr) -> DaskExpr:
-        return reduce(lambda x, y: x | y, parse_into_exprs(*exprs, namespace=self))
-
-    def sum_horizontal(self, *exprs: IntoDaskExpr) -> DaskExpr:
-        return reduce(
-            lambda x, y: x + y,
-            [expr.fill_null(0) for expr in parse_into_exprs(*exprs, namespace=self)],
-        )
+        return DaskWhen(condition, self._backend_version, returns_scalar=False)
 
     def concat(
         self,
@@ -199,19 +112,118 @@ class DaskNamespace:
             )
         raise NotImplementedError
 
+    def mean(self, *column_names: str) -> DaskExpr:
+        return DaskExpr.from_column_names(
+            *column_names,
+            backend_version=self._backend_version,
+        ).mean()
+
+    def col(self, *column_names: str) -> DaskExpr:
+        return DaskExpr.from_column_names(
+            *column_names,
+            backend_version=self._backend_version,
+        )
+
+    def min(self, *column_names: str) -> DaskExpr:
+        return DaskExpr.from_column_names(
+            *column_names,
+            backend_version=self._backend_version,
+        ).min()
+
+    def sum_horizontal(self, *exprs: IntoDaskExpr) -> DaskExpr:
+        return reduce(
+            lambda x, y: x + y,
+            [expr.fill_null(0) for expr in parse_into_exprs(*exprs, namespace=self)],
+        )
+
+    def len(self) -> DaskExpr:
+        import dask.dataframe as dd  # ignore-banned-import
+        import pandas as pd  # ignore-banned-import
+
+        def func(df: DaskLazyFrame) -> list[Any]:
+            if not df.columns:
+                return [
+                    dd.from_pandas(
+                        pd.Series([0], name="len"),
+                        npartitions=df._native_frame.npartitions,
+                    )
+                ]
+            return [df._native_frame.loc[:, df.columns[0]].size.to_series().rename("len")]
+
+        # coverage bug? this is definitely hit
+        return DaskExpr(  # pragma: no cover
+            func,
+            depth=0,
+            function_name="len",
+            root_names=None,
+            output_names=["len"],
+            returns_scalar=True,
+            backend_version=self._backend_version,
+        )
+
+    def nth(self, *column_indices: int) -> DaskExpr:
+        return DaskExpr.from_column_indices(
+            *column_indices,
+            backend_version=self._backend_version,
+        )
+
+    @property
+    def selectors(self) -> DaskSelectorNamespace:
+        return DaskSelectorNamespace(backend_version=self._backend_version)
+
     def mean_horizontal(self, *exprs: IntoDaskExpr) -> IntoDaskExpr:
         dask_exprs = parse_into_exprs(*exprs, namespace=self)
         total = reduce(lambda x, y: x + y, (e.fill_null(0.0) for e in dask_exprs))
         n_non_zero = reduce(lambda x, y: x + y, ((1 - e.is_null()) for e in dask_exprs))
         return total / n_non_zero
 
+    def __init__(self, *, backend_version: tuple[int, ...]) -> None:
+        self._backend_version = backend_version
+
     def _create_expr_from_series(self, _: Any) -> NoReturn:
         msg = "`_create_expr_from_series` for DaskNamespace exists only for compatibility"
         raise NotImplementedError(msg)
 
+    def lit(self, value: Any, dtype: dtypes.DType | None) -> DaskExpr:
+        def convert_if_dtype(
+            series: dask_expr.Series, dtype: DType | type[DType]
+        ) -> dask_expr.Series:
+            return series.astype(reverse_translate_dtype(dtype)) if dtype else series
+
+        return DaskExpr(
+            lambda df: [
+                df._native_frame.assign(lit=value)
+                .loc[:, "lit"]
+                .pipe(convert_if_dtype, dtype)
+            ],
+            depth=0,
+            function_name="lit",
+            root_names=None,
+            output_names=["lit"],
+            returns_scalar=False,
+            backend_version=self._backend_version,
+        )
+
+    def all(self) -> DaskExpr:
+        def func(df: DaskLazyFrame) -> list[Any]:
+            return [df._native_frame.loc[:, column_name] for column_name in df.columns]
+
+        return DaskExpr(
+            func,
+            depth=0,
+            function_name="all",
+            root_names=None,
+            output_names=None,
+            returns_scalar=False,
+            backend_version=self._backend_version,
+        )
+
     def _create_compliant_series(self, _: Any) -> NoReturn:
         msg = "`_create_compliant_series` for DaskNamespace exists only for compatibility"
         raise NotImplementedError(msg)
+
+    def all_horizontal(self, *exprs: IntoDaskExpr) -> DaskExpr:
+        return reduce(lambda x, y: x & y, parse_into_exprs(*exprs, namespace=self))
 
     def _create_series_from_scalar(self, *_: Any) -> NoReturn:
         msg = (
@@ -219,32 +231,20 @@ class DaskNamespace:
         )
         raise NotImplementedError(msg)
 
-    def _create_expr_from_callable(  # pragma: no cover
-        self,
-        func: Callable[[DaskLazyFrame], list[DaskExpr]],
-        *,
-        depth: int,
-        function_name: str,
-        root_names: list[str] | None,
-        output_names: list[str] | None,
-    ) -> DaskExpr:
-        msg = (
-            "`_create_expr_from_callable` for DaskNamespace exists only for compatibility"
-        )
-        raise NotImplementedError(msg)
+    def sum(self, *column_names: str) -> DaskExpr:
+        return DaskExpr.from_column_names(
+            *column_names,
+            backend_version=self._backend_version,
+        ).sum()
 
-    def when(
-        self,
-        *predicates: IntoDaskExpr,
-    ) -> DaskWhen:
-        plx = self.__class__(backend_version=self._backend_version)
-        if predicates:
-            condition = plx.all_horizontal(*predicates)
-        else:
-            msg = "at least one predicate needs to be provided"
-            raise TypeError(msg)
+    def max(self, *column_names: str) -> DaskExpr:
+        return DaskExpr.from_column_names(
+            *column_names,
+            backend_version=self._backend_version,
+        ).max()
 
-        return DaskWhen(condition, self._backend_version, returns_scalar=False)
+    def any_horizontal(self, *exprs: IntoDaskExpr) -> DaskExpr:
+        return reduce(lambda x, y: x | y, parse_into_exprs(*exprs, namespace=self))
 
 
 class DaskWhen:
