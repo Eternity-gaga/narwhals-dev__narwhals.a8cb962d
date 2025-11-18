@@ -17,12 +17,12 @@ def query(
         .filter(nw.col("n_name") == var1)
     )
     q2 = q1.select(
-        (nw.col("ps_supplycost") * nw.col("ps_availqty")).sum().round(2).alias("tmp")
-        * var2
+        var2
+        * (nw.col("ps_supplycost") * nw.col("ps_availqty")).sum().round(2).alias("tmp")
     )
 
     return (
-        q1.with_columns((nw.col("ps_supplycost") * nw.col("ps_availqty")).alias("value"))
+        q1.with_columns((nw.col("ps_availqty") * nw.col("ps_supplycost")).alias("value"))
         .group_by("ps_partkey")
         .agg(nw.sum("value"))
         .join(q2, how="cross")
