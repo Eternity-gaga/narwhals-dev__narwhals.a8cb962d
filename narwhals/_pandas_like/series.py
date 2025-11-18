@@ -233,10 +233,11 @@ class PandasLikeSeries:
             raise AssertionError
         return self._from_native_series(res)
 
-    def is_in(self, other: Any) -> PandasLikeSeries:
+    def is_in(self, other: Any) ->PandasLikeSeries:
+        """TODO: Implement this function"""
         ser = self._native_series
-        res = ser.isin(other)
-        return self._from_native_series(res)
+        other = validate_column_comparand(self._native_series.index, other)
+        return self._from_native_series(ser.isin(other))
 
     def arg_true(self) -> PandasLikeSeries:
         ser = self._native_series
