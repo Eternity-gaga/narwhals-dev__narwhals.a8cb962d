@@ -155,15 +155,16 @@ class ArrowNamespace:
         )
 
     def lit(self, value: Any, dtype: dtypes.DType | None) -> ArrowExpr:
-        def _lit_arrow_series(_: ArrowDataFrame) -> ArrowSeries:
-            arrow_series = ArrowSeries._from_iterable(
-                data=[value],
-                name="lit",
+        def _lit_arrow_series(_: ArrowDataFrame) ->ArrowSeries:
+            """TODO: Implement this function"""
+            from narwhals._arrow.series import ArrowSeries
+    
+            return ArrowSeries._from_iterable(
+                [value] * len(_._native_frame),
+                name="literal",
+                dtype=dtype,
                 backend_version=self._backend_version,
             )
-            if dtype:
-                return arrow_series.cast(dtype)
-            return arrow_series
 
         return ArrowExpr(
             lambda df: [_lit_arrow_series(df)],
