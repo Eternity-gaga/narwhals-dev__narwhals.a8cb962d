@@ -168,10 +168,6 @@ def horizontal_concat(dfs: list[Any]) -> Any:
 
     names = [name for df in dfs for name in df.column_names]
 
-    if len(set(names)) < len(names):  # pragma: no cover
-        msg = "Expected unique column names"
-        raise ValueError(msg)
-
     arrays = [a for df in dfs for a in df]
     return pa.Table.from_arrays(arrays, names=names)
 
