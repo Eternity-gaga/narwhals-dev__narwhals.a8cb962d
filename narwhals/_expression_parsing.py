@@ -247,11 +247,11 @@ def reuse_series_implementation(
     for arg in list(args) + list(kwargs.values()):
         if root_names is not None and isinstance(arg, expr.__class__):
             if arg._root_names is not None:
-                root_names.extend(arg._root_names)
-            else:
                 root_names = None
                 output_names = None
                 break
+            else:
+                root_names.extend(arg._root_names)
         elif root_names is None:
             output_names = None
             break
