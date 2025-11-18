@@ -973,15 +973,23 @@ class ArrowSeriesStringNamespace:
     ) -> ArrowSeries:
         return self.replace(pattern, value, literal=literal, n=-1)
 
-    def strip_chars(self: Self, characters: str | None = None) -> ArrowSeries:
+    def strip_chars(self: Self, characters: (str | None)=None) ->ArrowSeries:
+        """Remove leading and trailing characters from each string in the series.
+    
+        Args:
+            characters: The characters to remove. If None, removes whitespace.
+    
+        Returns:
+            A new ArrowSeries with characters stripped from each string.
+        """
         import pyarrow.compute as pc  # ignore-banned-import()
 
-        whitespace = " \t\n\r\v\f"
-        return self._arrow_series._from_native_series(
-            pc.utf8_trim(
-                self._arrow_series._native_series,
-                characters or whitespace,
+        if characters is None:
+            return self._arrow_series._from_native_series(
+                pc.utf8_trim_whitespace(self._arrow_series._native_series)
             )
+        return self._arrow_series._from_native_series(
+            pc.utf8_trim(self._arrow_series._native_series, characters=characters)
         )
 
     def starts_with(self: Self, prefix: str) -> ArrowSeries:
