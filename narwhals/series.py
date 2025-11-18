@@ -2156,8 +2156,8 @@ class Series:
         """
         return self._compliant_series.item(index=index)
 
-    def head(self: Self, n: int = 10) -> Self:
-        r"""
+    def head(self: Self, n: int=10) ->Self:
+        """
         Get the first `n` rows.
 
         Arguments:
