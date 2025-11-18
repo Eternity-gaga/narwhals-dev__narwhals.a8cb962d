@@ -87,14 +87,6 @@ class ArrowDataFrame:
         df = self._native_frame
         num_rows = df.num_rows
 
-        if not named:
-            for i in range(0, num_rows, buffer_size):
-                rows = df[i : i + buffer_size].to_pydict().values()
-                yield from zip(*rows)
-        else:
-            for i in range(0, num_rows, buffer_size):
-                yield from df[i : i + buffer_size].to_pylist()
-
     def get_column(self, name: str) -> ArrowSeries:
         from narwhals._arrow.series import ArrowSeries
 
