@@ -292,10 +292,6 @@ class PandasWhen:
         from narwhals._pandas_like.namespace import PandasLikeNamespace
         from narwhals._pandas_like.utils import validate_column_comparand
 
-        plx = PandasLikeNamespace(
-            implementation=self._implementation, backend_version=self._backend_version
-        )
-
         condition = parse_into_expr(self._condition, namespace=plx)._call(df)[0]  # type: ignore[arg-type]
         try:
             value_series = parse_into_expr(self._then_value, namespace=plx)._call(df)[0]  # type: ignore[arg-type]
@@ -308,10 +304,8 @@ class PandasWhen:
                 implementation=self._implementation,
                 backend_version=self._backend_version,
             )
-        value_series = cast(PandasLikeSeries, value_series)
 
         value_series_native = value_series._native_series
-        condition_native = validate_column_comparand(value_series_native.index, condition)
 
         if self._otherwise_value is None:
             return [
