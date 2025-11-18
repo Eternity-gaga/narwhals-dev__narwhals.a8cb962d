@@ -4271,10 +4271,6 @@ def lit(value: Any, dtype: DType | None = None) -> Expr:
         )
         raise ValueError(msg)
 
-    if isinstance(value, (list, tuple)):
-        msg = f"Nested datatypes are not supported yet. Got {value}"
-        raise NotImplementedError(msg)
-
     return Expr(lambda plx: plx.lit(value, dtype))
 
 
