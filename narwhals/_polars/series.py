@@ -94,8 +94,6 @@ class PolarsSeries:
         return self._from_native_series(ser.cast(dtype))
 
     def __array__(self, dtype: Any = None, copy: bool | None = None) -> np.ndarray:
-        if self._backend_version < (0, 20, 29):  # pragma: no cover
-            return self._native_series.__array__(dtype=dtype)
         return self._native_series.__array__(dtype=dtype, copy=copy)
 
     def __eq__(self, other: object) -> Self:  # type: ignore[override]
