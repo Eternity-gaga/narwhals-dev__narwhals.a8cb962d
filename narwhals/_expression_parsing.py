@@ -196,13 +196,8 @@ def parse_into_expr(
     raise TypeError(msg)
 
 
-def reuse_series_implementation(
-    expr: CompliantExprT,
-    attr: str,
-    *args: Any,
-    returns_scalar: bool = False,
-    **kwargs: Any,
-) -> CompliantExprT:
+def reuse_series_implementation(expr: CompliantExprT, attr: str, *args: Any,
+    returns_scalar: bool=False, **kwargs: Any) ->CompliantExprT:
     """Reuse Series implementation for expression.
 
     If Series.foo is already defined, and we'd like Expr.foo to be the same, we can
@@ -216,59 +211,15 @@ def reuse_series_implementation(
         args, kwargs: arguments and keyword arguments to pass to function.
     """
     plx = expr.__narwhals_namespace__()
-
-    def func(df: CompliantDataFrame) -> list[CompliantSeries]:
-        out: list[CompliantSeries] = []
-        for column in expr._call(df):  # type: ignore[arg-type]
-            _out = getattr(column, attr)(
-                *[maybe_evaluate_expr(df, arg) for arg in args],
-                **{
-                    arg_name: maybe_evaluate_expr(df, arg_value)
-                    for arg_name, arg_value in kwargs.items()
-                },
-            )
-            if returns_scalar:
-                out.append(plx._create_series_from_scalar(_out, column))  # type: ignore[arg-type]
-            else:
-                out.append(_out)
-        if expr._output_names is not None and (
-            [s.name for s in out] != expr._output_names
-        ):  # pragma: no cover
-            msg = "Safety assertion failed, please report a bug to https://github.com/narwhals-dev/narwhals/issues"
-            raise AssertionError(msg)
-        return out
-
-    # Try tracking root and output names by combining them from all
-    # expressions appearing in args and kwargs. If any anonymous
-    # expression appears (e.g. nw.all()), then give up on tracking root names
-    # and just set it to None.
-    root_names = copy(expr._root_names)
-    output_names = expr._output_names
-    for arg in list(args) + list(kwargs.values()):
-        if root_names is not None and isinstance(arg, expr.__class__):
-            if arg._root_names is not None:
-                root_names.extend(arg._root_names)
-            else:
-                root_names = None
-                output_names = None
-                break
-        elif root_names is None:
-            output_names = None
-            break
-
-    if not (
-        (output_names is None and root_names is None)
-        or (output_names is not None and root_names is not None)
-    ):  # pragma: no cover
-        msg = "Safety assertion failed, please report a bug to https://github.com/narwhals-dev/narwhals/issues"
-        raise AssertionError(msg)
-
     return plx._create_expr_from_callable(  # type: ignore[return-value]
-        func,  # type: ignore[arg-type]
+        lambda df: [
+            getattr(series, attr)(*args, **kwargs)
+            for series in expr._call(df)  # type: ignore[arg-type]
+        ],
         depth=expr._depth + 1,
         function_name=f"{expr._function_name}->{attr}",
-        root_names=root_names,
-        output_names=output_names,
+        root_names=expr._root_names,
+        output_names=expr._output_names,
     )
 
 
