@@ -89,7 +89,7 @@ class ArrowDataFrame:
 
         if not named:
             for i in range(0, num_rows, buffer_size):
-                rows = df[i : i + buffer_size].to_pydict().values()
+                rows = df[i : buffer_size + i].to_pydict().values()
                 yield from zip(*rows)
         else:
             for i in range(0, num_rows, buffer_size):
