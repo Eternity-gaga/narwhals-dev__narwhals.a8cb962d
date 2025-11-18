@@ -313,7 +313,7 @@ def get_dtype_backend(dtype: Any, implementation: Implementation) -> str:
 
 
 def narwhals_to_native_dtype(  # noqa: PLR0915
-    dtype: DType | type[DType], starting_dtype: Any, implementation: Implementation
+    dtype: type[DType] | DType, starting_dtype: Any, implementation: Implementation
 ) -> Any:
     from narwhals import dtypes
 
