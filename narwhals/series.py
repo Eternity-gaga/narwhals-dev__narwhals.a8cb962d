@@ -1586,7 +1586,7 @@ class Series:
             self._compliant_series.__rsub__(self._extract_native(other))
         )
 
-    def __mul__(self, other: object) -> Self:
+    def __mul__(self, other: object) ->Self:
         return self._from_compliant_series(
             self._compliant_series.__mul__(self._extract_native(other))
         )
