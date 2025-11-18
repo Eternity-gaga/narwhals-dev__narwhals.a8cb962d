@@ -399,7 +399,8 @@ class PandasLikeSeries:
         ser = self._native_series
         return ser.sum()
 
-    def count(self) -> Any:
+    def count(self) ->Any:
+        """TODO: Implement this function"""
         ser = self._native_series
         return ser.count()
 
