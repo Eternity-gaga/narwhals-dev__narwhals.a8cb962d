@@ -65,12 +65,6 @@ class DaskNamespace:
             backend_version=self._backend_version,
         )
 
-    def col(self, *column_names: str) -> DaskExpr:
-        return DaskExpr.from_column_names(
-            *column_names,
-            backend_version=self._backend_version,
-        )
-
     def nth(self, *column_indices: int) -> DaskExpr:
         return DaskExpr.from_column_indices(
             *column_indices,
@@ -97,54 +91,17 @@ class DaskNamespace:
             backend_version=self._backend_version,
         )
 
-    def min(self, *column_names: str) -> DaskExpr:
-        return DaskExpr.from_column_names(
-            *column_names,
-            backend_version=self._backend_version,
-        ).min()
-
     def max(self, *column_names: str) -> DaskExpr:
         return DaskExpr.from_column_names(
             *column_names,
             backend_version=self._backend_version,
         ).max()
 
-    def mean(self, *column_names: str) -> DaskExpr:
-        return DaskExpr.from_column_names(
-            *column_names,
-            backend_version=self._backend_version,
-        ).mean()
-
     def sum(self, *column_names: str) -> DaskExpr:
         return DaskExpr.from_column_names(
             *column_names,
             backend_version=self._backend_version,
         ).sum()
-
-    def len(self) -> DaskExpr:
-        import dask.dataframe as dd  # ignore-banned-import
-        import pandas as pd  # ignore-banned-import
-
-        def func(df: DaskLazyFrame) -> list[Any]:
-            if not df.columns:
-                return [
-                    dd.from_pandas(
-                        pd.Series([0], name="len"),
-                        npartitions=df._native_frame.npartitions,
-                    )
-                ]
-            return [df._native_frame.loc[:, df.columns[0]].size.to_series().rename("len")]
-
-        # coverage bug? this is definitely hit
-        return DaskExpr(  # pragma: no cover
-            func,
-            depth=0,
-            function_name="len",
-            root_names=None,
-            output_names=["len"],
-            returns_scalar=True,
-            backend_version=self._backend_version,
-        )
 
     def all_horizontal(self, *exprs: IntoDaskExpr) -> DaskExpr:
         return reduce(lambda x, y: x & y, parse_into_exprs(*exprs, namespace=self))
