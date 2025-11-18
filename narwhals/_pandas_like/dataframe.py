@@ -693,7 +693,7 @@ class PandasLikeDataFrame:
             backend_version=self._backend_version,
         )
 
-    def item(self: Self, row: int | None = None, column: int | str | None = None) -> Any:
+    def item(self: Self, row: int | None = None, column: None | int | str = None) -> Any:
         if row is None and column is None:
             if self.shape != (1, 1):
                 msg = (
@@ -704,7 +704,7 @@ class PandasLikeDataFrame:
                 raise ValueError(msg)
             return self._native_frame.iloc[0, 0]
 
-        elif row is None or column is None:
+        elif column is None or row is None:
             msg = "cannot call `.item()` with only one of `row` or `column`"
             raise ValueError(msg)
 
