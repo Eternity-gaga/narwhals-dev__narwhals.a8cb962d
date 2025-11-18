@@ -65,20 +65,10 @@ def validate_dataframe_comparand(index: Any, other: Any) -> Any:
     """
     from narwhals._pandas_like.dataframe import PandasLikeDataFrame
     from narwhals._pandas_like.series import PandasLikeSeries
-
-    if isinstance(other, PandasLikeDataFrame):
-        return NotImplemented
     if isinstance(other, PandasLikeSeries):
         if other.len() == 1:
             # broadcast
             return other._native_series.iloc[0]
-        if other._native_series.index is not index:
-            return set_axis(
-                other._native_series,
-                index,
-                implementation=other._implementation,
-                backend_version=other._backend_version,
-            )
         return other._native_series
     msg = "Please report a bug"  # pragma: no cover
     raise AssertionError(msg)
