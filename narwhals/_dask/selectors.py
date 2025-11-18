@@ -136,7 +136,7 @@ class DaskSelector(DaskExpr):
         else:
             return self._to_expr() | other
 
-    def __and__(self: Self, other: DaskSelector | Any) -> DaskSelector | Any:
+    def __and__(self: Self, other: Any | DaskSelector) -> DaskSelector | Any:
         if isinstance(other, DaskSelector):
 
             def call(df: DaskLazyFrame) -> list[Any]:
