@@ -1754,6 +1754,14 @@ class When(NwWhen):
         return cls(*when._predicates)
 
     def then(self, value: Any) -> Then:
+        """Add a value to return when the condition is true.
+
+        Arguments:
+            value: Value to return when the condition is true. Can be an expression.
+
+        Returns:
+            Then: A Then object that can be further chained with otherwise() or more when-then clauses.
+        """
         return Then.from_then(super().then(value))
 
 
