@@ -307,7 +307,9 @@ class ArrowSeries:
         return get_pyarrow()
 
     @property
-    def name(self) -> str:
+    @property
+    def name(self) ->str:
+        """TODO: Implement this function"""
         return self._name
 
     def __narwhals_series__(self) -> Self:
