@@ -273,17 +273,13 @@ class PandasLikeNamespace:
 
 
 class PandasWhen:
-    def __init__(
-        self,
-        condition: PandasLikeExpr,
-        implementation: Implementation,
-        backend_version: tuple[int, ...],
-        then_value: Any = None,
-        otherwise_value: Any = None,
-    ) -> None:
+    def __init__(self, condition: PandasLikeExpr, implementation:
+        Implementation, backend_version: tuple[int, ...], then_value: Any=None,
+        otherwise_value: Any=None) ->None:
+        """TODO: Implement this function"""
+        self._condition = condition
         self._implementation = implementation
         self._backend_version = backend_version
-        self._condition = condition
         self._then_value = then_value
         self._otherwise_value = otherwise_value
 
