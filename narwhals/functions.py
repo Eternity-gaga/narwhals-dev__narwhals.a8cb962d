@@ -243,7 +243,7 @@ def new_series(
 
 def from_dict(
     data: dict[str, Any],
-    schema: dict[str, DType] | Schema | None = None,
+    schema: dict[str, DType] | None = None,
     *,
     native_namespace: ModuleType | None = None,
 ) -> DataFrame[Any]:
