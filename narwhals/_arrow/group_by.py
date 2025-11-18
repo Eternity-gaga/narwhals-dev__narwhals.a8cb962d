@@ -37,12 +37,11 @@ def get_function_name_option(function_name: str) -> Any | None:
 
 
 class ArrowGroupBy:
-    def __init__(self, df: ArrowDataFrame, keys: list[str]) -> None:
-        import pyarrow as pa  # ignore-banned-import()
-
+    def __init__(self, df: ArrowDataFrame, keys: list[str]) ->None:
+        """TODO: Implement this function"""
         self._df = df
-        self._keys = list(keys)
-        self._grouped = pa.TableGroupBy(self._df._native_frame, list(self._keys))
+        self._keys = keys
+        self._grouped = df._dataframe.group_by(keys)
 
     def agg(
         self,
