@@ -8,7 +8,6 @@ from narwhals.typing import FrameT
 def query(line_item_ds: FrameT, orders_ds: FrameT) -> FrameT:
     var1 = "MAIL"
     var2 = "SHIP"
-    var3 = datetime(1994, 1, 1)
     var4 = datetime(1995, 1, 1)
 
     return (
