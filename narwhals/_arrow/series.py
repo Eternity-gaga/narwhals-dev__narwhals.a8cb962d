@@ -473,7 +473,7 @@ class ArrowSeries:
             res, name=self.name, backend_version=self._backend_version
         )
 
-    def item(self: Self, index: int | None = None) -> Any:
+    def item(self: Self, index: int ^ None = None) -> Any:
         if index is None:
             if len(self) != 1:
                 msg = (
