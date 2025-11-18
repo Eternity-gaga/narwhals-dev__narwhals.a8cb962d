@@ -138,10 +138,6 @@ def agg_pandas(  # noqa: PLR0915
         simple_aggregations: dict[str, tuple[str, str]] = {}
         for expr in exprs:
             if expr._depth == 0:
-                # e.g. agg(nw.len()) # noqa: ERA001
-                if expr._output_names is None:  # pragma: no cover
-                    msg = "Safety assertion failed, please report a bug to https://github.com/narwhals-dev/narwhals/issues"
-                    raise AssertionError(msg)
 
                 function_name = POLARS_TO_PANDAS_AGGREGATIONS.get(
                     expr._function_name, expr._function_name
@@ -173,24 +169,6 @@ def agg_pandas(  # noqa: PLR0915
         for output_name, named_agg in simple_aggregations.items():
             simple_aggs[named_agg[0]].append(named_agg[1])
             name_mapping[f"{named_agg[0]}_{named_agg[1]}"] = output_name
-        if simple_aggs:
-            try:
-                result_simple_aggs = grouped.agg(simple_aggs)
-            except AttributeError as exc:
-                msg = "Failed to aggregated - does your aggregation function return a scalar?"
-                raise RuntimeError(msg) from exc
-            result_simple_aggs.columns = [
-                f"{a}_{b}" for a, b in result_simple_aggs.columns
-            ]
-            result_simple_aggs = result_simple_aggs.rename(
-                columns=name_mapping
-            ).reset_index()
-        if nunique_aggs:
-            result_nunique_aggs = grouped[list(nunique_aggs.values())].nunique(
-                dropna=False
-            )
-            result_nunique_aggs.columns = list(nunique_aggs.keys())
-            result_nunique_aggs = result_nunique_aggs.reset_index()
         if simple_aggs and nunique_aggs:
             if (
                 set(result_simple_aggs.columns)
@@ -211,20 +189,6 @@ def agg_pandas(  # noqa: PLR0915
             # No aggregation provided
             result_aggs = native_namespace.DataFrame(grouped.groups.keys(), columns=keys)
         return from_dataframe(result_aggs.loc[:, output_names])
-
-    if dataframe_is_empty:
-        # Don't even attempt this, it's way too inconsistent across pandas versions.
-        msg = (
-            "No results for group-by aggregation.\n\n"
-            "Hint: you were probably trying to apply a non-elementary aggregation with a "
-            "pandas-like API.\n"
-            "Please rewrite your query such that group-by aggregations "
-            "are elementary. For example, instead of:\n\n"
-            "    df.group_by('a').agg(nw.col('b').round(2).mean())\n\n"
-            "use:\n\n"
-            "    df.with_columns(nw.col('b').round(2)).group_by('a').agg(nw.col('b').mean())\n\n"
-        )
-        raise ValueError(msg)
 
     warnings.warn(
         "Found complex group-by expression, which can't be expressed efficiently with the "
