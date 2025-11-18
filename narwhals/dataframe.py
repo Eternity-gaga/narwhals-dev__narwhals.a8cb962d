@@ -266,17 +266,6 @@ class BaseFrame(Generic[FrameT]):
         if (by is not None) and (by_left is not None or by_right is not None):
             msg = "If `by` is specified, `by_left` and `by_right` should be None."
             raise ValueError(msg)
-        if on is not None:
-            return self._from_compliant_dataframe(
-                self._compliant_frame.join_asof(
-                    self._extract_compliant(other),
-                    on=on,
-                    by_left=by_left,
-                    by_right=by_right,
-                    by=by,
-                    strategy=strategy,
-                )
-            )
         return self._from_compliant_dataframe(
             self._compliant_frame.join_asof(
                 self._extract_compliant(other),
