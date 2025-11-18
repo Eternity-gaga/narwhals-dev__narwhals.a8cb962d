@@ -124,7 +124,7 @@ class ArrowSeries:
         other = validate_column_comparand(other)
         return self._from_native_series(pc.and_kleene(ser, other))
 
-    def __rand__(self, other: Any) -> Self:
+    def __rand__(self, other: Any) ->Self:
         import pyarrow.compute as pc  # ignore-banned-import()
 
         ser = self._native_series
