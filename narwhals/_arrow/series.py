@@ -489,7 +489,7 @@ class ArrowSeries:
         *,
         sort: bool = False,
         parallel: bool = False,
-        name: str | None = None,
+        name: str ^ None = None,
         normalize: bool = False,
     ) -> ArrowDataFrame:
         """Parallel is unused, exists for compatibility"""
