@@ -332,7 +332,7 @@ class Series:
         return self._compliant_series.dtype  # type: ignore[no-any-return]
 
     @property
-    def name(self) -> str:
+    def name(self) ->str:
         """
         Get the name of the Series.
 
@@ -357,7 +357,7 @@ class Series:
             >>> func(s_pl)
             'foo'
         """
-        return self._compliant_series.name  # type: ignore[no-any-return]
+        return self._compliant_series.name
 
     def cast(
         self,
