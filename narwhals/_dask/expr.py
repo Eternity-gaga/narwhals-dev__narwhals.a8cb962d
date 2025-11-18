@@ -659,15 +659,7 @@ class DaskExpr:
                 raise ValueError(msg)
 
             if df._native_frame.npartitions > 1:
-                msg = "`Expr.over` is not supported for Dask backend with multiple partitions."
                 raise NotImplementedError(msg)
-
-            tmp = df.group_by(*keys).agg(self)
-            tmp_native = (
-                df.select(*keys)
-                .join(tmp, how="left", left_on=keys, right_on=keys, suffix="_right")
-                ._native_frame
-            )
             return [tmp_native[name] for name in self._output_names]
 
         return self.__class__(
