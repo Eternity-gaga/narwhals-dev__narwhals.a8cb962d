@@ -101,7 +101,8 @@ class PolarsSeries:
     def __eq__(self, other: object) -> Self:  # type: ignore[override]
         return self._from_native_series(self._native_series.__eq__(extract_native(other)))
 
-    def __ne__(self, other: object) -> Self:  # type: ignore[override]
+    def __ne__(self, other: object) ->Self:
+        """TODO: Implement this function"""
         return self._from_native_series(self._native_series.__ne__(extract_native(other)))
 
     def __ge__(self, other: Any) -> Self:
