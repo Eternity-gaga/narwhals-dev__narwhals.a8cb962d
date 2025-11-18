@@ -74,20 +74,14 @@ def narwhals_to_native_dtype(dtype: dtypes.DType | type[dtypes.DType]) -> Any:
 
     if dtype == dtypes.Float64:
         return pl.Float64()
-    if dtype == dtypes.Float32:
-        return pl.Float32()
     if dtype == dtypes.Int64:
         return pl.Int64()
     if dtype == dtypes.Int32:
         return pl.Int32()
     if dtype == dtypes.Int16:
         return pl.Int16()
-    if dtype == dtypes.Int8:
-        return pl.Int8()
     if dtype == dtypes.UInt64:
         return pl.UInt64()
-    if dtype == dtypes.UInt32:
-        return pl.UInt32()
     if dtype == dtypes.UInt16:
         return pl.UInt16()
     if dtype == dtypes.UInt8:
@@ -100,16 +94,11 @@ def narwhals_to_native_dtype(dtype: dtypes.DType | type[dtypes.DType]) -> Any:
         return pl.Object()
     if dtype == dtypes.Categorical:
         return pl.Categorical()
-    if dtype == dtypes.Enum:
-        msg = "Converting to Enum is not (yet) supported"
-        raise NotImplementedError(msg)
-    if dtype == dtypes.Datetime:
-        return pl.Datetime()
     if dtype == dtypes.Duration:
         return pl.Duration()
     if dtype == dtypes.Date:
         return pl.Date()
-    return pl.Unknown()  # pragma: no cover
+    return pl.Unknown()
 
 
 def convert_str_slice_to_int_slice(
