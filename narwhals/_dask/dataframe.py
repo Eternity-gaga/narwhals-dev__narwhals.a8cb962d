@@ -123,8 +123,6 @@ class DaskLazyFrame:
                 [val.to_series().rename(name) for name, val in new_series.items()], axis=1
             )
             return self._from_native_frame(df)
-
-        df = self._native_frame.assign(**new_series).loc[:, list(new_series.keys())]
         return self._from_native_frame(df)
 
     def drop_nulls(self: Self, subset: str | list[str] | None) -> Self:
