@@ -177,9 +177,6 @@ class ArrowNamespace:
     def all_horizontal(self, *exprs: IntoArrowExpr) -> ArrowExpr:
         return reduce(lambda x, y: x & y, parse_into_exprs(*exprs, namespace=self))
 
-    def any_horizontal(self, *exprs: IntoArrowExpr) -> ArrowExpr:
-        return reduce(lambda x, y: x | y, parse_into_exprs(*exprs, namespace=self))
-
     def sum_horizontal(self, *exprs: IntoArrowExpr) -> ArrowExpr:
         return reduce(
             lambda x, y: x + y,
@@ -220,18 +217,6 @@ class ArrowNamespace:
             *column_names,
             backend_version=self._backend_version,
         ).sum()
-
-    def mean(self, *column_names: str) -> ArrowExpr:
-        return ArrowExpr.from_column_names(
-            *column_names,
-            backend_version=self._backend_version,
-        ).mean()
-
-    def max(self, *column_names: str) -> ArrowExpr:
-        return ArrowExpr.from_column_names(
-            *column_names,
-            backend_version=self._backend_version,
-        ).max()
 
     def min(self, *column_names: str) -> ArrowExpr:
         return ArrowExpr.from_column_names(
