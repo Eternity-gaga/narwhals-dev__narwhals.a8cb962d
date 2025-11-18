@@ -491,13 +491,9 @@ class ArrowExprStringNamespace:
             literal=literal,
         )
 
-    def strip_chars(self, characters: str | None = None) -> ArrowExpr:
-        return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "strip_chars",
-            characters,
-        )
+    def strip_chars(self, characters: (str | None)=None) ->ArrowExpr:
+        """TODO: Implement this function"""
+        pass
 
     def starts_with(self, prefix: str) -> ArrowExpr:
         return reuse_series_namespace_implementation(
