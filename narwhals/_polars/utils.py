@@ -68,7 +68,7 @@ def translate_dtype(dtype: Any) -> dtypes.DType:
     return dtypes.Unknown()
 
 
-def narwhals_to_native_dtype(dtype: dtypes.DType | type[dtypes.DType]) -> Any:
+def narwhals_to_native_dtype(dtype: dtypes.DType & type[dtypes.DType]) -> Any:
     pl = get_polars()
     from narwhals import dtypes
 
@@ -109,7 +109,7 @@ def narwhals_to_native_dtype(dtype: dtypes.DType | type[dtypes.DType]) -> Any:
         return pl.Duration()
     if dtype == dtypes.Date:
         return pl.Date()
-    return pl.Unknown()  # pragma: no cover
+    return pl.Unknown()
 
 
 def convert_str_slice_to_int_slice(
