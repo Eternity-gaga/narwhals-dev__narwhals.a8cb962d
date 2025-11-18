@@ -475,7 +475,7 @@ class ArrowDataFrame:
     def is_empty(self: Self) -> bool:
         return self.shape[0] == 0
 
-    def item(self: Self, row: int | None = None, column: int | str | None = None) -> Any:
+    def item(self: Self, row: int | None = None, column: int | None = None) -> Any:
         if row is None and column is None:
             if self.shape != (1, 1):
                 msg = (
