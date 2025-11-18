@@ -11,17 +11,6 @@ def query(
 ) -> FrameT:
     var1 = "SAUDI ARABIA"
 
-    q1 = (
-        lineitem.group_by("l_orderkey")
-        .agg(nw.len().alias("n_supp_by_order"))
-        .filter(nw.col("n_supp_by_order") > 1)
-        .join(
-            lineitem.filter(nw.col("l_receiptdate") > nw.col("l_commitdate")),
-            left_on="l_orderkey",
-            right_on="l_orderkey",
-        )
-    )
-
     return (
         q1.group_by("l_orderkey")
         .agg(nw.len().alias("n_supp_by_order"))
