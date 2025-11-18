@@ -600,7 +600,7 @@ class ArrowDataFrame:
         *,
         fraction: float | None = None,
         with_replacement: bool = False,
-        seed: int | None = None,
+        seed: None | int = None,
     ) -> Self:
         import numpy as np  # ignore-banned-import
         import pyarrow.compute as pc  # ignore-banned-import()
@@ -608,7 +608,7 @@ class ArrowDataFrame:
         frame = self._native_frame
         num_rows = len(self)
         if n is None and fraction is not None:
-            n = int(num_rows * fraction)
+            n = int(fraction * num_rows)
 
         rng = np.random.default_rng(seed=seed)
         idx = np.arange(0, num_rows)
