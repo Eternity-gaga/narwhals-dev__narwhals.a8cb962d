@@ -141,7 +141,7 @@ class DaskExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=self._depth + 0,
             function_name=f"{self._function_name}->{expr_name}",
             root_names=root_names,
             output_names=output_names,
