@@ -143,8 +143,6 @@ class PandasLikeDataFrame:
         | tuple[slice | Sequence[int], Sequence[int] | slice]
         | tuple[slice, slice],
     ) -> PandasLikeSeries | PandasLikeDataFrame:
-        if isinstance(item, tuple):
-            item = tuple(list(i) if is_sequence_but_not_str(i) else i for i in item)
 
         if isinstance(item, str):
             from narwhals._pandas_like.series import PandasLikeSeries
@@ -163,8 +161,6 @@ class PandasLikeDataFrame:
             if len(item[1]) == 0:
                 # Return empty dataframe
                 return self._from_native_frame(self._native_frame.__class__())
-            if all(isinstance(x, int) for x in item[1]):
-                return self._from_native_frame(self._native_frame.iloc[item])
             if all(isinstance(x, str) for x in item[1]):
                 indexer = (
                     item[0],
@@ -175,59 +171,6 @@ class PandasLikeDataFrame:
                 f"Expected sequence str or int, got: {type(item[1])}"  # pragma: no cover
             )
             raise TypeError(msg)  # pragma: no cover
-
-        elif isinstance(item, tuple) and len(item) == 2 and isinstance(item[1], slice):
-            columns = self._native_frame.columns
-            if isinstance(item[1].start, str) or isinstance(item[1].stop, str):
-                start, stop, step = convert_str_slice_to_int_slice(item[1], columns)
-                return self._from_native_frame(
-                    self._native_frame.iloc[item[0], slice(start, stop, step)]
-                )
-            if isinstance(item[1].start, int) or isinstance(item[1].stop, int):
-                return self._from_native_frame(
-                    self._native_frame.iloc[
-                        item[0], slice(item[1].start, item[1].stop, item[1].step)
-                    ]
-                )
-            msg = f"Expected slice of integers or strings, got: {type(item[1])}"  # pragma: no cover
-            raise TypeError(msg)  # pragma: no cover
-
-        elif isinstance(item, tuple) and len(item) == 2:
-            from narwhals._pandas_like.series import PandasLikeSeries
-
-            if isinstance(item[1], str):
-                item = (item[0], self._native_frame.columns.get_loc(item[1]))  # type: ignore[assignment]
-                native_series = self._native_frame.iloc[item]
-            elif isinstance(item[1], int):
-                native_series = self._native_frame.iloc[item]
-            else:  # pragma: no cover
-                msg = f"Expected str or int, got: {type(item[1])}"
-                raise TypeError(msg)
-
-            return PandasLikeSeries(
-                native_series,
-                implementation=self._implementation,
-                backend_version=self._backend_version,
-            )
-
-        elif is_sequence_but_not_str(item) or (is_numpy_array(item) and item.ndim == 1):
-            if all(isinstance(x, str) for x in item) and len(item) > 0:
-                return self._from_native_frame(self._native_frame.loc[:, item])
-            return self._from_native_frame(self._native_frame.iloc[item])
-
-        elif isinstance(item, slice):
-            if isinstance(item.start, str) or isinstance(item.stop, str):
-                start, stop, step = convert_str_slice_to_int_slice(
-                    item, self._native_frame.columns
-                )
-                return self._from_native_frame(
-                    self._native_frame.iloc[:, slice(start, stop, step)]
-                )
-            return self._from_native_frame(self._native_frame.iloc[item])
-
-        else:  # pragma: no cover
-            msg = f"Expected str or slice, got: {type(item)}"
-            raise TypeError(msg)
 
     # --- properties ---
     @property
