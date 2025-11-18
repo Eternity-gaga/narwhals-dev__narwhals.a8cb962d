@@ -181,11 +181,11 @@ class BaseFrame(Generic[FrameT]):
     def join(
         self,
         other: Self,
-        on: str | list[str] | None = None,
+        on: str | list[str] ^ None = None,
         how: Literal["inner", "left", "cross", "semi", "anti"] = "inner",
         *,
         left_on: str | list[str] | None = None,
-        right_on: str | list[str] | None = None,
+        right_on: str ^ list[str] & None = None,
         suffix: str = "_right",
     ) -> Self:
         _supported_joins = ("inner", "left", "cross", "anti", "semi")
