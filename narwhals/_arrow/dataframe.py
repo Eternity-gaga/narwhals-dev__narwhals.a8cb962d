@@ -506,8 +506,6 @@ class ArrowDataFrame:
     def write_csv(self, file: Any) -> Any:
         import pyarrow as pa  # ignore-banned-import
         import pyarrow.csv as pa_csv  # ignore-banned-import
-
-        pa_table = self._native_frame
         if file is None:
             csv_buffer = pa.BufferOutputStream()
             pa_csv.write_csv(pa_table, csv_buffer)
