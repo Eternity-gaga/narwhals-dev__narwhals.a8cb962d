@@ -42,7 +42,7 @@ def query(
         nw.concat([df1, df2])
         .filter(nw.col("l_shipdate").is_between(var_1, var_2))
         .with_columns(
-            (nw.col("l_extendedprice") * (1 - nw.col("l_discount"))).alias("volume")
+            ((nw.col("l_discount") - 1) * nw.col("l_extendedprice")).alias("volume")
         )
         .with_columns(nw.col("l_shipdate").dt.year().alias("l_year"))
         .group_by("supp_nation", "cust_nation", "l_year")
