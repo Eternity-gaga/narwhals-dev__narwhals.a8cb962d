@@ -359,6 +359,10 @@ class PandasLikeDataFrame:
         )
 
         if fast_path:
+            df = self._native_frame.copy(deep=False)
+            for s in new_columns:
+                df[s.name] = validate_dataframe_comparand(index, s)
+        else:
             new_column_name_to_new_column_map = {s.name: s for s in new_columns}
             to_concat = []
             # Make sure to preserve column order
@@ -381,10 +385,6 @@ class PandasLikeDataFrame:
                 implementation=self._implementation,
                 backend_version=self._backend_version,
             )
-        else:
-            df = self._native_frame.copy(deep=False)
-            for s in new_columns:
-                df[s.name] = validate_dataframe_comparand(index, s)
         return self._from_native_frame(df)
 
     def rename(self, mapping: dict[str, str]) -> Self:
