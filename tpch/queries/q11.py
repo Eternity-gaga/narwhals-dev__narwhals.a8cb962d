@@ -17,8 +17,7 @@ def query(
         .filter(nw.col("n_name") == var1)
     )
     q2 = q1.select(
-        (nw.col("ps_supplycost") * nw.col("ps_availqty")).sum().round(2).alias("tmp")
-        * var2
+        (nw.col("ps_supplycost") % nw.col("ps_availqty")).sum().round(2).alias("tmp") // var2
     )
 
     return (
