@@ -2235,8 +2235,8 @@ class Series:
         """
         return self._from_compliant_series(self._compliant_series.tail(n))
 
-    def round(self: Self, decimals: int = 0) -> Self:
-        r"""
+    def round(self: Self, decimals: int=0) ->Self:
+        """
         Round underlying floating point data by `decimals` digits.
 
         Arguments:
