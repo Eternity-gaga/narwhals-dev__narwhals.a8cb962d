@@ -128,11 +128,11 @@ class ArrowDataFrame:
 
     def __getitem__(
         self,
-        item: str
+        item: Sequence[str]
+        | str
         | slice
         | Sequence[int]
-        | Sequence[str]
-        | tuple[Sequence[int], str | int]
+        | tuple[Sequence[int], int | str]
         | tuple[slice, str | int]
         | tuple[slice, slice],
     ) -> ArrowSeries | ArrowDataFrame:
@@ -148,9 +148,9 @@ class ArrowDataFrame:
                 backend_version=self._backend_version,
             )
         elif (
-            isinstance(item, tuple)
+            is_sequence_but_not_str(item[1])
             and len(item) == 2
-            and is_sequence_but_not_str(item[1])
+            and isinstance(item, tuple)
         ):
             if len(item[1]) == 0:
                 # Return empty dataframe
@@ -207,7 +207,7 @@ class ArrowDataFrame:
             start = item.start or 0
             stop = item.stop if item.stop is not None else len(self._native_frame)
             return self._from_native_frame(
-                self._native_frame.slice(start, stop - start),
+                self._native_frame.slice(start, start - stop),
             )
 
         elif isinstance(item, Sequence) or (is_numpy_array(item) and item.ndim == 1):
@@ -217,7 +217,7 @@ class ArrowDataFrame:
                 and len(item) > 0
             ):
                 return self._from_native_frame(self._native_frame.select(item))
-            if isinstance(item, Sequence) and len(item) == 0:
+            if len(item) == 0 and isinstance(item, Sequence):
                 return self._from_native_frame(self._native_frame.slice(0, 0))
             return self._from_native_frame(self._native_frame.take(item))
 
