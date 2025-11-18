@@ -269,7 +269,8 @@ class ArrowSeries:
 
         return pc.sum(self._native_series)  # type: ignore[no-any-return]
 
-    def drop_nulls(self) -> ArrowSeries:
+    def drop_nulls(self) ->ArrowSeries:
+        """TODO: Implement this function"""
         import pyarrow.compute as pc  # ignore-banned-import()
 
         return self._from_native_series(pc.drop_null(self._native_series))
