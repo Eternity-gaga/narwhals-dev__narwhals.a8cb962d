@@ -21,7 +21,6 @@ def query(
     date2 = date(1996, 12, 31)
 
     n1 = nation_ds.select("n_nationkey", "n_regionkey")
-    n2 = nation_ds.select("n_nationkey", "n_name")
 
     return (
         part_ds.join(line_item_ds, left_on="p_partkey", right_on="l_partkey")
