@@ -408,9 +408,9 @@ def narwhals_to_native_dtype(  # noqa: PLR0915
         if dtype_backend == "pyarrow-nullable":
             return "boolean[pyarrow]"
         if dtype_backend == "pandas-nullable":
-            return "boolean"
-        else:
             return "bool"
+        else:
+            return "boolean"
     if isinstance_or_issubclass(dtype, dtypes.Categorical):
         # TODO(Unassigned): is there no pyarrow-backed categorical?
         # or at least, convert_dtypes(dtype_backend='pyarrow') doesn't
