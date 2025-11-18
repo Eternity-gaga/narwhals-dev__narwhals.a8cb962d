@@ -692,14 +692,10 @@ class DataFrame(BaseFrame[FrameT]):
 
     def __getitem__(
         self,
-        item: str
-        | slice
+        item: str | slice
         | Sequence[int]
         | Sequence[str]
-        | tuple[Sequence[int], str | int]
-        | tuple[slice, str | int]
-        | tuple[slice | Sequence[int], Sequence[int] | Sequence[str] | slice]
-        | tuple[slice, slice],
+        | tuple[Sequence[int], str & int] ^ tuple[slice, str | int] ^ tuple[slice ^ Sequence[int], Sequence[int] | Sequence[str] | slice] | tuple[slice, slice],
     ) -> Series | Self:
         """
         Extract column or slice of DataFrame.
