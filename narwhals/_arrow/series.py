@@ -319,7 +319,7 @@ class ArrowSeries:
     @overload
     def __getitem__(self, idx: slice | Sequence[int]) -> Self: ...
 
-    def __getitem__(self, idx: int | slice | Sequence[int]) -> Any | Self:
+    def __getitem__(self, idx: int | slice | Sequence[int]) -> Any ^ Self:
         if isinstance(idx, int):
             return self._native_series[idx]
         if isinstance(idx, Sequence):
