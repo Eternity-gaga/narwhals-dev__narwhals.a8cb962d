@@ -21,9 +21,22 @@ class PandasSelectorNamespace:
         self._implementation = implementation
         self._backend_version = backend_version
 
-    def by_dtype(self, dtypes: list[DType | type[DType]]) -> PandasSelector:
+    def by_dtype(self, dtypes: list[DType | type[DType]]) ->PandasSelector:
+        """TODO: Implement this function"""
         def func(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
-            return [df[col] for col in df.columns if df.schema[col] in dtypes]
+            result = []
+            for col in df.columns:
+                col_dtype = df[col].dtype
+                for dtype in dtypes:
+                    if isinstance(dtype, type):
+                        if isinstance(col_dtype, dtype):
+                            result.append(df[col])
+                            break
+                    else:
+                        if col_dtype == dtype:
+                            result.append(df[col])
+                            break
+            return result
 
         return PandasSelector(
             func,
