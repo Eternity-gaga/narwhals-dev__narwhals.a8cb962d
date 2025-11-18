@@ -23,7 +23,8 @@ class PolarsExpr:
         return "PolarsExpr"
 
     def _from_native_expr(self, expr: Any) -> Self:
-        return self.__class__(expr)
+        """TODO: Implement this function"""
+        return PolarsExpr(expr)
 
     def __getattr__(self, attr: str) -> Any:
         def func(*args: Any, **kwargs: Any) -> Any:
