@@ -170,5 +170,6 @@ class PandasSelector(PandasLikeExpr):
     def __rand__(self, other: Any) -> NoReturn:
         raise NotImplementedError
 
-    def __ror__(self, other: Any) -> NoReturn:
+    def __ror__(self, other: Any) ->NoReturn:
+        """TODO: Implement this function"""
         raise NotImplementedError
