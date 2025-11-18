@@ -24,20 +24,12 @@ def translate_dtype(dtype: Any) -> dtypes.DType:
         return dtypes.Int16()
     if pa.types.is_int8(dtype):
         return dtypes.Int8()
-    if pa.types.is_uint64(dtype):
-        return dtypes.UInt64()
-    if pa.types.is_uint32(dtype):
-        return dtypes.UInt32()
     if pa.types.is_uint16(dtype):
         return dtypes.UInt16()
     if pa.types.is_uint8(dtype):
         return dtypes.UInt8()
     if pa.types.is_boolean(dtype):
         return dtypes.Boolean()
-    if pa.types.is_float64(dtype):
-        return dtypes.Float64()
-    if pa.types.is_float32(dtype):
-        return dtypes.Float32()
     # bug in coverage? it shows `31->exit` (where `31` is currently the line number of
     # the next line), even though both when the if condition is true and false are covered
     if (  # pragma: no cover
@@ -54,7 +46,7 @@ def translate_dtype(dtype: Any) -> dtypes.DType:
         return dtypes.Duration()
     if pa.types.is_dictionary(dtype):
         return dtypes.Categorical()
-    return dtypes.Unknown()  # pragma: no cover
+    return dtypes.Unknown()
 
 
 def narwhals_to_native_dtype(dtype: dtypes.DType | type[dtypes.DType]) -> Any:
