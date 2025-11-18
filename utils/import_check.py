@@ -18,7 +18,7 @@ BANNED_IMPORTS = {
 }
 
 
-class ImportPandasChecker(ast.NodeVisitor):
+class ImportPandasChecker():
     def __init__(self, file_name: str, lines: list[str]) -> None:
         self.file_name = file_name
         self.lines = lines
