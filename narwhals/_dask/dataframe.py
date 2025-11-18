@@ -92,7 +92,8 @@ class DaskLazyFrame:
         mask = expr._call(self)[0]
         return self._from_native_frame(self._native_frame.loc[mask])
 
-    def lazy(self) -> Self:
+    def lazy(self) ->Self:
+        """Return the current lazy frame (no-op)."""
         return self
 
     def select(
