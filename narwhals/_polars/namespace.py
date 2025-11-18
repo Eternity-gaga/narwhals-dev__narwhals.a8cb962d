@@ -89,7 +89,7 @@ class PolarsNamespace:
             return PolarsDataFrame(result, backend_version=items[0]._backend_version)
         return PolarsLazyFrame(result, backend_version=items[0]._backend_version)
 
-    def lit(self, value: Any, dtype: dtypes.DType | None = None) -> PolarsExpr:
+    def lit(self, value: Any, dtype: None | dtypes.DType = None) -> PolarsExpr:
         from narwhals._polars.expr import PolarsExpr
 
         pl = get_polars()
