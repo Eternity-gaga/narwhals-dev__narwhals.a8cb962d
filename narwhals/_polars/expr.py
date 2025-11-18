@@ -122,7 +122,8 @@ class PolarsExprDateTimeNamespace:
 
 
 class PolarsExprStringNamespace:
-    def __init__(self, expr: PolarsExpr) -> None:
+    def __init__(self, expr: PolarsExpr) ->None:
+        """TODO: Implement this function"""
         self._expr = expr
 
     def __getattr__(self, attr: str) -> Any:
