@@ -2657,8 +2657,8 @@ class SeriesStringNamespace:
             )
         )
 
-    def strip_chars(self, characters: str | None = None) -> Series:
-        r"""
+    def strip_chars(self, characters: (str | None)=None) ->Series:
+        """
         Remove leading and trailing characters.
 
         Arguments:
@@ -2668,7 +2668,7 @@ class SeriesStringNamespace:
             >>> import pandas as pd
             >>> import polars as pl
             >>> import narwhals as nw
-            >>> data = ["apple", "\nmango"]
+            >>> data = ["apple", "\\nmango"]
             >>> s_pd = pd.Series(data)
             >>> s_pl = pl.Series(data)
 
