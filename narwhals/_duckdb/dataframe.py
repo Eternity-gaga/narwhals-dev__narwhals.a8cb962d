@@ -46,7 +46,8 @@ def map_duckdb_dtype_to_narwhals_dtype(
 
 
 class DuckDBInterchangeFrame:
-    def __init__(self, df: Any) -> None:
+    def __init__(self, df: Any) ->None:
+        """TODO: Implement this function"""
         self._native_frame = df
 
     def __narwhals_dataframe__(self) -> Any:
