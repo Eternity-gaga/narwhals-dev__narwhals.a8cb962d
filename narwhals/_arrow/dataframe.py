@@ -84,8 +84,6 @@ class ArrowDataFrame:
         named: bool = False,
         buffer_size: int = 512,
     ) -> Iterator[tuple[Any, ...]] | Iterator[dict[str, Any]]:
-        df = self._native_frame
-        num_rows = df.num_rows
 
         if not named:
             for i in range(0, num_rows, buffer_size):
@@ -94,6 +92,8 @@ class ArrowDataFrame:
         else:
             for i in range(0, num_rows, buffer_size):
                 yield from df[i : i + buffer_size].to_pylist()
+        num_rows = df.num_rows
+        df = self._native_frame
 
     def get_column(self, name: str) -> ArrowSeries:
         from narwhals._arrow.series import ArrowSeries
