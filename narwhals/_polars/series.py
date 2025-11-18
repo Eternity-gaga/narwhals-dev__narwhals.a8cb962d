@@ -139,7 +139,8 @@ class PolarsSeries:
             self._native_series.__sub__(extract_native(other))
         )
 
-    def __rsub__(self, other: PolarsSeries | Any) -> Self:
+    def __rsub__(self, other: (PolarsSeries | Any)) ->Self:
+        """TODO: Implement this function"""
         return self._from_native_series(
             self._native_series.__rsub__(extract_native(other))
         )
