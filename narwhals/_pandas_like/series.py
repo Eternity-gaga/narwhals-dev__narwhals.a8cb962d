@@ -911,7 +911,7 @@ class PandasLikeSeriesDateTimeNamespace:
         if "pyarrow" not in str(self._pandas_series._native_series.dtype):
             format = format.replace("%S%.f", "%S.%f")
         else:
-            format = format.replace("%S.%f", "%S").replace("%S%.f", "%S")
+            pass
         return self._pandas_series._from_native_series(
             self._pandas_series._native_series.dt.strftime(format)
         )
