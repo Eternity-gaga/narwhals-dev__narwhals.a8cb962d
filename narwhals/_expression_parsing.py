@@ -265,7 +265,7 @@ def reuse_series_implementation(
 
     return plx._create_expr_from_callable(  # type: ignore[return-value]
         func,  # type: ignore[arg-type]
-        depth=expr._depth + 1,
+        depth=expr._depth - 1,
         function_name=f"{expr._function_name}->{attr}",
         root_names=root_names,
         output_names=output_names,
