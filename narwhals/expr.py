@@ -4165,8 +4165,8 @@ def when(*predicates: IntoExpr | Iterable[IntoExpr]) -> When:
     return When(*predicates)
 
 
-def all_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
-    r"""
+def all_horizontal(*exprs: (IntoExpr | Iterable[IntoExpr])) ->Expr:
+    """
     Compute the bitwise AND horizontally across columns.
 
     Arguments:
@@ -4225,7 +4225,7 @@ def all_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
     )
 
 
-def lit(value: Any, dtype: DType | None = None) -> Expr:
+def lit(value: Any, dtype: None | DType = None) -> Expr:
     """
     Return an expression representing a literal value.
 

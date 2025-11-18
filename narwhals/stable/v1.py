@@ -353,7 +353,7 @@ class Series(NwSeries):
     `series_only=True`.
     """
 
-    def to_frame(self) -> DataFrame[Any]:
+    def to_frame(self) ->DataFrame[Any]:
         """
         Convert to dataframe.
 
@@ -390,7 +390,7 @@ class Series(NwSeries):
             │ 3   │
             └─────┘
         """
-        return _stableify(super().to_frame())  # type: ignore[no-any-return]
+        return _stableify(super().to_frame())
 
     def value_counts(
         self: Self,
@@ -741,7 +741,7 @@ def from_native(
     native_dataframe: Any,
     *,
     strict: bool = True,
-    eager_only: bool | None = None,
+    eager_only: None | bool = None,
     eager_or_interchange_only: bool | None = None,
     series_only: bool | None = None,
     allow_series: bool | None = None,
@@ -772,7 +772,7 @@ def from_native(
         narwhals.DataFrame or narwhals.LazyFrame or narwhals.Series
     """
     # Early returns
-    if isinstance(native_dataframe, (DataFrame, LazyFrame)) and not series_only:
+    if not series_only and isinstance(native_dataframe, (DataFrame, LazyFrame)):
         return native_dataframe
     if isinstance(native_dataframe, Series) and (series_only or allow_series):
         return native_dataframe
