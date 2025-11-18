@@ -456,11 +456,6 @@ class ArrowDataFrame:
 
     def tail(self, n: int) -> Self:
         df = self._native_frame
-        if n >= 0:
-            num_rows = df.num_rows
-            return self._from_native_frame(df.slice(max(0, num_rows - n)))
-        else:
-            return self._from_native_frame(df.slice(abs(n)))
 
     def lazy(self) -> Self:
         return self
