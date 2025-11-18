@@ -335,23 +335,19 @@ class ArrowWhen:
 
 
 class ArrowThen(ArrowExpr):
-    def __init__(
-        self,
-        call: ArrowWhen,
-        *,
-        depth: int,
-        function_name: str,
-        root_names: list[str] | None,
-        output_names: list[str] | None,
-        backend_version: tuple[int, ...],
-    ) -> None:
-        self._backend_version = backend_version
-
+    def __init__(self, call: ArrowWhen, *, depth: int, function_name: str,
+        root_names: (list[str] | None), output_names: (list[str] | None),
+        backend_version: tuple[int, ...]) ->None:
+        """TODO: Implement this function"""
+        super().__init__(
+            call,
+            depth=depth,
+            function_name=function_name,
+            root_names=root_names,
+            output_names=output_names,
+            backend_version=backend_version,
+        )
         self._call = call
-        self._depth = depth
-        self._function_name = function_name
-        self._root_names = root_names
-        self._output_names = output_names
 
     def otherwise(self, value: ArrowExpr | ArrowSeries | Any) -> ArrowExpr:
         # type ignore because we are setting the `_call` attribute to a
