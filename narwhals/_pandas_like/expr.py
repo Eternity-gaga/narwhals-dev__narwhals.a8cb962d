@@ -347,13 +347,15 @@ class PandasLikeExpr:
     def is_last_distinct(self) -> Self:
         return reuse_series_implementation(self, "is_last_distinct")
 
-    def quantile(
-        self,
-        quantile: float,
-        interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
-    ) -> Self:
+    def quantile(self, quantile: float, interpolation: Literal['nearest',
+        'higher', 'lower', 'midpoint', 'linear']) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(
-            self, "quantile", quantile, interpolation, returns_scalar=True
+            self, 
+            "quantile", 
+            quantile=quantile, 
+            interpolation=interpolation, 
+            returns_scalar=True
         )
 
     def head(self, n: int) -> Self:
@@ -617,11 +619,6 @@ class PandasLikeExprNameNamespace:
     def prefix(self: Self, prefix: str) -> PandasLikeExpr:
         root_names = self._expr._root_names
         if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.prefix`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
             raise ValueError(msg)
 
         output_names = [prefix + str(name) for name in root_names]
