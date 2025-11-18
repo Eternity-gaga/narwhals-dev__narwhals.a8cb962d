@@ -187,11 +187,6 @@ def vertical_concat(dfs: list[Any]) -> Any:
         raise AssertionError(msg)
 
     cols = set(dfs[0].column_names)
-    for df in dfs:
-        cols_current = set(df.column_names)
-        if cols_current != cols:
-            msg = "unable to vstack, column names don't match"
-            raise TypeError(msg)
 
     import pyarrow as pa  # ignore-banned-import
 
