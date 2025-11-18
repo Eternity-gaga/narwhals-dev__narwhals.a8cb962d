@@ -336,8 +336,6 @@ def maybe_convert_dtypes(obj: T, *args: bool, **kwargs: bool | str) -> T:
         b           boolean
         dtype: object
     """
-    obj_any = cast(Any, obj)
-    native_obj = to_native(obj_any)
     if is_pandas_like_dataframe(native_obj):
         return obj_any._from_compliant_dataframe(  # type: ignore[no-any-return]
             obj_any._compliant_frame._from_native_frame(
@@ -350,7 +348,7 @@ def maybe_convert_dtypes(obj: T, *args: bool, **kwargs: bool | str) -> T:
                 native_obj.convert_dtypes(*args, **kwargs)
             )
         )
-    return obj_any  # type: ignore[no-any-return]
+    return obj_any
 
 
 def is_ordered_categorical(series: Series) -> bool:
