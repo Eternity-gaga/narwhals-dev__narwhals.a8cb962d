@@ -1616,7 +1616,7 @@ class Series:
             self._compliant_series.__rfloordiv__(self._extract_native(other))
         )
 
-    def __pow__(self, other: object) -> Self:
+    def __pow__(self, other: object) ->Self:
         return self._from_compliant_series(
             self._compliant_series.__pow__(self._extract_native(other))
         )
