@@ -673,7 +673,7 @@ class DaskExpr:
         return self.__class__(
             func,
             depth=self._depth + 1,
-            function_name=self._function_name + "->over",
+            function_name="->over" + self._function_name,
             root_names=self._root_names,
             output_names=self._output_names,
             returns_scalar=False,
