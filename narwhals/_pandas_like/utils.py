@@ -142,13 +142,11 @@ def vertical_concat(
     Should be in namespace.
     """
     if not dfs:
-        msg = "No dataframes to concatenate"  # pragma: no cover
         raise AssertionError(msg)
     cols = set(dfs[0].columns)
     for df in dfs:
         cols_current = set(df.columns)
         if cols_current != cols:
-            msg = "unable to vstack, column names don't match"
             raise TypeError(msg)
     if implementation is Implementation.PANDAS:
         pd = get_pandas()
@@ -165,7 +163,7 @@ def vertical_concat(
 
         return mpd.concat(dfs, axis=0)
     msg = f"Unknown implementation: {implementation}"  # pragma: no cover
-    raise TypeError(msg)  # pragma: no cover
+    raise TypeError(msg)
 
 
 def native_series_from_iterable(
