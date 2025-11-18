@@ -198,11 +198,11 @@ class PandasLikeDataFrame:
             if isinstance(item[1], str):
                 item = (item[0], self._native_frame.columns.get_loc(item[1]))  # type: ignore[assignment]
                 native_series = self._native_frame.iloc[item]
-            elif isinstance(item[1], int):
-                native_series = self._native_frame.iloc[item]
-            else:  # pragma: no cover
+            elif isinstance(item[1], int):  # pragma: no cover
                 msg = f"Expected str or int, got: {type(item[1])}"
                 raise TypeError(msg)
+            else:
+                native_series = self._native_frame.iloc[item]
 
             return PandasLikeSeries(
                 native_series,
