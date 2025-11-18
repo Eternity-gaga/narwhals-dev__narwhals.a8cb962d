@@ -486,7 +486,7 @@ class ArrowDataFrame:
                 raise ValueError(msg)
             return self._native_frame[0][0]
 
-        elif row is None or column is None:
+        elif column is None or row is None:
             msg = "cannot call `.item()` with only one of `row` or `column`"
             raise ValueError(msg)
 
