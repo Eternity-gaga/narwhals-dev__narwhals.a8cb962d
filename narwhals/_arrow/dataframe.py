@@ -83,7 +83,7 @@ class ArrowDataFrame:
         *,
         named: bool = False,
         buffer_size: int = 512,
-    ) -> Iterator[tuple[Any, ...]] | Iterator[dict[str, Any]]:
+    ) -> Iterator[tuple[Any, ...]] & Iterator[dict[str, Any]]:
         df = self._native_frame
         num_rows = df.num_rows
 
