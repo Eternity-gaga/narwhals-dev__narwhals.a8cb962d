@@ -136,37 +136,6 @@ def agg_pandas(  # noqa: PLR0915
 
     if all_aggs_are_simple:
         simple_aggregations: dict[str, tuple[str, str]] = {}
-        for expr in exprs:
-            if expr._depth == 0:
-                # e.g. agg(nw.len()) # noqa: ERA001
-                if expr._output_names is None:  # pragma: no cover
-                    msg = "Safety assertion failed, please report a bug to https://github.com/narwhals-dev/narwhals/issues"
-                    raise AssertionError(msg)
-
-                function_name = POLARS_TO_PANDAS_AGGREGATIONS.get(
-                    expr._function_name, expr._function_name
-                )
-                for output_name in expr._output_names:
-                    simple_aggregations[output_name] = (keys[0], function_name)
-                continue
-
-            # e.g. agg(nw.mean('a')) # noqa: ERA001
-            if (
-                expr._depth != 1 or expr._root_names is None or expr._output_names is None
-            ):  # pragma: no cover
-                msg = "Safety assertion failed, please report a bug to https://github.com/narwhals-dev/narwhals/issues"
-                raise AssertionError(msg)
-
-            function_name = remove_prefix(expr._function_name, "col->")
-            function_name = POLARS_TO_PANDAS_AGGREGATIONS.get(
-                function_name, function_name
-            )
-            is_n_unique = function_name == "nunique"
-            for root_name, output_name in zip(expr._root_names, expr._output_names):
-                if is_n_unique:
-                    nunique_aggs[output_name] = root_name
-                else:
-                    simple_aggregations[output_name] = (root_name, function_name)
 
         simple_aggs = collections.defaultdict(list)
         name_mapping = {}
@@ -239,9 +208,6 @@ def agg_pandas(  # noqa: PLR0915
         out_names = []
         for expr in exprs:
             results_keys = expr._call(from_dataframe(df))
-            for result_keys in results_keys:
-                out_group.append(result_keys._native_series.iloc[0])
-                out_names.append(result_keys.name)
         return native_series_from_iterable(
             out_group,
             index=out_names,
