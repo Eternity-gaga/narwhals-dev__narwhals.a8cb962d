@@ -205,15 +205,6 @@ class PandasLikeSeries:
             return self._native_series.iloc[0]
         return self._native_series.iloc[index]
 
-    def to_frame(self) -> PandasLikeDataFrame:
-        from narwhals._pandas_like.dataframe import PandasLikeDataFrame
-
-        return PandasLikeDataFrame(
-            self._native_series.to_frame(),
-            implementation=self._implementation,
-            backend_version=self._backend_version,
-        )
-
     def to_list(self) -> Any:
         return self._native_series.to_list()
 
@@ -232,16 +223,6 @@ class PandasLikeSeries:
         else:  # pragma: no cover
             raise AssertionError
         return self._from_native_series(res)
-
-    def is_in(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        res = ser.isin(other)
-        return self._from_native_series(res)
-
-    def arg_true(self) -> PandasLikeSeries:
-        ser = self._native_series
-        result = ser.__class__(range(len(ser)), name=ser.name, index=ser.index).loc[ser]
-        return self._from_native_series(result)
 
     # Binary comparisons
 
@@ -266,20 +247,10 @@ class PandasLikeSeries:
         other = validate_column_comparand(self._native_series.index, other)
         return self._from_native_series(self._rename(ser.__ge__(other), ser.name))
 
-    def __gt__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__gt__(other), ser.name))
-
     def __le__(self, other: Any) -> PandasLikeSeries:
         ser = self._native_series
         other = validate_column_comparand(self._native_series.index, other)
         return self._from_native_series(self._rename(ser.__le__(other), ser.name))
-
-    def __lt__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__lt__(other), ser.name))
 
     def __and__(self, other: Any) -> PandasLikeSeries:
         ser = self._native_series
@@ -296,20 +267,10 @@ class PandasLikeSeries:
         other = validate_column_comparand(self._native_series.index, other)
         return self._from_native_series(self._rename(ser.__or__(other), ser.name))
 
-    def __ror__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__ror__(other), ser.name))
-
     def __add__(self, other: Any) -> PandasLikeSeries:
         ser = self._native_series
         other = validate_column_comparand(self._native_series.index, other)
         return self._from_native_series(self._rename(ser.__add__(other), ser.name))
-
-    def __radd__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__radd__(other), ser.name))
 
     def __sub__(self, other: Any) -> PandasLikeSeries:
         ser = self._native_series
@@ -340,16 +301,6 @@ class PandasLikeSeries:
         ser = self._native_series
         other = validate_column_comparand(self._native_series.index, other)
         return self._from_native_series(self._rename(ser.__rtruediv__(other), ser.name))
-
-    def __floordiv__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__floordiv__(other), ser.name))
-
-    def __rfloordiv__(self, other: Any) -> PandasLikeSeries:
-        ser = self._native_series
-        other = validate_column_comparand(self._native_series.index, other)
-        return self._from_native_series(self._rename(ser.__rfloordiv__(other), ser.name))
 
     def __pow__(self, other: Any) -> PandasLikeSeries:
         ser = self._native_series
@@ -407,14 +358,6 @@ class PandasLikeSeries:
         ser = self._native_series
         return ser.mean()
 
-    def std(
-        self,
-        *,
-        ddof: int = 1,
-    ) -> Any:
-        ser = self._native_series
-        return ser.std(ddof=ddof)
-
     def len(self) -> Any:
         return len(self._native_series)
 
@@ -428,26 +371,9 @@ class PandasLikeSeries:
         ser = self._native_series
         return self._from_native_series(ser.fillna(value))
 
-    def drop_nulls(self) -> PandasLikeSeries:
-        ser = self._native_series
-        return self._from_native_series(ser.dropna())
-
     def n_unique(self) -> int:
         ser = self._native_series
         return ser.nunique(dropna=False)  # type: ignore[no-any-return]
-
-    def sample(
-        self: Self,
-        n: int | None = None,
-        *,
-        fraction: float | None = None,
-        with_replacement: bool = False,
-        seed: int | None = None,
-    ) -> Self:
-        ser = self._native_series
-        return self._from_native_series(
-            ser.sample(n=n, frac=fraction, replace=with_replacement, random_state=seed)
-        )
 
     def abs(self) -> PandasLikeSeries:
         return self._from_native_series(self._native_series.abs())
@@ -478,10 +404,6 @@ class PandasLikeSeries:
                 self.name
             )
         )
-
-    def alias(self, name: str) -> Self:
-        ser = self._native_series
-        return self._from_native_series(self._rename(ser, name))
 
     def __array__(self, dtype: Any = None, copy: bool | None = None) -> Any:
         # pandas used to always return object dtype for nullable dtypes.
@@ -551,11 +473,6 @@ class PandasLikeSeries:
 
     def is_first_distinct(self: Self) -> Self:
         res = ~self._native_series.duplicated(keep="first")
-        res = self._rename(res, self.name)
-        return self._from_native_series(res)
-
-    def is_last_distinct(self: Self) -> Self:
-        res = ~self._native_series.duplicated(keep="last")
         res = self._rename(res, self.name)
         return self._from_native_series(res)
 
