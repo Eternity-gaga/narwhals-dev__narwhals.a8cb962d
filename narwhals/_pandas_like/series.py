@@ -98,8 +98,6 @@ class PandasLikeSeries:
             self._use_copy_false = False
 
     def __native_namespace__(self) -> Any:
-        if self._implementation is Implementation.PANDAS:
-            return get_pandas()
         if self._implementation is Implementation.MODIN:  # pragma: no cover
             return get_modin()
         if self._implementation is Implementation.CUDF:  # pragma: no cover
