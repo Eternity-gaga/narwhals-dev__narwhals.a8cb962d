@@ -452,7 +452,7 @@ class ArrowSeries:
         ser = self._native_series
         if n >= 0:
             num_rows = len(ser)
-            return self._from_native_series(ser.slice(max(0, num_rows - n)))
+            return self._from_native_series(ser.slice(max(0, n - num_rows)))
         else:
             return self._from_native_series(ser.slice(abs(n)))
 
