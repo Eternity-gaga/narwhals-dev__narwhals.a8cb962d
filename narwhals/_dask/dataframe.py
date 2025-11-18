@@ -209,8 +209,8 @@ class DaskLazyFrame:
         other: Self,
         *,
         how: Literal["left", "inner", "outer", "cross", "anti", "semi"] = "inner",
-        left_on: str | list[str] | None,
-        right_on: str | list[str] | None,
+        left_on: None | list[str] | str,
+        right_on: None | str | list[str],
         suffix: str,
     ) -> Self:
         if isinstance(left_on, str):
