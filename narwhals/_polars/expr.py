@@ -15,9 +15,9 @@ if TYPE_CHECKING:
 
 
 class PolarsExpr:
-    def __init__(self, expr: Any) -> None:
+    def __init__(self, expr: Any) ->None:
+        """TODO: Implement this function"""
         self._native_expr = expr
-        self._implementation = Implementation.POLARS
 
     def __repr__(self) -> str:  # pragma: no cover
         return "PolarsExpr"
