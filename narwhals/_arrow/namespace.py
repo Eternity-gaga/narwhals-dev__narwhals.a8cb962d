@@ -293,16 +293,6 @@ class ArrowWhen:
 
         value_series_native = value_series._native_series
         condition_native = condition._native_series.combine_chunks()
-
-        if self._otherwise_value is None:
-            otherwise_native = pa.array(
-                [None] * len(condition_native), type=value_series_native.type
-            )
-            return [
-                value_series._from_native_series(
-                    pc.if_else(condition_native, value_series_native, otherwise_native)
-                )
-            ]
         try:
             otherwise_series = parse_into_expr(
                 self._otherwise_value, namespace=plx
