@@ -43,64 +43,46 @@ class ArrowNamespace:
     Duration = dtypes.Duration
     Date = dtypes.Date
 
-    def _create_expr_from_callable(
+    def sum_horizontal(self, *exprs: IntoArrowExpr) -> ArrowExpr:
+        return reduce(
+            lambda x, y: x + y,
+            [expr.fill_null(0) for expr in parse_into_exprs(*exprs, namespace=self)],
+        )
+
+    def concat(
         self,
-        func: Callable[[ArrowDataFrame], list[ArrowSeries]],
+        items: Iterable[ArrowDataFrame],
         *,
-        depth: int,
-        function_name: str,
-        root_names: list[str] | None,
-        output_names: list[str] | None,
-    ) -> ArrowExpr:
-        from narwhals._arrow.expr import ArrowExpr
+        how: str = "vertical",
+    ) -> ArrowDataFrame:
+        dfs: list[Any] = [item._native_frame for item in items]
 
-        return ArrowExpr(
-            func,
-            depth=depth,
-            function_name=function_name,
-            root_names=root_names,
-            output_names=output_names,
-            backend_version=self._backend_version,
+        if how == "horizontal":
+            return ArrowDataFrame(
+                horizontal_concat(dfs),
+                backend_version=self._backend_version,
+            )
+        if how == "vertical":
+            return ArrowDataFrame(
+                vertical_concat(dfs),
+                backend_version=self._backend_version,
+            )
+        raise NotImplementedError
+
+    def mean_horizontal(self, *exprs: IntoArrowExpr) -> IntoArrowExpr:
+        arrow_exprs = parse_into_exprs(*exprs, namespace=self)
+        total = reduce(lambda x, y: x + y, (e.fill_null(0.0) for e in arrow_exprs))
+        n_non_zero = reduce(
+            lambda x, y: x + y,
+            ((1 - e.is_null().cast(self.Int64())) for e in arrow_exprs),
         )
+        return total / n_non_zero
 
-    def _create_expr_from_series(self, series: ArrowSeries) -> ArrowExpr:
-        from narwhals._arrow.expr import ArrowExpr
-
-        return ArrowExpr(
-            lambda _df: [series],
-            depth=0,
-            function_name="series",
-            root_names=None,
-            output_names=None,
+    def max(self, *column_names: str) -> ArrowExpr:
+        return ArrowExpr.from_column_names(
+            *column_names,
             backend_version=self._backend_version,
-        )
-
-    def _create_series_from_scalar(self, value: Any, series: ArrowSeries) -> ArrowSeries:
-        from narwhals._arrow.series import ArrowSeries
-
-        if self._backend_version < (13,) and hasattr(value, "as_py"):  # pragma: no cover
-            value = value.as_py()
-        return ArrowSeries._from_iterable(
-            [value],
-            name=series.name,
-            backend_version=self._backend_version,
-        )
-
-    def _create_compliant_series(self, value: Any) -> ArrowSeries:
-        import pyarrow as pa  # ignore-banned-import()
-
-        from narwhals._arrow.series import ArrowSeries
-
-        return ArrowSeries(
-            native_series=pa.chunked_array([value]),
-            name="",
-            backend_version=self._backend_version,
-        )
-
-    # --- not in spec ---
-    def __init__(self, *, backend_version: tuple[int, ...]) -> None:
-        self._backend_version = backend_version
-        self._implementation = Implementation.PYARROW
+        ).max()
 
     # --- selection ---
     def col(self, *column_names: str) -> ArrowExpr:
@@ -108,30 +90,6 @@ class ArrowNamespace:
 
         return ArrowExpr.from_column_names(
             *column_names, backend_version=self._backend_version
-        )
-
-    def nth(self, *column_indices: int) -> ArrowExpr:
-        from narwhals._arrow.expr import ArrowExpr
-
-        return ArrowExpr.from_column_indices(
-            *column_indices, backend_version=self._backend_version
-        )
-
-    def len(self) -> ArrowExpr:
-        # coverage bug? this is definitely hit
-        return ArrowExpr(  # pragma: no cover
-            lambda df: [
-                ArrowSeries._from_iterable(
-                    [len(df._native_frame)],
-                    name="len",
-                    backend_version=self._backend_version,
-                )
-            ],
-            depth=0,
-            function_name="len",
-            root_names=None,
-            output_names=["len"],
-            backend_version=self._backend_version,
         )
 
     def all(self) -> ArrowExpr:
@@ -151,6 +109,114 @@ class ArrowNamespace:
             function_name="all",
             root_names=None,
             output_names=None,
+            backend_version=self._backend_version,
+        )
+
+    def any_horizontal(self, *exprs: IntoArrowExpr) -> ArrowExpr:
+        return reduce(lambda x, y: x | y, parse_into_exprs(*exprs, namespace=self))
+
+    @property
+    def selectors(self) -> ArrowSelectorNamespace:
+        return ArrowSelectorNamespace(backend_version=self._backend_version)
+
+    def sum(self, *column_names: str) -> ArrowExpr:
+        return ArrowExpr.from_column_names(
+            *column_names,
+            backend_version=self._backend_version,
+        ).sum()
+
+    def mean(self, *column_names: str) -> ArrowExpr:
+        return ArrowExpr.from_column_names(
+            *column_names,
+            backend_version=self._backend_version,
+        ).mean()
+
+    def _create_compliant_series(self, value: Any) -> ArrowSeries:
+        import pyarrow as pa  # ignore-banned-import()
+
+        from narwhals._arrow.series import ArrowSeries
+
+        return ArrowSeries(
+            native_series=pa.chunked_array([value]),
+            name="",
+            backend_version=self._backend_version,
+        )
+
+    def all_horizontal(self, *exprs: IntoArrowExpr) -> ArrowExpr:
+        return reduce(lambda x, y: x & y, parse_into_exprs(*exprs, namespace=self))
+
+    def _create_expr_from_series(self, series: ArrowSeries) -> ArrowExpr:
+        from narwhals._arrow.expr import ArrowExpr
+
+        return ArrowExpr(
+            lambda _df: [series],
+            depth=0,
+            function_name="series",
+            root_names=None,
+            output_names=None,
+            backend_version=self._backend_version,
+        )
+
+    def min(self, *column_names: str) -> ArrowExpr:
+        return ArrowExpr.from_column_names(
+            *column_names,
+            backend_version=self._backend_version,
+        ).min()
+
+    def len(self) -> ArrowExpr:
+        # coverage bug? this is definitely hit
+        return ArrowExpr(  # pragma: no cover
+            lambda df: [
+                ArrowSeries._from_iterable(
+                    [len(df._native_frame)],
+                    name="len",
+                    backend_version=self._backend_version,
+                )
+            ],
+            depth=0,
+            function_name="len",
+            root_names=None,
+            output_names=["len"],
+            backend_version=self._backend_version,
+        )
+
+    def when(
+        self,
+        *predicates: IntoArrowExpr,
+    ) -> ArrowWhen:
+        plx = self.__class__(backend_version=self._backend_version)
+        if predicates:
+            condition = plx.all_horizontal(*predicates)
+        else:
+            msg = "at least one predicate needs to be provided"
+            raise TypeError(msg)
+
+        return ArrowWhen(condition, self._backend_version)
+
+    def nth(self, *column_indices: int) -> ArrowExpr:
+        from narwhals._arrow.expr import ArrowExpr
+
+        return ArrowExpr.from_column_indices(
+            *column_indices, backend_version=self._backend_version
+        )
+
+    def _create_expr_from_callable(
+        self,
+        func: Callable[[ArrowDataFrame], list[ArrowSeries]],
+        *,
+        depth: int,
+        function_name: str,
+        root_names: list[str] | None,
+        output_names: list[str] | None,
+    ) -> ArrowExpr:
+        from narwhals._arrow.expr import ArrowExpr
+
+        return ArrowExpr(
+            func,
+            depth=depth,
+            function_name=function_name,
+            root_names=root_names,
+            output_names=output_names,
             backend_version=self._backend_version,
         )
 
@@ -174,87 +240,21 @@ class ArrowNamespace:
             backend_version=self._backend_version,
         )
 
-    def all_horizontal(self, *exprs: IntoArrowExpr) -> ArrowExpr:
-        return reduce(lambda x, y: x & y, parse_into_exprs(*exprs, namespace=self))
+    # --- not in spec ---
+    def __init__(self, *, backend_version: tuple[int, ...]) -> None:
+        self._backend_version = backend_version
+        self._implementation = Implementation.PYARROW
 
-    def any_horizontal(self, *exprs: IntoArrowExpr) -> ArrowExpr:
-        return reduce(lambda x, y: x | y, parse_into_exprs(*exprs, namespace=self))
+    def _create_series_from_scalar(self, value: Any, series: ArrowSeries) -> ArrowSeries:
+        from narwhals._arrow.series import ArrowSeries
 
-    def sum_horizontal(self, *exprs: IntoArrowExpr) -> ArrowExpr:
-        return reduce(
-            lambda x, y: x + y,
-            [expr.fill_null(0) for expr in parse_into_exprs(*exprs, namespace=self)],
+        if self._backend_version < (13,) and hasattr(value, "as_py"):  # pragma: no cover
+            value = value.as_py()
+        return ArrowSeries._from_iterable(
+            [value],
+            name=series.name,
+            backend_version=self._backend_version,
         )
-
-    def mean_horizontal(self, *exprs: IntoArrowExpr) -> IntoArrowExpr:
-        arrow_exprs = parse_into_exprs(*exprs, namespace=self)
-        total = reduce(lambda x, y: x + y, (e.fill_null(0.0) for e in arrow_exprs))
-        n_non_zero = reduce(
-            lambda x, y: x + y,
-            ((1 - e.is_null().cast(self.Int64())) for e in arrow_exprs),
-        )
-        return total / n_non_zero
-
-    def concat(
-        self,
-        items: Iterable[ArrowDataFrame],
-        *,
-        how: str = "vertical",
-    ) -> ArrowDataFrame:
-        dfs: list[Any] = [item._native_frame for item in items]
-
-        if how == "horizontal":
-            return ArrowDataFrame(
-                horizontal_concat(dfs),
-                backend_version=self._backend_version,
-            )
-        if how == "vertical":
-            return ArrowDataFrame(
-                vertical_concat(dfs),
-                backend_version=self._backend_version,
-            )
-        raise NotImplementedError
-
-    def sum(self, *column_names: str) -> ArrowExpr:
-        return ArrowExpr.from_column_names(
-            *column_names,
-            backend_version=self._backend_version,
-        ).sum()
-
-    def mean(self, *column_names: str) -> ArrowExpr:
-        return ArrowExpr.from_column_names(
-            *column_names,
-            backend_version=self._backend_version,
-        ).mean()
-
-    def max(self, *column_names: str) -> ArrowExpr:
-        return ArrowExpr.from_column_names(
-            *column_names,
-            backend_version=self._backend_version,
-        ).max()
-
-    def min(self, *column_names: str) -> ArrowExpr:
-        return ArrowExpr.from_column_names(
-            *column_names,
-            backend_version=self._backend_version,
-        ).min()
-
-    @property
-    def selectors(self) -> ArrowSelectorNamespace:
-        return ArrowSelectorNamespace(backend_version=self._backend_version)
-
-    def when(
-        self,
-        *predicates: IntoArrowExpr,
-    ) -> ArrowWhen:
-        plx = self.__class__(backend_version=self._backend_version)
-        if predicates:
-            condition = plx.all_horizontal(*predicates)
-        else:
-            msg = "at least one predicate needs to be provided"
-            raise TypeError(msg)
-
-        return ArrowWhen(condition, self._backend_version)
 
 
 class ArrowWhen:
