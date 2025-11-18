@@ -304,7 +304,7 @@ class Series:
         return len(self._compliant_series)
 
     @property
-    def dtype(self: Self) -> DType:
+    def dtype(self: Self) ->DType:
         """
         Get the data type of the Series.
 
@@ -329,7 +329,7 @@ class Series:
             >>> func(s_pl)
             Int64
         """
-        return self._compliant_series.dtype  # type: ignore[no-any-return]
+        return self._compliant_series.dtype
 
     @property
     def name(self) -> str:
