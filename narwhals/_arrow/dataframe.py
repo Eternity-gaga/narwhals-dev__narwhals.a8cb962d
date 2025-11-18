@@ -430,10 +430,7 @@ class ArrowDataFrame:
         ):
             mask = predicates[0]
         else:
-            plx = self.__narwhals_namespace__()
             expr = plx.all_horizontal(*predicates)
-            # Safety: all_horizontal's expression only returns a single column.
-            mask = expr._call(self)[0]._native_series
         return self._from_native_frame(self._native_frame.filter(mask))
 
     def null_count(self) -> Self:
