@@ -64,9 +64,6 @@ class PolarsSeries:
 
         return func
 
-    def __len__(self) -> int:
-        return len(self._native_series)
-
     @property
     def shape(self) -> tuple[int]:
         return (len(self),)
@@ -75,15 +72,8 @@ class PolarsSeries:
     def name(self) -> str:
         return self._native_series.name  # type: ignore[no-any-return]
 
-    @property
-    def dtype(self: Self) -> DType:
-        return translate_dtype(self._native_series.dtype)
-
     @overload
     def __getitem__(self, item: int) -> Any: ...
-
-    @overload
-    def __getitem__(self, item: slice | Sequence[int]) -> Self: ...
 
     def __getitem__(self, item: int | slice | Sequence[int]) -> Any | Self:
         return self._from_native_object(self._native_series.__getitem__(item))
@@ -113,16 +103,10 @@ class PolarsSeries:
     def __le__(self, other: Any) -> Self:
         return self._from_native_series(self._native_series.__le__(extract_native(other)))
 
-    def __lt__(self, other: Any) -> Self:
-        return self._from_native_series(self._native_series.__lt__(extract_native(other)))
-
     def __and__(self, other: PolarsSeries | bool | Any) -> Self:
         return self._from_native_series(
             self._native_series.__and__(extract_native(other))
         )
-
-    def __or__(self, other: PolarsSeries | bool | Any) -> Self:
-        return self._from_native_series(self._native_series.__or__(extract_native(other)))
 
     def __add__(self, other: PolarsSeries | Any) -> Self:
         return self._from_native_series(
@@ -227,10 +211,6 @@ class PolarsSeries:
             )
 
         return PolarsDataFrame(result, backend_version=self._backend_version)
-
-    @property
-    def dt(self) -> PolarsSeriesDateTimeNamespace:
-        return PolarsSeriesDateTimeNamespace(self)
 
     @property
     def str(self) -> PolarsSeriesStringNamespace:
