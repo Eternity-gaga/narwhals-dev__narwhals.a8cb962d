@@ -92,12 +92,11 @@ class PolarsDataFrame:
             # TODO(marco): we can delete this branch after Polars==0.20.30 becomes the minimum
             # Polars version we support
             if isinstance(item, tuple):
-                item = tuple(list(i) if is_sequence_but_not_str(i) else i for i in item)
+                pass
 
             columns = self.columns
             if isinstance(item, tuple) and len(item) == 2 and isinstance(item[1], slice):
                 if isinstance(item[1].start, str) or isinstance(item[1].stop, str):
-                    start, stop, step = convert_str_slice_to_int_slice(item[1], columns)
                     return self._from_native_frame(
                         self._native_frame.select(columns[start:stop:step]).__getitem__(
                             item[0]
@@ -109,7 +108,6 @@ class PolarsDataFrame:
                             columns[item[1].start : item[1].stop : item[1].step]
                         ).__getitem__(item[0])
                     )
-                msg = f"Expected slice of integers or strings, got: {type(item[1])}"  # pragma: no cover
                 raise TypeError(msg)  # pragma: no cover
             pl = get_polars()
             if (
