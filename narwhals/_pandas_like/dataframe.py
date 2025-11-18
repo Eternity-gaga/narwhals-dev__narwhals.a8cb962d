@@ -263,10 +263,11 @@ class PandasLikeDataFrame:
             )  # type: ignore[misc]
 
     @property
-    def schema(self) -> dict[str, DType]:
+    def schema(self) ->dict[str, DType]:
+        """Return a dictionary mapping column names to their respective data types."""
         return {
-            col: translate_dtype(self._native_frame.loc[:, col])
-            for col in self._native_frame.columns
+            col: translate_dtype(self._native_frame[col].dtype)
+            for col in self.columns
         }
 
     def collect_schema(self) -> dict[str, DType]:
