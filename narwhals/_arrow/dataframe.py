@@ -210,7 +210,10 @@ class ArrowDataFrame:
                 self._native_frame.slice(start, stop - start),
             )
 
-        elif isinstance(item, Sequence) or (is_numpy_array(item) and item.ndim == 1):
+        elif isinstance(item, Sequence) or (is_numpy_array(item) and item.ndim == 1):  # pragma: no cover
+            msg = f"Expected str or slice, got: {type(item)}"
+            raise TypeError(msg)
+        else:
             if (
                 isinstance(item, Sequence)
                 and all(isinstance(x, str) for x in item)
@@ -220,10 +223,6 @@ class ArrowDataFrame:
             if isinstance(item, Sequence) and len(item) == 0:
                 return self._from_native_frame(self._native_frame.slice(0, 0))
             return self._from_native_frame(self._native_frame.take(item))
-
-        else:  # pragma: no cover
-            msg = f"Expected str or slice, got: {type(item)}"
-            raise TypeError(msg)
 
     @property
     def schema(self) -> dict[str, DType]:
