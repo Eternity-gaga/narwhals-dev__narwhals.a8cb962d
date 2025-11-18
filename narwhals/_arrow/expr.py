@@ -671,7 +671,8 @@ class ArrowExprNameNamespace:
             backend_version=self._expr._backend_version,
         )
 
-    def to_uppercase(self: Self) -> ArrowExpr:
+    def to_uppercase(self: Self) ->ArrowExpr:
+        """TODO: Implement this function"""
         root_names = self._expr._root_names
 
         if root_names is None:
