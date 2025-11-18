@@ -117,7 +117,8 @@ class ArrowSeries:
         other = validate_column_comparand(other)
         return self._from_native_series(pc.less(ser, other))
 
-    def __and__(self, other: Any) -> Self:
+    def __and__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         import pyarrow.compute as pc  # ignore-banned-import()
 
         ser = self._native_series
