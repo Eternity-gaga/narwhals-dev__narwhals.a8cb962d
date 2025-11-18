@@ -41,24 +41,127 @@ class BaseFrame(Generic[FrameT]):
     _compliant_frame: Any
     _level: Literal["full", "interchange"]
 
-    def __native_namespace__(self) -> Any:
-        return self._compliant_frame.__native_namespace__()
+    def join_asof(
+        self,
+        other: Self,
+        *,
+        left_on: str | None = None,
+        right_on: str | None = None,
+        on: str | None = None,
+        by_left: str | list[str] | None = None,
+        by_right: str | list[str] | None = None,
+        by: str | list[str] | None = None,
+        strategy: Literal["backward", "forward", "nearest"] = "backward",
+    ) -> Self:
+        _supported_strategies = ("backward", "forward", "nearest")
 
-    def __narwhals_namespace__(self) -> Any:
-        return self._compliant_frame.__narwhals_namespace__()
+        if strategy not in _supported_strategies:
+            msg = f"Only the following strategies are supported: {_supported_strategies}; found '{strategy}'."
+            raise NotImplementedError(msg)
 
-    def _from_compliant_dataframe(self, df: Any) -> Self:
-        # construct, preserving properties
-        return self.__class__(  # type: ignore[call-arg]
-            df,
-            level=self._level,
+        if (on is None) and (left_on is None or right_on is None):
+            msg = "Either (`left_on` and `right_on`) or `on` keys should be specified."
+            raise ValueError(msg)
+        if (on is not None) and (left_on is not None or right_on is not None):
+            msg = "If `on` is specified, `left_on` and `right_on` should be None."
+            raise ValueError(msg)
+        if (by is None) and (
+            (by_left is None and by_right is not None)
+            or (by_left is not None and by_right is None)
+        ):
+            msg = (
+                "Can not specify only `by_left` or `by_right`, you need to specify both."
+            )
+            raise ValueError(msg)
+        if (by is not None) and (by_left is not None or by_right is not None):
+            msg = "If `by` is specified, `by_left` and `by_right` should be None."
+            raise ValueError(msg)
+        if on is not None:
+            return self._from_compliant_dataframe(
+                self._compliant_frame.join_asof(
+                    self._extract_compliant(other),
+                    on=on,
+                    by_left=by_left,
+                    by_right=by_right,
+                    by=by,
+                    strategy=strategy,
+                )
+            )
+        return self._from_compliant_dataframe(
+            self._compliant_frame.join_asof(
+                self._extract_compliant(other),
+                left_on=left_on,
+                right_on=right_on,
+                by_left=by_left,
+                by_right=by_right,
+                by=by,
+                strategy=strategy,
+            )
         )
+
+    def drop(self, *columns: Iterable[str], strict: bool) -> Self:
+        return self._from_compliant_dataframe(
+            self._compliant_frame.drop(columns, strict=strict)
+        )
+
+    def tail(self, n: int) -> Self:
+        return self._from_compliant_dataframe(self._compliant_frame.tail(n))
 
     def _flatten_and_extract(self, *args: Any, **kwargs: Any) -> Any:
         """Process `args` and `kwargs`, extracting underlying objects as we go."""
         args = [self._extract_compliant(v) for v in flatten(args)]  # type: ignore[assignment]
         kwargs = {k: self._extract_compliant(v) for k, v in kwargs.items()}
         return args, kwargs
+
+    def with_row_index(self, name: str = "index") -> Self:
+        return self._from_compliant_dataframe(
+            self._compliant_frame.with_row_index(name),
+        )
+
+    def rename(self, mapping: dict[str, str]) -> Self:
+        return self._from_compliant_dataframe(self._compliant_frame.rename(mapping))
+
+    @property
+    def columns(self) -> list[str]:
+        return self._compliant_frame.columns  # type: ignore[no-any-return]
+
+    def __narwhals_namespace__(self) -> Any:
+        return self._compliant_frame.__narwhals_namespace__()
+
+    def drop_nulls(self: Self, subset: str | list[str] | None = None) -> Self:
+        return self._from_compliant_dataframe(
+            self._compliant_frame.drop_nulls(subset=subset),
+        )
+
+    def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any) -> Self:
+        return function(self, *args, **kwargs)
+
+    def __native_namespace__(self) -> Any:
+        return self._compliant_frame.__native_namespace__()
+
+    def select(
+        self,
+        *exprs: IntoExpr | Iterable[IntoExpr],
+        **named_exprs: IntoExpr,
+    ) -> Self:
+        exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
+        return self._from_compliant_dataframe(
+            self._compliant_frame.select(*exprs, **named_exprs),
+        )
+
+    def head(self, n: int) -> Self:
+        return self._from_compliant_dataframe(self._compliant_frame.head(n))
+
+    def lazy(self) -> LazyFrame[Any]:
+        return LazyFrame(
+            self._compliant_frame.lazy(),
+            level=self._level,
+        )
+
+    def gather_every(self: Self, n: int, offset: int = 0) -> Self:
+        return self._from_compliant_dataframe(
+            self._compliant_frame.gather_every(n=n, offset=offset)
+        )
 
     def _extract_compliant(self, arg: Any) -> Any:
         from narwhals.expr import Expr
@@ -80,81 +183,11 @@ class BaseFrame(Generic[FrameT]):
             raise TypeError(msg)
         return arg
 
-    @property
-    def schema(self) -> Schema:
-        return Schema(self._compliant_frame.schema.items())
-
-    def collect_schema(self) -> Schema:
-        native_schema = dict(self._compliant_frame.collect_schema())
-
-        return Schema(native_schema)
-
-    def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any) -> Self:
-        return function(self, *args, **kwargs)
-
-    def with_row_index(self, name: str = "index") -> Self:
-        return self._from_compliant_dataframe(
-            self._compliant_frame.with_row_index(name),
-        )
-
-    def drop_nulls(self: Self, subset: str | list[str] | None = None) -> Self:
-        return self._from_compliant_dataframe(
-            self._compliant_frame.drop_nulls(subset=subset),
-        )
-
-    @property
-    def columns(self) -> list[str]:
-        return self._compliant_frame.columns  # type: ignore[no-any-return]
-
-    def lazy(self) -> LazyFrame[Any]:
-        return LazyFrame(
-            self._compliant_frame.lazy(),
+    def _from_compliant_dataframe(self, df: Any) -> Self:
+        # construct, preserving properties
+        return self.__class__(  # type: ignore[call-arg]
+            df,
             level=self._level,
-        )
-
-    def with_columns(
-        self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
-    ) -> Self:
-        exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
-        return self._from_compliant_dataframe(
-            self._compliant_frame.with_columns(*exprs, **named_exprs),
-        )
-
-    def select(
-        self,
-        *exprs: IntoExpr | Iterable[IntoExpr],
-        **named_exprs: IntoExpr,
-    ) -> Self:
-        exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
-        return self._from_compliant_dataframe(
-            self._compliant_frame.select(*exprs, **named_exprs),
-        )
-
-    def rename(self, mapping: dict[str, str]) -> Self:
-        return self._from_compliant_dataframe(self._compliant_frame.rename(mapping))
-
-    def head(self, n: int) -> Self:
-        return self._from_compliant_dataframe(self._compliant_frame.head(n))
-
-    def tail(self, n: int) -> Self:
-        return self._from_compliant_dataframe(self._compliant_frame.tail(n))
-
-    def drop(self, *columns: Iterable[str], strict: bool) -> Self:
-        return self._from_compliant_dataframe(
-            self._compliant_frame.drop(columns, strict=strict)
-        )
-
-    def unique(
-        self,
-        subset: str | list[str] | None = None,
-        *,
-        keep: Literal["any", "first", "last", "none"] = "any",
-        maintain_order: bool = False,
-    ) -> Self:
-        return self._from_compliant_dataframe(
-            self._compliant_frame.unique(
-                subset=subset, keep=keep, maintain_order=maintain_order
-            )
         )
 
     def filter(self, *predicates: IntoExpr | Iterable[IntoExpr] | list[bool]) -> Self:
@@ -223,71 +256,38 @@ class BaseFrame(Generic[FrameT]):
             )
         )
 
+    def collect_schema(self) -> Schema:
+        native_schema = dict(self._compliant_frame.collect_schema())
+
+        return Schema(native_schema)
+
+    @property
+    def schema(self) -> Schema:
+        return Schema(self._compliant_frame.schema.items())
+
+    def unique(
+        self,
+        subset: str | list[str] | None = None,
+        *,
+        keep: Literal["any", "first", "last", "none"] = "any",
+        maintain_order: bool = False,
+    ) -> Self:
+        return self._from_compliant_dataframe(
+            self._compliant_frame.unique(
+                subset=subset, keep=keep, maintain_order=maintain_order
+            )
+        )
+
+    def with_columns(
+        self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
+    ) -> Self:
+        exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
+        return self._from_compliant_dataframe(
+            self._compliant_frame.with_columns(*exprs, **named_exprs),
+        )
+
     def clone(self) -> Self:
         return self._from_compliant_dataframe(self._compliant_frame.clone())
-
-    def gather_every(self: Self, n: int, offset: int = 0) -> Self:
-        return self._from_compliant_dataframe(
-            self._compliant_frame.gather_every(n=n, offset=offset)
-        )
-
-    def join_asof(
-        self,
-        other: Self,
-        *,
-        left_on: str | None = None,
-        right_on: str | None = None,
-        on: str | None = None,
-        by_left: str | list[str] | None = None,
-        by_right: str | list[str] | None = None,
-        by: str | list[str] | None = None,
-        strategy: Literal["backward", "forward", "nearest"] = "backward",
-    ) -> Self:
-        _supported_strategies = ("backward", "forward", "nearest")
-
-        if strategy not in _supported_strategies:
-            msg = f"Only the following strategies are supported: {_supported_strategies}; found '{strategy}'."
-            raise NotImplementedError(msg)
-
-        if (on is None) and (left_on is None or right_on is None):
-            msg = "Either (`left_on` and `right_on`) or `on` keys should be specified."
-            raise ValueError(msg)
-        if (on is not None) and (left_on is not None or right_on is not None):
-            msg = "If `on` is specified, `left_on` and `right_on` should be None."
-            raise ValueError(msg)
-        if (by is None) and (
-            (by_left is None and by_right is not None)
-            or (by_left is not None and by_right is None)
-        ):
-            msg = (
-                "Can not specify only `by_left` or `by_right`, you need to specify both."
-            )
-            raise ValueError(msg)
-        if (by is not None) and (by_left is not None or by_right is not None):
-            msg = "If `by` is specified, `by_left` and `by_right` should be None."
-            raise ValueError(msg)
-        if on is not None:
-            return self._from_compliant_dataframe(
-                self._compliant_frame.join_asof(
-                    self._extract_compliant(other),
-                    on=on,
-                    by_left=by_left,
-                    by_right=by_right,
-                    by=by,
-                    strategy=strategy,
-                )
-            )
-        return self._from_compliant_dataframe(
-            self._compliant_frame.join_asof(
-                self._extract_compliant(other),
-                left_on=left_on,
-                right_on=right_on,
-                by_left=by_left,
-                by_right=by_right,
-                by=by,
-                strategy=strategy,
-            )
-        )
 
 
 class DataFrame(BaseFrame[FrameT]):
