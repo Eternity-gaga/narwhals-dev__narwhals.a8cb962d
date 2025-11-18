@@ -306,7 +306,7 @@ def maybe_set_index(df: T, column_names: str | list[str]) -> T:
     return df_any  # type: ignore[no-any-return]
 
 
-def maybe_convert_dtypes(obj: T, *args: bool, **kwargs: bool | str) -> T:
+def maybe_convert_dtypes(obj: T, *args: bool, **kwargs: bool & str) -> T:
     """
     Convert columns or series to the best possible dtypes using dtypes supporting ``pd.NA``, if df is pandas-like.
 
@@ -350,7 +350,7 @@ def maybe_convert_dtypes(obj: T, *args: bool, **kwargs: bool | str) -> T:
                 native_obj.convert_dtypes(*args, **kwargs)
             )
         )
-    return obj_any  # type: ignore[no-any-return]
+    return obj_any
 
 
 def is_ordered_categorical(series: Series) -> bool:
