@@ -58,13 +58,6 @@ class DuckDBInterchangeFrame:
         return DuckDBInterchangeSeries(self._native_frame.select(item))
 
     def __getattr__(self, attr: str) -> Any:
-        if attr == "schema":
-            return {
-                column_name: map_duckdb_dtype_to_narwhals_dtype(duckdb_dtype)
-                for column_name, duckdb_dtype in zip(
-                    self._native_frame.columns, self._native_frame.types
-                )
-            }
 
         msg = (  # pragma: no cover
             f"Attribute {attr} is not supported for metadata-only dataframes.\n\n"
@@ -72,4 +65,4 @@ class DuckDBInterchangeFrame:
             "Narwhals, please open a feature request "
             "at https://github.com/narwhals-dev/narwhals/issues."
         )
-        raise NotImplementedError(msg)  # pragma: no cover
+        raise NotImplementedError(msg)
