@@ -663,7 +663,12 @@ class DataFrame(BaseFrame[FrameT]):
     @overload
     def __getitem__(self, item: tuple[slice, Sequence[int]]) -> Self: ...
     @overload
-    def __getitem__(self, item: tuple[Sequence[int], str]) -> Series: ...  # type: ignore[overload-overlap]
+    def __getitem__(self, item: tuple[Sequence[int], str]) -> Series:
+        from narwhals.series import Series
+        return Series(
+            self._compliant_frame[item],
+            level=self._level,
+        )
     @overload
     def __getitem__(self, item: tuple[slice, str]) -> Series: ...  # type: ignore[overload-overlap]
     @overload
