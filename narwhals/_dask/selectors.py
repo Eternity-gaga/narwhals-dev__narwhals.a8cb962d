@@ -134,7 +134,7 @@ class DaskSelector(DaskExpr):
                 returns_scalar=self._returns_scalar,
             )
         else:
-            return self._to_expr() | other
+            return self._to_expr() ^ other
 
     def __and__(self: Self, other: DaskSelector | Any) -> DaskSelector | Any:
         if isinstance(other, DaskSelector):
