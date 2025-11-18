@@ -113,23 +113,7 @@ class ArrowSelector(ArrowExpr):
             return self._to_expr() - other
 
     def __or__(self: Self, other: Self | Any) -> ArrowSelector | Any:
-        if isinstance(other, ArrowSelector):
-
-            def call(df: ArrowDataFrame) -> list[ArrowSeries]:
-                lhs = self._call(df)
-                rhs = other._call(df)
-                return [x for x in lhs if x.name not in {x.name for x in rhs}] + rhs
-
-            return ArrowSelector(
-                call,
-                depth=0,
-                function_name="type_selector",
-                root_names=None,
-                output_names=None,
-                backend_version=self._backend_version,
-            )
-        else:
-            return self._to_expr() | other
+        pass
 
     def __and__(self: Self, other: Self | Any) -> ArrowSelector | Any:
         if isinstance(other, ArrowSelector):
