@@ -96,7 +96,6 @@ def narwhals_to_native_dtype(dtype: dtypes.DType | type[dtypes.DType]) -> Any:
         return pa.duration("us")
     if isinstance_or_issubclass(dtype, dtypes.Date):
         return pa.date32()
-    msg = f"Unknown dtype: {dtype}"  # pragma: no cover
     raise AssertionError(msg)
 
 
