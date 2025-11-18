@@ -101,7 +101,6 @@ def narwhals_to_native_dtype(dtype: dtypes.DType | type[dtypes.DType]) -> Any:
     if dtype == dtypes.Categorical:
         return pl.Categorical()
     if dtype == dtypes.Enum:
-        msg = "Converting to Enum is not (yet) supported"
         raise NotImplementedError(msg)
     if dtype == dtypes.Datetime:
         return pl.Datetime()
@@ -109,7 +108,7 @@ def narwhals_to_native_dtype(dtype: dtypes.DType | type[dtypes.DType]) -> Any:
         return pl.Duration()
     if dtype == dtypes.Date:
         return pl.Date()
-    return pl.Unknown()  # pragma: no cover
+    return pl.Unknown()
 
 
 def convert_str_slice_to_int_slice(
