@@ -312,13 +312,6 @@ class PandasWhen:
 
         value_series_native = value_series._native_series
         condition_native = validate_column_comparand(value_series_native.index, condition)
-
-        if self._otherwise_value is None:
-            return [
-                value_series._from_native_series(
-                    value_series_native.where(condition_native)
-                )
-            ]
         try:
             otherwise_series = parse_into_expr(
                 self._otherwise_value, namespace=plx
