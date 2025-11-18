@@ -661,7 +661,12 @@ class DataFrame(BaseFrame[FrameT]):
     @overload
     def __getitem__(self, item: tuple[Sequence[int], Sequence[int]]) -> Self: ...
     @overload
-    def __getitem__(self, item: tuple[slice, Sequence[int]]) -> Self: ...
+    def __getitem__(self, item: tuple[slice, Sequence[int]]) ->Self:
+        if item[1] == slice(None) and item[0] == slice(None):
+            return self
+        if item[1] == slice(None):
+            return self._from_compliant_dataframe(self._compliant_frame[item[0]])
+        return self._from_compliant_dataframe(self._compliant_frame[item])
     @overload
     def __getitem__(self, item: tuple[Sequence[int], str]) -> Series: ...  # type: ignore[overload-overlap]
     @overload
