@@ -279,7 +279,9 @@ def translate_dtype(column: Any) -> DType:
             return dtypes.String()
         else:
             df = column.to_frame()
-            if hasattr(df, "__dataframe__"):
+            if hasattr(df, "__dataframe__"):  # pragma: no cover
+                return dtypes.Object()
+            else:
                 from narwhals._interchange.dataframe import (
                     map_interchange_dtype_to_narwhals_dtype,
                 )
@@ -290,8 +292,6 @@ def translate_dtype(column: Any) -> DType:
                     )
                 except Exception:  # noqa: BLE001
                     return dtypes.Object()
-            else:  # pragma: no cover
-                return dtypes.Object()
     return dtypes.Unknown()
 
 
