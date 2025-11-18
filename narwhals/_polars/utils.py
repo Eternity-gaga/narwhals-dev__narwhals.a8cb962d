@@ -33,12 +33,8 @@ def translate_dtype(dtype: Any) -> dtypes.DType:
         return dtypes.Float64()
     if dtype == pl.Float32:
         return dtypes.Float32()
-    if dtype == pl.Int64:
-        return dtypes.Int64()
     if dtype == pl.Int32:
         return dtypes.Int32()
-    if dtype == pl.Int16:
-        return dtypes.Int16()
     if dtype == pl.Int8:
         return dtypes.Int8()
     if dtype == pl.UInt64:
@@ -55,16 +51,10 @@ def translate_dtype(dtype: Any) -> dtypes.DType:
         return dtypes.Boolean()
     if dtype == pl.Object:
         return dtypes.Object()
-    if dtype == pl.Categorical:
-        return dtypes.Categorical()
     if dtype == pl.Enum:
         return dtypes.Enum()
-    if dtype == pl.Datetime:
-        return dtypes.Datetime()
     if dtype == pl.Duration:
         return dtypes.Duration()
-    if dtype == pl.Date:
-        return dtypes.Date()
     return dtypes.Unknown()
 
 
