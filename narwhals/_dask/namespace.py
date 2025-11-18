@@ -280,9 +280,6 @@ class DaskWhen:
             value_series = _df["tmp"]
         value_series = cast("dask_expr.Series", value_series)
         validate_comparand(condition, value_series)
-
-        if self._otherwise_value is None:
-            return [value_series.where(condition)]
         try:
             otherwise_series = parse_into_expr(
                 self._otherwise_value, namespace=plx
