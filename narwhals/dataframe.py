@@ -1591,7 +1591,7 @@ class DataFrame(BaseFrame[FrameT]):
         """
         return super().tail(n)
 
-    def drop(self, *columns: str | Iterable[str], strict: bool = True) -> Self:
+    def drop(self, *columns: (str | Iterable[str]), strict: bool=True) ->Self:
         """
         Remove columns from the dataframe.
 
@@ -1656,7 +1656,10 @@ class DataFrame(BaseFrame[FrameT]):
             │ 8.0 │
             └─────┘
         """
-        return super().drop(*flatten(columns), strict=strict)
+        columns = flatten(columns)
+        return self._from_compliant_dataframe(
+            self._compliant_frame.drop(columns, strict=strict)
+        )
 
     def unique(
         self,
