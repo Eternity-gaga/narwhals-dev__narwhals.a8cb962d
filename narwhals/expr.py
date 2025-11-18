@@ -2450,8 +2450,8 @@ class ExprStringNamespace:
         """
         return self._expr.__class__(lambda plx: self._expr._call(plx).str.slice(0, n))
 
-    def tail(self, n: int = 5) -> Expr:
-        r"""
+    def tail(self, n: int=5) ->Expr:
+        """
         Take the last n elements of each string.
 
         Arguments:
