@@ -36,7 +36,7 @@ def query(
         .filter(nw.col("p_type") == type)
         .select(
             nw.col("o_orderdate").dt.year().alias("o_year"),
-            (nw.col("l_extendedprice") * (1 - nw.col("l_discount"))).alias("volume"),
+            ((1 - nw.col("l_discount")) * nw.col("l_extendedprice")).alias("volume"),
             nw.col("n_name").alias("nation"),
         )
         .with_columns(
