@@ -272,6 +272,31 @@ class Series:
         )
 
     def __len__(self) -> int:
+        """Return the number of elements in the Series.
+
+        Null values count towards the total.
+
+        Examples:
+            >>> import narwhals as nw
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> data = [1, 2, None]
+            >>> s_pd = pd.Series(data)
+            >>> s_pl = pl.Series(data)
+
+            Let's define a dataframe-agnostic function that computes the length of the series:
+
+            >>> @nw.narwhalify
+            ... def func(s):
+            ...     return len(s)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            3
+            >>> func(s_pl)
+            3
+        """
         return len(self._compliant_series)
 
     def len(self) -> int:
