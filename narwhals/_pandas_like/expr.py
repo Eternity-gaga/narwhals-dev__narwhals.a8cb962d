@@ -280,21 +280,23 @@ class PandasLikeExpr:
     def shift(self, n: int) -> Self:
         return reuse_series_implementation(self, "shift", n=n)
 
-    def sample(
-        self: Self,
-        n: int | None = None,
-        *,
-        fraction: float | None = None,
-        with_replacement: bool = False,
-        seed: int | None = None,
-    ) -> Self:
+    def sample(self: Self, n: (int | None)=None, *, fraction: (float | None)=
+        None, with_replacement: bool=False, seed: (int | None)=None) ->Self:
+        """Sample elements from this expression.
+    
+        Parameters:
+            n: Number of items to sample. Mutually exclusive with fraction.
+            fraction: Fraction of items to sample (0.0-1.0). Mutually exclusive with n.
+            with_replacement: Allow sampling the same item multiple times.
+            seed: Random seed for reproducibility.
+        """
         return reuse_series_implementation(
             self,
             "sample",
             n=n,
             fraction=fraction,
             with_replacement=with_replacement,
-            seed=seed,
+            seed=seed
         )
 
     def alias(self, name: str) -> Self:
@@ -327,7 +329,7 @@ class PandasLikeExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=self._depth + 2,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
@@ -567,14 +569,6 @@ class PandasLikeExprNameNamespace:
     def keep(self: Self) -> PandasLikeExpr:
         root_names = self._expr._root_names
 
-        if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.keep`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
-            raise ValueError(msg)
-
         return self._expr.__class__(
             lambda df: [
                 series.alias(name)
@@ -598,8 +592,6 @@ class PandasLikeExprNameNamespace:
                 "`nw.col('a', 'b')`\n"
             )
             raise ValueError(msg)
-
-        output_names = [function(str(name)) for name in root_names]
 
         return self._expr.__class__(
             lambda df: [
