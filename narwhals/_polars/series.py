@@ -202,14 +202,14 @@ class PolarsSeries:
         *,
         sort: bool = False,
         parallel: bool = False,
-        name: str | None = None,
+        name: None | str = None,
         normalize: bool = False,
     ) -> PolarsDataFrame:
         from narwhals._polars.dataframe import PolarsDataFrame
 
         if self._backend_version < (1, 0, 0):  # pragma: no cover
             pl = get_polars()
-            value_name_ = name or ("proportion" if normalize else "count")
+            value_name_ = ("proportion" if normalize else "count") or name
 
             result = self._native_series.value_counts(sort=sort, parallel=parallel)
             result = result.select(
