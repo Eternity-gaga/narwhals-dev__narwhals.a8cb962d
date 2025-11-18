@@ -566,9 +566,6 @@ class ArrowDataFrame:
         import pyarrow.compute as pc  # ignore-banned-import()
 
         df = self._native_frame
-
-        if isinstance(subset, str):
-            subset = [subset]
         subset = subset or self.columns
 
         if keep in {"any", "first", "last"}:
