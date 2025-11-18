@@ -82,20 +82,6 @@ class ArrowSeries:
         other = validate_column_comparand(other)
         return self._from_native_series(pc.equal(ser, other))
 
-    def __ne__(self, other: object) -> Self:  # type: ignore[override]
-        import pyarrow.compute as pc  # ignore-banned-import()
-
-        ser = self._native_series
-        other = validate_column_comparand(other)
-        return self._from_native_series(pc.not_equal(ser, other))
-
-    def __ge__(self, other: Any) -> Self:
-        import pyarrow.compute as pc  # ignore-banned-import()
-
-        ser = self._native_series
-        other = validate_column_comparand(other)
-        return self._from_native_series(pc.greater_equal(ser, other))
-
     def __gt__(self, other: Any) -> Self:
         import pyarrow.compute as pc  # ignore-banned-import()
 
@@ -124,13 +110,6 @@ class ArrowSeries:
         other = validate_column_comparand(other)
         return self._from_native_series(pc.and_kleene(ser, other))
 
-    def __rand__(self, other: Any) -> Self:
-        import pyarrow.compute as pc  # ignore-banned-import()
-
-        ser = self._native_series
-        other = validate_column_comparand(other)
-        return self._from_native_series(pc.and_kleene(other, ser))
-
     def __or__(self, other: Any) -> Self:
         import pyarrow.compute as pc  # ignore-banned-import()
 
@@ -150,9 +129,6 @@ class ArrowSeries:
 
         other = validate_column_comparand(other)
         return self._from_native_series(pc.add(self._native_series, other))
-
-    def __radd__(self, other: Any) -> Self:
-        return self + other  # type: ignore[no-any-return]
 
     def __sub__(self, other: Any) -> Self:
         import pyarrow.compute as pc  # ignore-banned-import()
@@ -186,26 +162,10 @@ class ArrowSeries:
         other = validate_column_comparand(other)
         return self._from_native_series(pc.power(other, ser))
 
-    def __floordiv__(self, other: Any) -> Self:
-        ser = self._native_series
-        other = validate_column_comparand(other)
-        return self._from_native_series(floordiv_compat(ser, other))
-
     def __rfloordiv__(self, other: Any) -> Self:
         ser = self._native_series
         other = validate_column_comparand(other)
         return self._from_native_series(floordiv_compat(other, ser))
-
-    def __truediv__(self, other: Any) -> Self:
-        import pyarrow as pa  # ignore-banned-import()
-        import pyarrow.compute as pc  # ignore-banned-import()
-
-        ser = self._native_series
-        other = validate_column_comparand(other)
-        if not isinstance(other, (pa.Array, pa.ChunkedArray)):
-            # scalar
-            other = pa.scalar(other)
-        return self._from_native_series(pc.divide(*cast_for_truediv(ser, other)))
 
     def __rtruediv__(self, other: Any) -> Self:
         import pyarrow as pa  # ignore-banned-import()
@@ -264,28 +224,10 @@ class ArrowSeries:
 
         return pc.max(self._native_series)  # type: ignore[no-any-return]
 
-    def sum(self) -> int:
-        import pyarrow.compute as pc  # ignore-banned-import()
-
-        return pc.sum(self._native_series)  # type: ignore[no-any-return]
-
     def drop_nulls(self) -> ArrowSeries:
         import pyarrow.compute as pc  # ignore-banned-import()
 
         return self._from_native_series(pc.drop_null(self._native_series))
-
-    def shift(self, n: int) -> Self:
-        import pyarrow as pa  # ignore-banned-import()
-
-        ca = self._native_series
-
-        if n > 0:
-            result = pa.concat_arrays([pa.nulls(n, ca.type), *ca[:-n].chunks])
-        elif n < 0:
-            result = pa.concat_arrays([*ca[-n:].chunks, pa.nulls(-n, ca.type)])
-        else:
-            result = ca
-        return self._from_native_series(result)
 
     def std(self, ddof: int = 1) -> int:
         import pyarrow.compute as pc  # ignore-banned-import()
@@ -310,14 +252,8 @@ class ArrowSeries:
     def name(self) -> str:
         return self._name
 
-    def __narwhals_series__(self) -> Self:
-        return self
-
     @overload
     def __getitem__(self, idx: int) -> Any: ...
-
-    @overload
-    def __getitem__(self, idx: slice | Sequence[int]) -> Self: ...
 
     def __getitem__(self, idx: int | slice | Sequence[int]) -> Any | Self:
         if isinstance(idx, int):
@@ -325,26 +261,6 @@ class ArrowSeries:
         if isinstance(idx, Sequence):
             return self._from_native_series(self._native_series.take(idx))
         return self._from_native_series(self._native_series[idx])
-
-    def scatter(self, indices: int | Sequence[int], values: Any) -> Self:
-        import numpy as np  # ignore-banned-import
-        import pyarrow as pa  # ignore-banned-import
-        import pyarrow.compute as pc  # ignore-banned-import
-
-        ca = self._native_series
-        mask = np.zeros(len(ca), dtype=bool)
-        mask[indices] = True
-        if isinstance(values, self.__class__):
-            values = validate_column_comparand(values)
-        if isinstance(values, pa.ChunkedArray):
-            values = values.combine_chunks()
-        if not isinstance(values, pa.Array):
-            values = pa.array(values)
-        result = pc.replace_with_mask(ca, mask, values.take(indices))
-        return self._from_native_series(result)
-
-    def to_list(self) -> Any:
-        return self._native_series.to_pylist()
 
     def __array__(self, dtype: Any = None, copy: bool | None = None) -> Any:
         return self._native_series.__array__(dtype=dtype, copy=copy)
@@ -380,22 +296,10 @@ class ArrowSeries:
             pc.round(self._native_series, decimals, round_mode="half_towards_infinity")
         )
 
-    def diff(self) -> Self:
-        import pyarrow.compute as pc  # ignore-banned-import()
-
-        return self._from_native_series(
-            pc.pairwise_diff(self._native_series.combine_chunks())
-        )
-
     def any(self) -> bool:
         import pyarrow.compute as pc  # ignore-banned-import()
 
         return pc.any(self._native_series)  # type: ignore[no-any-return]
-
-    def all(self) -> bool:
-        import pyarrow.compute as pc  # ignore-banned-import()
-
-        return pc.all(self._native_series)  # type: ignore[no-any-return]
 
     def is_between(
         self, lower_bound: Any, upper_bound: Any, closed: str = "both"
@@ -439,14 +343,6 @@ class ArrowSeries:
 
     def null_count(self: Self) -> int:
         return self._native_series.null_count  # type: ignore[no-any-return]
-
-    def head(self, n: int) -> Self:
-        ser = self._native_series
-        if n >= 0:
-            return self._from_native_series(ser.slice(0, n))
-        else:
-            num_rows = len(ser)
-            return self._from_native_series(ser.slice(0, max(0, num_rows + n)))
 
     def tail(self, n: int) -> Self:
         ser = self._native_series
