@@ -52,10 +52,10 @@ class DuckDBInterchangeFrame:
     def __narwhals_dataframe__(self) -> Any:
         return self
 
-    def __getitem__(self, item: str) -> DuckDBInterchangeSeries:
+    def __getitem__(self, item: str) ->DuckDBInterchangeSeries:
+        """TODO: Implement this function"""
         from narwhals._duckdb.series import DuckDBInterchangeSeries
-
-        return DuckDBInterchangeSeries(self._native_frame.select(item))
+        return DuckDBInterchangeSeries(self._native_frame[item])
 
     def __getattr__(self, attr: str) -> Any:
         if attr == "schema":
