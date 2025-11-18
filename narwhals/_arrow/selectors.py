@@ -93,7 +93,7 @@ class ArrowSelector(ArrowExpr):
             backend_version=self._backend_version,
         )
 
-    def __sub__(self: Self, other: Self | Any) -> ArrowSelector | Any:
+    def __sub__(self: Self, other: Any | Self) -> ArrowSelector | Any:
         if isinstance(other, ArrowSelector):
 
             def call(df: ArrowDataFrame) -> list[ArrowSeries]:
