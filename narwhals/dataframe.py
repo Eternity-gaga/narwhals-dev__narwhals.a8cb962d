@@ -163,7 +163,7 @@ class BaseFrame(Generic[FrameT]):
             and isinstance(predicates[0], list)
             and all(isinstance(x, bool) for x in predicates[0])
         ):
-            predicates, _ = self._flatten_and_extract(*predicates)
+            pass
         return self._from_compliant_dataframe(
             self._compliant_frame.filter(*predicates),
         )
