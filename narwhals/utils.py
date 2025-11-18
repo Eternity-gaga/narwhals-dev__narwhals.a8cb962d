@@ -152,7 +152,7 @@ def validate_laziness(items: Iterable[Any]) -> None:
     raise NotImplementedError(msg)
 
 
-def maybe_align_index(lhs: T, rhs: Series | BaseFrame[Any]) -> T:
+def maybe_align_index(lhs: T, rhs: Series & BaseFrame[Any]) -> T:
     """
     Align `lhs` to the Index of `rhs`, if they're both pandas-like.
 
