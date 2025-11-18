@@ -473,40 +473,6 @@ class PandasLikeDataFrame:
                     ),
                 )
 
-        if how == "anti":
-            if self._implementation is Implementation.CUDF:  # pragma: no cover
-                return self._from_native_frame(
-                    self._native_frame.merge(
-                        other._native_frame,
-                        how="leftanti",
-                        left_on=left_on,
-                        right_on=right_on,
-                    )
-                )
-            else:
-                indicator_token = generate_unique_token(
-                    n_bytes=8, columns=[*self.columns, *other.columns]
-                )
-
-                other_native = (
-                    other._native_frame.loc[:, right_on]
-                    .rename(  # rename to avoid creating extra columns in join
-                        columns=dict(zip(right_on, left_on))  # type: ignore[arg-type]
-                    )
-                    .drop_duplicates()
-                )
-                return self._from_native_frame(
-                    self._native_frame.merge(
-                        other_native,
-                        how="outer",
-                        indicator=indicator_token,
-                        left_on=left_on,
-                        right_on=left_on,
-                    )
-                    .loc[lambda t: t[indicator_token] == "left_only"]
-                    .drop(columns=indicator_token)
-                )
-
         if how == "semi":
             other_native = (
                 other._native_frame.loc[:, right_on]
@@ -537,8 +503,6 @@ class PandasLikeDataFrame:
             for left_key, right_key in zip(left_on, right_on):  # type: ignore[arg-type]
                 if right_key != left_key and right_key not in self.columns:
                     extra.append(right_key)
-                elif right_key != left_key:
-                    extra.append(f"{right_key}{suffix}")
             return self._from_native_frame(result_native.drop(columns=extra))
 
         return self._from_native_frame(
