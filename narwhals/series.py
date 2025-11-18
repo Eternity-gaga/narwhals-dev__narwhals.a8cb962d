@@ -1719,8 +1719,8 @@ class Series:
         )
 
     # --- descriptive ---
-    def is_duplicated(self: Self) -> Self:
-        r"""
+    def is_duplicated(self: Self) ->Self:
+        """
         Get a mask of all duplicated rows in the Series.
 
         Examples:
