@@ -120,11 +120,6 @@ def validate_column_comparand(other: Any) -> Any:
         other = other[0]
     if isinstance(other, ArrowDataFrame):
         return NotImplemented
-    if isinstance(other, ArrowSeries):
-        if len(other) == 1:
-            # broadcast
-            return other[0]
-        return other._native_series
     return other
 
 
