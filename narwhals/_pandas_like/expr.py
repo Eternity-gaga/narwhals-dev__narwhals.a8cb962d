@@ -327,7 +327,7 @@ class PandasLikeExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=1 + self._depth,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
@@ -617,11 +617,6 @@ class PandasLikeExprNameNamespace:
     def prefix(self: Self, prefix: str) -> PandasLikeExpr:
         root_names = self._expr._root_names
         if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.prefix`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
             raise ValueError(msg)
 
         output_names = [prefix + str(name) for name in root_names]
@@ -640,13 +635,6 @@ class PandasLikeExprNameNamespace:
 
     def suffix(self: Self, suffix: str) -> PandasLikeExpr:
         root_names = self._expr._root_names
-        if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.suffix`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
-            raise ValueError(msg)
 
         output_names = [str(name) + suffix for name in root_names]
 
