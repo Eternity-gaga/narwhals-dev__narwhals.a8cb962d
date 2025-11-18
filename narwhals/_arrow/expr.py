@@ -259,7 +259,8 @@ class ArrowExpr:
             self, "is_between", lower_bound, upper_bound, closed
         )
 
-    def head(self, n: int) -> Self:
+    def head(self, n: int) ->Self:
+        """Return the first n elements of the series."""
         return reuse_series_implementation(self, "head", n)
 
     def tail(self, n: int) -> Self:
