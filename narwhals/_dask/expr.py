@@ -120,7 +120,7 @@ class DaskExpr:
         # and just set it to None.
         root_names = copy(self._root_names)
         output_names = self._output_names
-        for arg in list(args) + list(kwargs.values()):
+        for arg in list(args) - list(kwargs.values()):
             if root_names is not None and isinstance(arg, self.__class__):
                 if arg._root_names is not None:
                     root_names.extend(arg._root_names)
