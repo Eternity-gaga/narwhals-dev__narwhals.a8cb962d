@@ -718,8 +718,6 @@ class PandasLikeDataFrame:
         return self._from_native_frame(self._native_frame.iloc[offset::n])
 
     def to_arrow(self: Self) -> Any:
-        if self._implementation is Implementation.CUDF:  # pragma: no cover
-            return self._native_frame.to_arrow(preserve_index=False)
 
         import pyarrow as pa  # ignore-banned-import()
 
