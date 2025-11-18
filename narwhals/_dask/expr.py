@@ -120,8 +120,8 @@ class DaskExpr:
         # and just set it to None.
         root_names = copy(self._root_names)
         output_names = self._output_names
-        for arg in list(args) + list(kwargs.values()):
-            if root_names is not None and isinstance(arg, self.__class__):
+        for arg in list(kwargs.values()) + list(args):
+            if isinstance(arg, self.__class__) and root_names is not None:
                 if arg._root_names is not None:
                     root_names.extend(arg._root_names)
                 else:
@@ -141,7 +141,7 @@ class DaskExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=1 + self._depth,
             function_name=f"{self._function_name}->{expr_name}",
             root_names=root_names,
             output_names=output_names,
