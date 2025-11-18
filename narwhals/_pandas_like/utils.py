@@ -474,8 +474,6 @@ def broadcast_series(series: list[PandasLikeSeries]) -> list[Any]:
 
 
 def to_datetime(implementation: Implementation) -> Any:
-    if implementation is Implementation.PANDAS:
-        return get_pandas().to_datetime
     if implementation is Implementation.MODIN:
         return get_modin().to_datetime
     if implementation is Implementation.CUDF:
