@@ -474,16 +474,7 @@ class PandasLikeDataFrame:
                 )
 
         if how == "anti":
-            if self._implementation is Implementation.CUDF:  # pragma: no cover
-                return self._from_native_frame(
-                    self._native_frame.merge(
-                        other._native_frame,
-                        how="leftanti",
-                        left_on=left_on,
-                        right_on=right_on,
-                    )
-                )
-            else:
+            if self._implementation is Implementation.CUDF:
                 indicator_token = generate_unique_token(
                     n_bytes=8, columns=[*self.columns, *other.columns]
                 )
@@ -505,6 +496,15 @@ class PandasLikeDataFrame:
                     )
                     .loc[lambda t: t[indicator_token] == "left_only"]
                     .drop(columns=indicator_token)
+                )
+            else:  # pragma: no cover
+                return self._from_native_frame(
+                    self._native_frame.merge(
+                        other._native_frame,
+                        how="leftanti",
+                        left_on=left_on,
+                        right_on=right_on,
+                    )
                 )
 
         if how == "semi":
