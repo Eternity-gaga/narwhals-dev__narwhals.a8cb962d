@@ -1016,12 +1016,30 @@ class ArrowSeriesStringNamespace:
             ),
         )
 
-    def to_datetime(self: Self, format: str | None = None) -> ArrowSeries:  # noqa: A002
-        import pyarrow.compute as pc  # ignore-banned-import()
+    def to_datetime(self: Self, format: (str | None)=None) ->ArrowSeries:
+        """Convert string representations of dates/times into datetime objects."""
+        import pyarrow as pa
+        import pyarrow.compute as pc
 
-        return self._arrow_series._from_native_series(
-            pc.strptime(self._arrow_series._native_series, format=format, unit="us")
-        )
+        if format is not None:
+            # Parse with explicit format string
+            result = pc.strptime(
+                self._arrow_series._native_series,
+                format=format,
+                unit='us',  # microsecond precision
+                error_is_null=True
+            )
+        else:
+            # Try to infer format
+            result = pc.cast(
+                pc.assume_timezone(
+                    self._arrow_series._native_series,
+                    timezone='UTC'
+                ),
+                pa.timestamp('us')
+            )
+
+        return self._arrow_series._from_native_series(result)
 
     def to_uppercase(self: Self) -> ArrowSeries:
         import pyarrow.compute as pc  # ignore-banned-import()
