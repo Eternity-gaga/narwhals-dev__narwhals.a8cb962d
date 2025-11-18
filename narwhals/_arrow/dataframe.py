@@ -48,8 +48,10 @@ class ArrowDataFrame:
 
         return ArrowNamespace(backend_version=self._backend_version)
 
-    def __native_namespace__(self) -> Any:
-        return get_pyarrow()
+    def __native_namespace__(self) ->Any:
+        """TODO: Implement this function"""
+        import pyarrow
+        return pyarrow
 
     def __narwhals_dataframe__(self) -> Self:
         return self
