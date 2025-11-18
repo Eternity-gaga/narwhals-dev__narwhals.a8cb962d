@@ -197,12 +197,6 @@ def new_series(
     implementation = Implementation.from_native_namespace(native_namespace)
 
     if implementation is Implementation.POLARS:
-        if dtype:
-            from narwhals._polars.utils import (
-                narwhals_to_native_dtype as polars_narwhals_to_native_dtype,
-            )
-
-            dtype = polars_narwhals_to_native_dtype(dtype)
 
         native_series = native_namespace.Series(name=name, values=values, dtype=dtype)
     elif implementation in {
