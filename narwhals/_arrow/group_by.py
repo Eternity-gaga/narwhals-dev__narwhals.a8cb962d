@@ -91,78 +91,43 @@ class ArrowGroupBy:
         )
 
 
-def agg_arrow(
-    grouped: Any,
-    exprs: list[ArrowExpr],
-    keys: list[str],
-    output_names: list[str],
-    from_dataframe: Callable[[Any], ArrowDataFrame],
-) -> ArrowDataFrame:
-    import pyarrow.compute as pc  # ignore-banned-import()
+def agg_arrow(grouped: Any, exprs: list[ArrowExpr], keys: list[str],
+    output_names: list[str], from_dataframe: Callable[[Any], ArrowDataFrame]
+    ) ->ArrowDataFrame:
+    """TODO: Implement this function"""
+    import pyarrow as pa
+    import pyarrow.compute as pc
 
-    all_simple_aggs = True
+    # Initialize empty lists to store aggregation results
+    agg_results = []
+    current_output_idx = len(keys)
+
     for expr in exprs:
         if not is_simple_aggregation(expr):
-            all_simple_aggs = False
-            break
+            raise ValueError("Only simple aggregations are supported in group_by.agg")
 
-    if all_simple_aggs:
-        # Mapping from output name to
-        # (aggregation_args, pyarrow_output_name)  # noqa: ERA001
-        simple_aggregations: dict[str, tuple[tuple[Any, ...], str]] = {}
-        for expr in exprs:
-            if expr._depth == 0:
-                # e.g. agg(nw.len()) # noqa: ERA001
-                if (
-                    expr._output_names is None or expr._function_name != "len"
-                ):  # pragma: no cover
-                    msg = "Safety assertion failed, please report a bug to https://github.com/narwhals-dev/narwhals/issues"
-                    raise AssertionError(msg)
-                simple_aggregations[expr._output_names[0]] = (
-                    (keys[0], "count", pc.CountOptions(mode="all")),
-                    f"{keys[0]}_count",
-                )
-                continue
+        for root_name in expr._root_names:
+            function_name = expr._function_name
+            arrow_function = POLARS_TO_ARROW_AGGREGATIONS.get(function_name, function_name)
+            options = get_function_name_option(arrow_function)
 
-            # e.g. agg(nw.mean('a')) # noqa: ERA001
-            if (
-                expr._depth != 1 or expr._root_names is None or expr._output_names is None
-            ):  # pragma: no cover
-                msg = "Safety assertion failed, please report a bug to https://github.com/narwhals-dev/narwhals/issues"
-                raise AssertionError(msg)
+            # Perform the aggregation
+            if arrow_function == "count":
+                # Count doesn't need a column name
+                result = grouped.aggregate([(None, arrow_function, options)])
+            else:
+                result = grouped.aggregate([(root_name, arrow_function, options)])
 
-            function_name = remove_prefix(expr._function_name, "col->")
-            function_name = POLARS_TO_ARROW_AGGREGATIONS.get(function_name, function_name)
+            # Extract the aggregated column
+            agg_col = result.column(len(keys) + len(agg_results))
+            agg_results.append(agg_col)
 
-            option = get_function_name_option(function_name)
-            for root_name, output_name in zip(expr._root_names, expr._output_names):
-                simple_aggregations[output_name] = (
-                    (root_name, function_name, option),
-                    f"{root_name}_{function_name}",
-                )
+            current_output_idx += 1
 
-        aggs: list[Any] = []
-        name_mapping = {}
-        for output_name, (
-            aggregation_args,
-            pyarrow_output_name,
-        ) in simple_aggregations.items():
-            aggs.append(aggregation_args)
-            name_mapping[pyarrow_output_name] = output_name
-        result_simple = grouped.aggregate(aggs)
-        result_simple = result_simple.rename_columns(
-            [name_mapping.get(col, col) for col in result_simple.column_names]
-        ).select(output_names)
-        return from_dataframe(result_simple)
+    # Combine keys and aggregated columns
+    key_columns = [grouped.key(i) for i in range(len(keys))]
+    result_table = pa.table({**{k: v for k, v in zip(keys, key_columns)},
+                           **{output_names[len(keys) + i]: agg_results[i] 
+                              for i in range(len(agg_results))}})
 
-    msg = (
-        "Non-trivial complex found.\n\n"
-        "Hint: you were probably trying to apply a non-elementary aggregation with a "
-        "pyarrow table.\n"
-        "Please rewrite your query such that group-by aggregations "
-        "are elementary. For example, instead of:\n\n"
-        "    df.group_by('a').agg(nw.col('b').round(2).mean())\n\n"
-        "use:\n\n"
-        "    df.with_columns(nw.col('b').round(2)).group_by('a').agg(nw.col('b').mean())\n\n"
-    )
-    raise ValueError(msg)
+    return from_dataframe(result_table)
