@@ -243,8 +243,6 @@ class PolarsLazyFrame:
         return PolarsLazyGroupBy(self, list(by))
 
     def with_row_index(self, name: str) -> Any:
-        if self._backend_version < (0, 20, 4):  # pragma: no cover
-            return self._from_native_frame(self._native_frame.with_row_count(name))
         return self._from_native_frame(self._native_frame.with_row_index(name))
 
     def drop(self: Self, columns: list[str], strict: bool) -> Self:  # noqa: FBT001
