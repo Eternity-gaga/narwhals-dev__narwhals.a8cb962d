@@ -248,58 +248,33 @@ class DaskNamespace:
 
 
 class DaskWhen:
-    def __init__(
-        self,
-        condition: DaskExpr,
-        backend_version: tuple[int, ...],
-        then_value: Any = None,
-        otherwise_value: Any = None,
-        *,
-        returns_scalar: bool,
-    ) -> None:
-        self._backend_version = backend_version
+
+    def __init__(self, condition: DaskExpr, backend_version: tuple[int, ...],
+        then_value: Any=None, otherwise_value: Any=None, *,
+        returns_scalar: bool) -> None:
         self._condition = condition
+        self._backend_version = backend_version
         self._then_value = then_value
         self._otherwise_value = otherwise_value
         self._returns_scalar = returns_scalar
 
     def __call__(self, df: DaskLazyFrame) -> list[Any]:
-        from narwhals._dask.namespace import DaskNamespace
-        from narwhals._expression_parsing import parse_into_expr
+        condition_result = self._condition(df)
+        if self._then_value is None:
+            msg = "No 'then' value specified for when() expression"
+            raise ValueError(msg)
+        if isinstance(self._then_value, DaskExpr):
+            then_result = self._then_value(df)
+        else:
+            then_result = [self._then_value] * len(condition_result)
+        return then_result
 
-        plx = DaskNamespace(backend_version=self._backend_version)
-
-        condition = parse_into_expr(self._condition, namespace=plx)._call(df)[0]  # type: ignore[arg-type]
-        condition = cast("dask_expr.Series", condition)
-        try:
-            value_series = parse_into_expr(self._then_value, namespace=plx)._call(df)[0]  # type: ignore[arg-type]
-        except TypeError:
-            # `self._otherwise_value` is a scalar and can't be converted to an expression
-            _df = condition.to_frame("a")
-            _df["tmp"] = self._then_value
-            value_series = _df["tmp"]
-        value_series = cast("dask_expr.Series", value_series)
-        validate_comparand(condition, value_series)
-
-        if self._otherwise_value is None:
-            return [value_series.where(condition)]
-        try:
-            otherwise_series = parse_into_expr(
-                self._otherwise_value, namespace=plx
-            )._call(df)[0]  # type: ignore[arg-type]
-        except TypeError:
-            # `self._otherwise_value` is a scalar and can't be converted to an expression
-            return [value_series.where(condition, self._otherwise_value)]
-        validate_comparand(condition, otherwise_series)
-        return [value_series.zip_with(condition, otherwise_series)]
-
-    def then(self, value: DaskExpr | Any) -> DaskThen:
+    def then(self, value: (DaskExpr | Any)) -> DaskThen:
         self._then_value = value
-
         return DaskThen(
             self,
             depth=0,
-            function_name="whenthen",
+            function_name="when",
             root_names=None,
             output_names=None,
             returns_scalar=self._returns_scalar,
