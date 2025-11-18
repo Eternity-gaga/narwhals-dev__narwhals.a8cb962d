@@ -97,24 +97,7 @@ class DaskSelector(DaskExpr):
         )
 
     def __sub__(self: Self, other: DaskSelector | Any) -> DaskSelector | Any:
-        if isinstance(other, DaskSelector):
-
-            def call(df: DaskLazyFrame) -> list[Any]:
-                lhs = self._call(df)
-                rhs = other._call(df)
-                return [x for x in lhs if x.name not in {x.name for x in rhs}]
-
-            return DaskSelector(
-                call,
-                depth=0,
-                function_name="type_selector",
-                root_names=None,
-                output_names=None,
-                backend_version=self._backend_version,
-                returns_scalar=self._returns_scalar,
-            )
-        else:
-            return self._to_expr() - other
+        pass
 
     def __or__(self: Self, other: DaskSelector | Any) -> DaskSelector | Any:
         if isinstance(other, DaskSelector):
