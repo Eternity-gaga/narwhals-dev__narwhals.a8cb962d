@@ -307,12 +307,6 @@ class ArrowDataFrame:
         right_on: str | list[str] | None,
         suffix: str,
     ) -> Self:
-        how_to_join_map = {
-            "anti": "left anti",
-            "semi": "left semi",
-            "inner": "inner",
-            "left": "left outer",
-        }
 
         if how == "cross":
             plx = self.__narwhals_namespace__()
