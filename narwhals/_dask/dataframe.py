@@ -29,12 +29,11 @@ if TYPE_CHECKING:
 
 
 class DaskLazyFrame:
-    def __init__(
-        self, native_dataframe: dd.DataFrame, *, backend_version: tuple[int, ...]
-    ) -> None:
+    def __init__(self, native_dataframe: dd.DataFrame, *, backend_version:
+        tuple[int, ...]) ->None:
+        """TODO: Implement this function"""
         self._native_frame = native_dataframe
         self._backend_version = backend_version
-        self._implementation = Implementation.DASK
 
     def __native_namespace__(self) -> Any:  # pragma: no cover
         return get_dask_dataframe()
