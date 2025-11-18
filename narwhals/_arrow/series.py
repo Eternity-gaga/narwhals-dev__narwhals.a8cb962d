@@ -896,11 +896,6 @@ class ArrowSeriesDateTimeNamespace:
         }
 
         factor = pa.scalar(unit_to_micro_factor[unit], type=pa.int64())
-
-        if unit in {"s", "ms"}:
-            return self._arrow_series._from_native_series(
-                pc.cast(pc.multiply(arr, factor), pa.int64())
-            )
         return self._arrow_series._from_native_series(
             pc.cast(pc.divide(arr, factor), pa.int64())
         )
