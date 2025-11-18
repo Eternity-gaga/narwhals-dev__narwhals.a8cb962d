@@ -23,6 +23,13 @@ if TYPE_CHECKING:
 
 
 class DaskExpr:
+
+    def null_count(self: Self) -> Self:
+        return self._from_call(
+            lambda _input: _input.isna().sum(),
+            "null_count",
+            returns_scalar=True,
+        )
     def __init__(
         self,
         call: Callable[[DaskLazyFrame], list[dask_expr.Series]],
@@ -44,7 +51,211 @@ class DaskExpr:
         self._returns_scalar = returns_scalar
         self._backend_version = backend_version
 
-    def __narwhals_expr__(self) -> None: ...
+    def __ne__(self, other: DaskExpr) -> Self:  # type: ignore[override]
+        return self._from_call(
+            lambda _input, other: _input.__ne__(other),
+            "__ne__",
+            other,
+            returns_scalar=False,
+        )
+
+    def drop_nulls(self) -> NoReturn:
+        # We can't (yet?) allow methods which modify the index
+        msg = "`Expr.drop_nulls` is not supported for the Dask backend. Please use `LazyFrame.drop_nulls` instead."
+        raise NotImplementedError(msg)
+
+    def __lt__(self, other: DaskExpr) -> Self:
+        return self._from_call(
+            lambda _input, other: _input.__lt__(other),
+            "__lt__",
+            other,
+            returns_scalar=False,
+        )
+
+    def mean(self) -> Self:
+        return self._from_call(
+            lambda _input: _input.mean(),
+            "mean",
+            returns_scalar=True,
+        )
+
+    def __rmod__(self, other: Any) -> Self:
+        return self._from_call(
+            lambda _input, other: _input.__rmod__(other),
+            "__rmod__",
+            other,
+            returns_scalar=False,
+        )
+
+    @property
+    def name(self: Self) -> DaskExprNameNamespace:
+        return DaskExprNameNamespace(self)
+
+    def is_unique(self: Self) -> Self:
+        def func(_input: dask_expr.Series) -> dask_expr.Series:
+            _name = _input.name
+            return (
+                _input.to_frame().groupby(_name).transform("size", meta=(_name, int)) == 1
+            )
+
+        return self._from_call(
+            func,
+            "is_unique",
+            returns_scalar=False,
+        )
+
+    def sum(self) -> Self:
+        return self._from_call(
+            lambda _input: _input.sum(),
+            "sum",
+            returns_scalar=True,
+        )
+
+    def unique(self) -> NoReturn:
+        # We can't (yet?) allow methods which modify the index
+        msg = "`Expr.unique` is not supported for the Dask backend. Please use `LazyFrame.unique` instead."
+        raise NotImplementedError(msg)
+
+    def tail(self: Self) -> NoReturn:
+        # We can't (yet?) allow methods which modify the index
+        msg = "`Expr.tail` is not supported for the Dask backend. Please use `LazyFrame.tail` instead."
+        raise NotImplementedError(msg)
+
+    def fill_null(self, value: Any) -> DaskExpr:
+        return self._from_call(
+            lambda _input, _val: _input.fillna(_val),
+            "fillna",
+            value,
+            returns_scalar=False,
+        )
+
+    def quantile(
+        self: Self,
+        quantile: float,
+        interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
+    ) -> Self:
+        if interpolation == "linear":
+
+            def func(_input: dask_expr.Series, _quantile: float) -> dask_expr.Series:
+                if _input.npartitions > 1:
+                    msg = "`Expr.quantile` is not supported for Dask backend with multiple partitions."
+                    raise NotImplementedError(msg)
+                return _input.quantile(q=_quantile, method="dask")
+
+            return self._from_call(
+                func,
+                "quantile",
+                quantile,
+                returns_scalar=True,
+            )
+        else:
+            msg = "`higher`, `lower`, `midpoint`, `nearest` - interpolation methods are not supported by Dask. Please use `linear` instead."
+            raise NotImplementedError(msg)
+
+    def __pow__(self, other: Any) -> Self:
+        return self._from_call(
+            lambda _input, other: _input.__pow__(other),
+            "__pow__",
+            other,
+            returns_scalar=False,
+        )
+
+    @property
+    def str(self: Self) -> DaskExprStringNamespace:
+        return DaskExprStringNamespace(self)
+
+    def __rmul__(self, other: Any) -> Self:
+        return self._from_call(
+            lambda _input, other: _input.__rmul__(other),
+            "__rmul__",
+            other,
+            returns_scalar=False,
+        )
+
+    def __rpow__(self, other: Any) -> Self:
+        return self._from_call(
+            lambda _input, other: _input.__rpow__(other),
+            "__rpow__",
+            other,
+            returns_scalar=False,
+        )
+
+    def is_null(self: Self) -> Self:
+        return self._from_call(
+            lambda _input: _input.isna(),
+            "is_null",
+            returns_scalar=False,
+        )
+
+    def abs(self) -> Self:
+        return self._from_call(
+            lambda _input: _input.abs(),
+            "abs",
+            returns_scalar=False,
+        )
+
+    def __sub__(self, other: Any) -> Self:
+        return self._from_call(
+            lambda _input, other: _input.__sub__(other),
+            "__sub__",
+            other,
+            returns_scalar=False,
+        )
+
+    def __ge__(self, other: DaskExpr) -> Self:
+        return self._from_call(
+            lambda _input, other: _input.__ge__(other),
+            "__ge__",
+            other,
+            returns_scalar=False,
+        )
+
+    def over(self: Self, keys: list[str]) -> Self:
+        def func(df: DaskLazyFrame) -> list[Any]:
+            if self._output_names is None:
+                msg = (
+                    "Anonymous expressions are not supported in over.\n"
+                    "Instead of `nw.all()`, try using a named expression, such as "
+                    "`nw.col('a', 'b')`\n"
+                )
+                raise ValueError(msg)
+
+            if df._native_frame.npartitions > 1:
+                msg = "`Expr.over` is not supported for Dask backend with multiple partitions."
+                raise NotImplementedError(msg)
+
+            tmp = df.group_by(*keys).agg(self)
+            tmp_native = (
+                df.select(*keys)
+                .join(tmp, how="left", left_on=keys, right_on=keys, suffix="_right")
+                ._native_frame
+            )
+            return [tmp_native[name] for name in self._output_names]
+
+        return self.__class__(
+            func,
+            depth=self._depth + 1,
+            function_name=self._function_name + "->over",
+            root_names=self._root_names,
+            output_names=self._output_names,
+            returns_scalar=False,
+            backend_version=self._backend_version,
+        )
+
+    def __and__(self, other: DaskExpr) -> Self:
+        return self._from_call(
+            lambda _input, other: _input.__and__(other),
+            "__and__",
+            other,
+            returns_scalar=False,
+        )
+
+    def diff(self: Self) -> Self:
+        return self._from_call(
+            lambda _input: _input.diff(),
+            "diff",
+            returns_scalar=False,
+        )
 
     def __narwhals_namespace__(self) -> DaskNamespace:  # pragma: no cover
         # Unused, just for compatibility with PandasLikeExpr
@@ -52,45 +263,150 @@ class DaskExpr:
 
         return DaskNamespace(backend_version=self._backend_version)
 
-    @classmethod
-    def from_column_names(
-        cls: type[Self],
-        *column_names: str,
-        backend_version: tuple[int, ...],
-    ) -> Self:
-        def func(df: DaskLazyFrame) -> list[dask_expr.Series]:
-            return [df._native_frame.loc[:, column_name] for column_name in column_names]
+    def mode(self: Self) -> Self:
+        msg = "`Expr.mode` is not supported for the Dask backend."
+        raise NotImplementedError(msg)
 
-        return cls(
-            func,
-            depth=0,
-            function_name="col",
-            root_names=list(column_names),
-            output_names=list(column_names),
+    def __rfloordiv__(self, other: Any) -> Self:
+        return self._from_call(
+            lambda _input, other: _input.__rfloordiv__(other),
+            "__rfloordiv__",
+            other,
             returns_scalar=False,
-            backend_version=backend_version,
         )
 
-    @classmethod
-    def from_column_indices(
-        cls: type[Self],
-        *column_indices: int,
-        backend_version: tuple[int, ...],
-    ) -> Self:
-        def func(df: DaskLazyFrame) -> list[dask_expr.Series]:
-            return [
-                df._native_frame.iloc[:, column_index] for column_index in column_indices
+    def __gt__(self, other: DaskExpr) -> Self:
+        return self._from_call(
+            lambda _input, other: _input.__gt__(other),
+            "__gt__",
+            other,
+            returns_scalar=False,
+        )
+
+    def is_first_distinct(self: Self) -> Self:
+        def func(_input: dask_expr.Series) -> dask_expr.Series:
+            _name = _input.name
+            col_token = generate_unique_token(n_bytes=8, columns=[_name])
+            _input = add_row_index(_input.to_frame(), col_token)
+            first_distinct_index = _input.groupby(_name).agg({col_token: "min"})[
+                col_token
             ]
 
-        return cls(
+            return _input[col_token].isin(first_distinct_index)
+
+        return self._from_call(
             func,
-            depth=0,
-            function_name="nth",
-            root_names=None,
-            output_names=None,
+            "is_first_distinct",
             returns_scalar=False,
-            backend_version=backend_version,
         )
+
+    def shift(self, n: int) -> Self:
+        return self._from_call(
+            lambda _input, n: _input.shift(n),
+            "shift",
+            n,
+            returns_scalar=False,
+        )
+
+    def is_between(
+        self,
+        lower_bound: Any,
+        upper_bound: Any,
+        closed: str = "both",
+    ) -> Self:
+        if closed == "none":
+            closed = "neither"
+        return self._from_call(
+            lambda _input, lower_bound, upper_bound, closed: _input.between(
+                lower_bound,
+                upper_bound,
+                closed,
+            ),
+            "is_between",
+            lower_bound,
+            upper_bound,
+            closed,
+            returns_scalar=False,
+        )
+
+    def alias(self, name: str) -> Self:
+        def func(df: DaskLazyFrame) -> list[dask_expr.Series]:
+            inputs = self._call(df)
+            return [_input.rename(name) for _input in inputs]
+
+        return self.__class__(
+            func,
+            depth=self._depth,
+            function_name=self._function_name,
+            root_names=self._root_names,
+            output_names=[name],
+            returns_scalar=self._returns_scalar,
+            backend_version=self._backend_version,
+        )
+
+    def __mod__(self, other: Any) -> Self:
+        return self._from_call(
+            lambda _input, other: _input.__mod__(other),
+            "__mod__",
+            other,
+            returns_scalar=False,
+        )
+
+    def __eq__(self, other: DaskExpr) -> Self:  # type: ignore[override]
+        return self._from_call(
+            lambda _input, other: _input.__eq__(other),
+            "__eq__",
+            other,
+            returns_scalar=False,
+        )
+
+    def sort(self, *, descending: bool = False, nulls_last: bool = False) -> NoReturn:
+        # We can't (yet?) allow methods which modify the index
+        msg = "`Expr.sort` is not supported for the Dask backend. Please use `LazyFrame.sort` instead."
+        raise NotImplementedError(msg)
+
+    def len(self: Self) -> Self:
+        return self._from_call(
+            lambda _input: _input.size,
+            "len",
+            returns_scalar=True,
+        )
+
+    def __invert__(self: Self) -> Self:
+        return self._from_call(
+            lambda _input: _input.__invert__(),
+            "__invert__",
+            returns_scalar=False,
+        )
+
+    def std(self, ddof: int = 1) -> Self:
+        return self._from_call(
+            lambda _input, ddof: _input.std(ddof=ddof),
+            "std",
+            ddof,
+            returns_scalar=True,
+        )
+
+    def is_in(self: Self, other: Any) -> Self:
+        return self._from_call(
+            lambda _input, other: _input.isin(other),
+            "is_in",
+            other,
+            returns_scalar=False,
+        )
+
+    def __floordiv__(self, other: Any) -> Self:
+        return self._from_call(
+            lambda _input, other: _input.__floordiv__(other),
+            "__floordiv__",
+            other,
+            returns_scalar=False,
+        )
+
+    def head(self) -> NoReturn:
+        # We can't (yet?) allow methods which modify the index
+        msg = "`Expr.head` is not supported for the Dask backend. Please use `LazyFrame.head` instead."
+        raise NotImplementedError(msg)
 
     def _from_call(
         self,
@@ -149,21 +465,6 @@ class DaskExpr:
             backend_version=self._backend_version,
         )
 
-    def alias(self, name: str) -> Self:
-        def func(df: DaskLazyFrame) -> list[dask_expr.Series]:
-            inputs = self._call(df)
-            return [_input.rename(name) for _input in inputs]
-
-        return self.__class__(
-            func,
-            depth=self._depth,
-            function_name=self._function_name,
-            root_names=self._root_names,
-            output_names=[name],
-            returns_scalar=self._returns_scalar,
-            backend_version=self._backend_version,
-        )
-
     def __add__(self, other: Any) -> Self:
         return self._from_call(
             lambda _input, other: _input.__add__(other),
@@ -172,28 +473,23 @@ class DaskExpr:
             returns_scalar=False,
         )
 
-    def __radd__(self, other: Any) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.__radd__(other),
-            "__radd__",
-            other,
-            returns_scalar=False,
-        )
+    @classmethod
+    def from_column_names(
+        cls: type[Self],
+        *column_names: str,
+        backend_version: tuple[int, ...],
+    ) -> Self:
+        def func(df: DaskLazyFrame) -> list[dask_expr.Series]:
+            return [df._native_frame.loc[:, column_name] for column_name in column_names]
 
-    def __sub__(self, other: Any) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.__sub__(other),
-            "__sub__",
-            other,
+        return cls(
+            func,
+            depth=0,
+            function_name="col",
+            root_names=list(column_names),
+            output_names=list(column_names),
             returns_scalar=False,
-        )
-
-    def __rsub__(self, other: Any) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.__rsub__(other),
-            "__rsub__",
-            other,
-            returns_scalar=False,
+            backend_version=backend_version,
         )
 
     def __mul__(self, other: Any) -> Self:
@@ -204,10 +500,17 @@ class DaskExpr:
             returns_scalar=False,
         )
 
-    def __rmul__(self, other: Any) -> Self:
+    def n_unique(self: Self) -> Self:
         return self._from_call(
-            lambda _input, other: _input.__rmul__(other),
-            "__rmul__",
+            lambda _input: _input.nunique(dropna=False),
+            "n_unique",
+            returns_scalar=True,
+        )
+
+    def __rand__(self, other: DaskExpr) -> Self:  # pragma: no cover
+        return self._from_call(
+            lambda _input, other: _input.__rand__(other),
+            "__rand__",
             other,
             returns_scalar=False,
         )
@@ -220,6 +523,44 @@ class DaskExpr:
             returns_scalar=False,
         )
 
+    def cast(
+        self: Self,
+        dtype: DType | type[DType],
+    ) -> Self:
+        def func(_input: Any, dtype: DType | type[DType]) -> Any:
+            dtype = reverse_translate_dtype(dtype)
+            return _input.astype(dtype)
+
+        return self._from_call(
+            func,
+            "cast",
+            dtype,
+            returns_scalar=False,
+        )
+
+    def round(self, decimals: int) -> Self:
+        return self._from_call(
+            lambda _input, decimals: _input.round(decimals),
+            "round",
+            decimals,
+            returns_scalar=False,
+        )
+
+    def min(self) -> Self:
+        return self._from_call(
+            lambda _input: _input.min(),
+            "min",
+            returns_scalar=True,
+        )
+
+    def __radd__(self, other: Any) -> Self:
+        return self._from_call(
+            lambda _input, other: _input.__radd__(other),
+            "__radd__",
+            other,
+            returns_scalar=False,
+        )
+
     def __rtruediv__(self, other: Any) -> Self:
         return self._from_call(
             lambda _input, other: _input.__rtruediv__(other),
@@ -228,115 +569,49 @@ class DaskExpr:
             returns_scalar=False,
         )
 
-    def __floordiv__(self, other: Any) -> Self:
+    @property
+    def dt(self: Self) -> DaskExprDateTimeNamespace:
+        return DaskExprDateTimeNamespace(self)
+
+    def __rsub__(self, other: Any) -> Self:
         return self._from_call(
-            lambda _input, other: _input.__floordiv__(other),
-            "__floordiv__",
+            lambda _input, other: _input.__rsub__(other),
+            "__rsub__",
             other,
             returns_scalar=False,
         )
 
-    def __rfloordiv__(self, other: Any) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.__rfloordiv__(other),
-            "__rfloordiv__",
-            other,
+    @classmethod
+    def from_column_indices(
+        cls: type[Self],
+        *column_indices: int,
+        backend_version: tuple[int, ...],
+    ) -> Self:
+        def func(df: DaskLazyFrame) -> list[dask_expr.Series]:
+            return [
+                df._native_frame.iloc[:, column_index] for column_index in column_indices
+            ]
+
+        return cls(
+            func,
+            depth=0,
+            function_name="nth",
+            root_names=None,
+            output_names=None,
             returns_scalar=False,
+            backend_version=backend_version,
         )
 
-    def __pow__(self, other: Any) -> Self:
+    def clip(
+        self: Self,
+        lower_bound: Any | None = None,
+        upper_bound: Any | None = None,
+    ) -> Self:
         return self._from_call(
-            lambda _input, other: _input.__pow__(other),
-            "__pow__",
-            other,
-            returns_scalar=False,
-        )
-
-    def __rpow__(self, other: Any) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.__rpow__(other),
-            "__rpow__",
-            other,
-            returns_scalar=False,
-        )
-
-    def __mod__(self, other: Any) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.__mod__(other),
-            "__mod__",
-            other,
-            returns_scalar=False,
-        )
-
-    def __rmod__(self, other: Any) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.__rmod__(other),
-            "__rmod__",
-            other,
-            returns_scalar=False,
-        )
-
-    def __eq__(self, other: DaskExpr) -> Self:  # type: ignore[override]
-        return self._from_call(
-            lambda _input, other: _input.__eq__(other),
-            "__eq__",
-            other,
-            returns_scalar=False,
-        )
-
-    def __ne__(self, other: DaskExpr) -> Self:  # type: ignore[override]
-        return self._from_call(
-            lambda _input, other: _input.__ne__(other),
-            "__ne__",
-            other,
-            returns_scalar=False,
-        )
-
-    def __ge__(self, other: DaskExpr) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.__ge__(other),
-            "__ge__",
-            other,
-            returns_scalar=False,
-        )
-
-    def __gt__(self, other: DaskExpr) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.__gt__(other),
-            "__gt__",
-            other,
-            returns_scalar=False,
-        )
-
-    def __le__(self, other: DaskExpr) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.__le__(other),
-            "__le__",
-            other,
-            returns_scalar=False,
-        )
-
-    def __lt__(self, other: DaskExpr) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.__lt__(other),
-            "__lt__",
-            other,
-            returns_scalar=False,
-        )
-
-    def __and__(self, other: DaskExpr) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.__and__(other),
-            "__and__",
-            other,
-            returns_scalar=False,
-        )
-
-    def __rand__(self, other: DaskExpr) -> Self:  # pragma: no cover
-        return self._from_call(
-            lambda _input, other: _input.__rand__(other),
-            "__rand__",
-            other,
+            lambda _input, _lower, _upper: _input.clip(lower=_lower, upper=_upper),
+            "clip",
+            lower_bound,
+            upper_bound,
             returns_scalar=False,
         )
 
@@ -356,125 +631,39 @@ class DaskExpr:
             returns_scalar=False,
         )
 
-    def __invert__(self: Self) -> Self:
+    def gather_every(self: Self, n: int, offset: int = 0) -> NoReturn:
+        # We can't (yet?) allow methods which modify the index
+        msg = "`Expr.gather_every` is not supported for the Dask backend. Please use `LazyFrame.gather_every` instead."
+        raise NotImplementedError(msg)
+
+    def is_duplicated(self: Self) -> Self:
+        def func(_input: dask_expr.Series) -> dask_expr.Series:
+            _name = _input.name
+            return (
+                _input.to_frame().groupby(_name).transform("size", meta=(_name, int)) > 1
+            )
+
         return self._from_call(
-            lambda _input: _input.__invert__(),
-            "__invert__",
+            func,
+            "is_duplicated",
             returns_scalar=False,
         )
 
-    def mean(self) -> Self:
+    def __le__(self, other: DaskExpr) -> Self:
         return self._from_call(
-            lambda _input: _input.mean(),
-            "mean",
-            returns_scalar=True,
-        )
-
-    def min(self) -> Self:
-        return self._from_call(
-            lambda _input: _input.min(),
-            "min",
-            returns_scalar=True,
-        )
-
-    def max(self) -> Self:
-        return self._from_call(
-            lambda _input: _input.max(),
-            "max",
-            returns_scalar=True,
-        )
-
-    def std(self, ddof: int = 1) -> Self:
-        return self._from_call(
-            lambda _input, ddof: _input.std(ddof=ddof),
-            "std",
-            ddof,
-            returns_scalar=True,
-        )
-
-    def shift(self, n: int) -> Self:
-        return self._from_call(
-            lambda _input, n: _input.shift(n),
-            "shift",
-            n,
+            lambda _input, other: _input.__le__(other),
+            "__le__",
+            other,
             returns_scalar=False,
         )
 
-    def cum_sum(self) -> Self:
-        return self._from_call(
-            lambda _input: _input.cumsum(),
-            "cum_sum",
-            returns_scalar=False,
-        )
-
-    def is_between(
-        self,
-        lower_bound: Any,
-        upper_bound: Any,
-        closed: str = "both",
-    ) -> Self:
-        if closed == "none":
-            closed = "neither"
-        return self._from_call(
-            lambda _input, lower_bound, upper_bound, closed: _input.between(
-                lower_bound,
-                upper_bound,
-                closed,
-            ),
-            "is_between",
-            lower_bound,
-            upper_bound,
-            closed,
-            returns_scalar=False,
-        )
-
-    def sum(self) -> Self:
-        return self._from_call(
-            lambda _input: _input.sum(),
-            "sum",
-            returns_scalar=True,
-        )
+    def __narwhals_expr__(self) -> None: ...
 
     def count(self) -> Self:
         return self._from_call(
             lambda _input: _input.count(),
             "count",
             returns_scalar=True,
-        )
-
-    def round(self, decimals: int) -> Self:
-        return self._from_call(
-            lambda _input, decimals: _input.round(decimals),
-            "round",
-            decimals,
-            returns_scalar=False,
-        )
-
-    def unique(self) -> NoReturn:
-        # We can't (yet?) allow methods which modify the index
-        msg = "`Expr.unique` is not supported for the Dask backend. Please use `LazyFrame.unique` instead."
-        raise NotImplementedError(msg)
-
-    def drop_nulls(self) -> NoReturn:
-        # We can't (yet?) allow methods which modify the index
-        msg = "`Expr.drop_nulls` is not supported for the Dask backend. Please use `LazyFrame.drop_nulls` instead."
-        raise NotImplementedError(msg)
-
-    def head(self) -> NoReturn:
-        # We can't (yet?) allow methods which modify the index
-        msg = "`Expr.head` is not supported for the Dask backend. Please use `LazyFrame.head` instead."
-        raise NotImplementedError(msg)
-
-    def sort(self, *, descending: bool = False, nulls_last: bool = False) -> NoReturn:
-        # We can't (yet?) allow methods which modify the index
-        msg = "`Expr.sort` is not supported for the Dask backend. Please use `LazyFrame.sort` instead."
-        raise NotImplementedError(msg)
-
-    def abs(self) -> Self:
-        return self._from_call(
-            lambda _input: _input.abs(),
-            "abs",
-            returns_scalar=False,
         )
 
     def all(self) -> Self:
@@ -493,95 +682,6 @@ class DaskExpr:
             returns_scalar=True,
         )
 
-    def fill_null(self, value: Any) -> DaskExpr:
-        return self._from_call(
-            lambda _input, _val: _input.fillna(_val),
-            "fillna",
-            value,
-            returns_scalar=False,
-        )
-
-    def clip(
-        self: Self,
-        lower_bound: Any | None = None,
-        upper_bound: Any | None = None,
-    ) -> Self:
-        return self._from_call(
-            lambda _input, _lower, _upper: _input.clip(lower=_lower, upper=_upper),
-            "clip",
-            lower_bound,
-            upper_bound,
-            returns_scalar=False,
-        )
-
-    def diff(self: Self) -> Self:
-        return self._from_call(
-            lambda _input: _input.diff(),
-            "diff",
-            returns_scalar=False,
-        )
-
-    def n_unique(self: Self) -> Self:
-        return self._from_call(
-            lambda _input: _input.nunique(dropna=False),
-            "n_unique",
-            returns_scalar=True,
-        )
-
-    def is_null(self: Self) -> Self:
-        return self._from_call(
-            lambda _input: _input.isna(),
-            "is_null",
-            returns_scalar=False,
-        )
-
-    def len(self: Self) -> Self:
-        return self._from_call(
-            lambda _input: _input.size,
-            "len",
-            returns_scalar=True,
-        )
-
-    def quantile(
-        self: Self,
-        quantile: float,
-        interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
-    ) -> Self:
-        if interpolation == "linear":
-
-            def func(_input: dask_expr.Series, _quantile: float) -> dask_expr.Series:
-                if _input.npartitions > 1:
-                    msg = "`Expr.quantile` is not supported for Dask backend with multiple partitions."
-                    raise NotImplementedError(msg)
-                return _input.quantile(q=_quantile, method="dask")
-
-            return self._from_call(
-                func,
-                "quantile",
-                quantile,
-                returns_scalar=True,
-            )
-        else:
-            msg = "`higher`, `lower`, `midpoint`, `nearest` - interpolation methods are not supported by Dask. Please use `linear` instead."
-            raise NotImplementedError(msg)
-
-    def is_first_distinct(self: Self) -> Self:
-        def func(_input: dask_expr.Series) -> dask_expr.Series:
-            _name = _input.name
-            col_token = generate_unique_token(n_bytes=8, columns=[_name])
-            _input = add_row_index(_input.to_frame(), col_token)
-            first_distinct_index = _input.groupby(_name).agg({col_token: "min"})[
-                col_token
-            ]
-
-            return _input[col_token].isin(first_distinct_index)
-
-        return self._from_call(
-            func,
-            "is_first_distinct",
-            returns_scalar=False,
-        )
-
     def is_last_distinct(self: Self) -> Self:
         def func(_input: dask_expr.Series) -> dask_expr.Series:
             _name = _input.name
@@ -597,117 +697,17 @@ class DaskExpr:
             returns_scalar=False,
         )
 
-    def is_duplicated(self: Self) -> Self:
-        def func(_input: dask_expr.Series) -> dask_expr.Series:
-            _name = _input.name
-            return (
-                _input.to_frame().groupby(_name).transform("size", meta=(_name, int)) > 1
-            )
-
+    def max(self) -> Self:
         return self._from_call(
-            func,
-            "is_duplicated",
-            returns_scalar=False,
-        )
-
-    def is_unique(self: Self) -> Self:
-        def func(_input: dask_expr.Series) -> dask_expr.Series:
-            _name = _input.name
-            return (
-                _input.to_frame().groupby(_name).transform("size", meta=(_name, int)) == 1
-            )
-
-        return self._from_call(
-            func,
-            "is_unique",
-            returns_scalar=False,
-        )
-
-    def is_in(self: Self, other: Any) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.isin(other),
-            "is_in",
-            other,
-            returns_scalar=False,
-        )
-
-    def null_count(self: Self) -> Self:
-        return self._from_call(
-            lambda _input: _input.isna().sum(),
-            "null_count",
+            lambda _input: _input.max(),
+            "max",
             returns_scalar=True,
         )
 
-    def tail(self: Self) -> NoReturn:
-        # We can't (yet?) allow methods which modify the index
-        msg = "`Expr.tail` is not supported for the Dask backend. Please use `LazyFrame.tail` instead."
-        raise NotImplementedError(msg)
-
-    def gather_every(self: Self, n: int, offset: int = 0) -> NoReturn:
-        # We can't (yet?) allow methods which modify the index
-        msg = "`Expr.gather_every` is not supported for the Dask backend. Please use `LazyFrame.gather_every` instead."
-        raise NotImplementedError(msg)
-
-    def over(self: Self, keys: list[str]) -> Self:
-        def func(df: DaskLazyFrame) -> list[Any]:
-            if self._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in over.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
-                )
-                raise ValueError(msg)
-
-            if df._native_frame.npartitions > 1:
-                msg = "`Expr.over` is not supported for Dask backend with multiple partitions."
-                raise NotImplementedError(msg)
-
-            tmp = df.group_by(*keys).agg(self)
-            tmp_native = (
-                df.select(*keys)
-                .join(tmp, how="left", left_on=keys, right_on=keys, suffix="_right")
-                ._native_frame
-            )
-            return [tmp_native[name] for name in self._output_names]
-
-        return self.__class__(
-            func,
-            depth=self._depth + 1,
-            function_name=self._function_name + "->over",
-            root_names=self._root_names,
-            output_names=self._output_names,
-            returns_scalar=False,
-            backend_version=self._backend_version,
-        )
-
-    def mode(self: Self) -> Self:
-        msg = "`Expr.mode` is not supported for the Dask backend."
-        raise NotImplementedError(msg)
-
-    @property
-    def str(self: Self) -> DaskExprStringNamespace:
-        return DaskExprStringNamespace(self)
-
-    @property
-    def dt(self: Self) -> DaskExprDateTimeNamespace:
-        return DaskExprDateTimeNamespace(self)
-
-    @property
-    def name(self: Self) -> DaskExprNameNamespace:
-        return DaskExprNameNamespace(self)
-
-    def cast(
-        self: Self,
-        dtype: DType | type[DType],
-    ) -> Self:
-        def func(_input: Any, dtype: DType | type[DType]) -> Any:
-            dtype = reverse_translate_dtype(dtype)
-            return _input.astype(dtype)
-
+    def cum_sum(self) -> Self:
         return self._from_call(
-            func,
-            "cast",
-            dtype,
+            lambda _input: _input.cumsum(),
+            "cum_sum",
             returns_scalar=False,
         )
 
