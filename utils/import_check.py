@@ -55,14 +55,13 @@ class ImportPandasChecker(ast.NodeVisitor):
         self.generic_visit(node)
 
 
-def check_import_pandas(filename: str) -> bool:
-    with open(filename) as file:
-        content = file.read()
-    tree = ast.parse(content, filename=filename)
-
-    checker = ImportPandasChecker(filename, content.splitlines())
+def check_import_pandas(filename: str) ->bool:
+    """TODO: Implement this function"""
+    with open(filename) as f:
+        lines = f.readlines()
+    tree = ast.parse("".join(lines))
+    checker = ImportPandasChecker(filename, lines)
     checker.visit(tree)
-
     return checker.found_import
 
 
