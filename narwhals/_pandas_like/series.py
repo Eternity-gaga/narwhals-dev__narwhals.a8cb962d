@@ -561,13 +561,12 @@ class PandasLikeSeries:
 
     def is_sorted(self: Self, *, descending: bool = False) -> bool:
         if not isinstance(descending, bool):
-            msg = f"argument 'descending' should be boolean, found {type(descending)}"
             raise TypeError(msg)
 
         if descending:
             return self._native_series.is_monotonic_decreasing  # type: ignore[no-any-return]
         else:
-            return self._native_series.is_monotonic_increasing  # type: ignore[no-any-return]
+            return self._native_series.is_monotonic_increasing
 
     def value_counts(
         self: Self,
