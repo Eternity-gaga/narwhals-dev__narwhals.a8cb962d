@@ -639,7 +639,7 @@ class Series:
         """
         return self._compliant_series.max()
 
-    def sum(self) -> Any:
+    def sum(self) ->Any:
         """
         Reduce this Series to the sum value.
 
