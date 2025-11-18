@@ -592,7 +592,7 @@ def from_native(  # noqa: PLR0915
     return native_object
 
 
-def get_native_namespace(obj: Any) -> Any:
+def get_native_namespace(obj: Any) ->Any:
     """
     Get native namespace from object.
 
@@ -607,7 +607,9 @@ def get_native_namespace(obj: Any) -> Any:
         >>> nw.get_native_namespace(df)
         <module 'polars'...>
     """
-    return obj.__native_namespace__()
+    if hasattr(obj, "__native_namespace__"):
+        return obj.__native_namespace__()
+    raise ValueError("Cannot determine native namespace for object")
 
 
 def narwhalify(
