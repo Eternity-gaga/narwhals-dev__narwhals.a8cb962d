@@ -66,18 +66,12 @@ def narwhals_to_native_dtype(dtype: dtypes.DType | type[dtypes.DType]) -> Any:
         return pa.float64()
     if isinstance_or_issubclass(dtype, dtypes.Float32):
         return pa.float32()
-    if isinstance_or_issubclass(dtype, dtypes.Int64):
-        return pa.int64()
     if isinstance_or_issubclass(dtype, dtypes.Int32):
         return pa.int32()
     if isinstance_or_issubclass(dtype, dtypes.Int16):
         return pa.int16()
-    if isinstance_or_issubclass(dtype, dtypes.Int8):
-        return pa.int8()
     if isinstance_or_issubclass(dtype, dtypes.UInt64):
         return pa.uint64()
-    if isinstance_or_issubclass(dtype, dtypes.UInt32):
-        return pa.uint32()
     if isinstance_or_issubclass(dtype, dtypes.UInt16):
         return pa.uint16()
     if isinstance_or_issubclass(dtype, dtypes.UInt8):
@@ -91,9 +85,6 @@ def narwhals_to_native_dtype(dtype: dtypes.DType | type[dtypes.DType]) -> Any:
     if isinstance_or_issubclass(dtype, dtypes.Datetime):
         # Use Polars' default
         return pa.timestamp("us")
-    if isinstance_or_issubclass(dtype, dtypes.Duration):
-        # Use Polars' default
-        return pa.duration("us")
     if isinstance_or_issubclass(dtype, dtypes.Date):
         return pa.date32()
     msg = f"Unknown dtype: {dtype}"  # pragma: no cover
