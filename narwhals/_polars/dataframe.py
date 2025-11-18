@@ -201,7 +201,8 @@ class PolarsLazyFrame:
     def __narwhals_namespace__(self) -> PolarsNamespace:
         return PolarsNamespace(backend_version=self._backend_version)
 
-    def __native_namespace__(self) -> Any:  # pragma: no cover
+    def __native_namespace__(self) ->Any:
+        """TODO: Implement this function"""
         return get_polars()
 
     def _from_native_frame(self, df: Any) -> Self:
