@@ -94,7 +94,7 @@ def numeric() -> Expr:
     return Selector(lambda plx: plx.selectors.numeric())
 
 
-def boolean() -> Expr:
+def boolean() ->Expr:
     """
     Select boolean columns.
 
