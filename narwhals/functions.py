@@ -293,15 +293,9 @@ def from_dict(
     """
     from narwhals.series import Series
     from narwhals.translate import to_native
-
-    if not data:
-        msg = "from_dict cannot be called with empty dictionary"
-        raise ValueError(msg)
     if native_namespace is None:
         for val in data.values():
-            if isinstance(val, Series):
-                native_namespace = val.__native_namespace__()
-                break
+            pass
         else:
             msg = "Calling `from_dict` without `native_namespace` is only supported if all input values are already Narwhals Series"
             raise TypeError(msg)
@@ -320,47 +314,6 @@ def from_dict(
             }
 
         native_frame = native_namespace.from_dict(data, schema=schema)
-    elif implementation in {
-        Implementation.PANDAS,
-        Implementation.MODIN,
-        Implementation.CUDF,
-    }:
-        native_frame = native_namespace.DataFrame.from_dict(data)
-
-        if schema:
-            from narwhals._pandas_like.utils import (
-                narwhals_to_native_dtype as pandas_like_narwhals_to_native_dtype,
-            )
-
-            schema = {
-                name: pandas_like_narwhals_to_native_dtype(
-                    schema[name], native_type, implementation
-                )
-                for name, native_type in native_frame.dtypes.items()
-            }
-            native_frame = native_frame.astype(schema)
-
-    elif implementation is Implementation.PYARROW:
-        if schema:
-            from narwhals._arrow.utils import (
-                narwhals_to_native_dtype as arrow_narwhals_to_native_dtype,
-            )
-
-            schema = native_namespace.schema(
-                [
-                    (name, arrow_narwhals_to_native_dtype(dtype))
-                    for name, dtype in schema.items()
-                ]
-            )
-        native_frame = native_namespace.table(data, schema=schema)
-    else:  # pragma: no cover
-        try:
-            # implementation is UNKNOWN, Narwhals extension using this feature should
-            # implement `from_dict` function in the top-level namespace.
-            native_frame = native_namespace.from_dict(data)
-        except AttributeError as e:
-            msg = "Unknown namespace is expected to implement `from_dict` function."
-            raise AttributeError(msg) from e
     return from_native(native_frame, eager_only=True)
 
 
