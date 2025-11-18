@@ -1646,7 +1646,7 @@ class Series:
             self._compliant_series.__ne__(self._extract_native(other))
         )
 
-    def __gt__(self, other: Any) -> Self:
+    def __gt__(self, other: Any) ->Self:
         return self._from_compliant_series(
             self._compliant_series.__gt__(self._extract_native(other))
         )
