@@ -617,16 +617,13 @@ class ArrowSeries:
         return self._from_native_series(pc.is_in(row_number, last_distinct_index))
 
     def is_sorted(self: Self, *, descending: bool = False) -> bool:
-        if not isinstance(descending, bool):
-            msg = f"argument 'descending' should be boolean, found {type(descending)}"
-            raise TypeError(msg)
         import pyarrow.compute as pc  # ignore-banned-import()
 
         ser = self._native_series
         if descending:
             return pc.all(pc.greater_equal(ser[:-1], ser[1:]))  # type: ignore[no-any-return]
         else:
-            return pc.all(pc.less_equal(ser[:-1], ser[1:]))  # type: ignore[no-any-return]
+            return pc.all(pc.less_equal(ser[:-1], ser[1:]))
 
     def unique(self: Self) -> ArrowSeries:
         import pyarrow.compute as pc  # ignore-banned-import()
