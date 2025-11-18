@@ -331,13 +331,6 @@ def from_dict(
             from narwhals._pandas_like.utils import (
                 narwhals_to_native_dtype as pandas_like_narwhals_to_native_dtype,
             )
-
-            schema = {
-                name: pandas_like_narwhals_to_native_dtype(
-                    schema[name], native_type, implementation
-                )
-                for name, native_type in native_frame.dtypes.items()
-            }
             native_frame = native_frame.astype(schema)
 
     elif implementation is Implementation.PYARROW:
@@ -345,19 +338,10 @@ def from_dict(
             from narwhals._arrow.utils import (
                 narwhals_to_native_dtype as arrow_narwhals_to_native_dtype,
             )
-
-            schema = native_namespace.schema(
-                [
-                    (name, arrow_narwhals_to_native_dtype(dtype))
-                    for name, dtype in schema.items()
-                ]
-            )
         native_frame = native_namespace.table(data, schema=schema)
     else:  # pragma: no cover
         try:
-            # implementation is UNKNOWN, Narwhals extension using this feature should
-            # implement `from_dict` function in the top-level namespace.
-            native_frame = native_namespace.from_dict(data)
+            pass
         except AttributeError as e:
             msg = "Unknown namespace is expected to implement `from_dict` function."
             raise AttributeError(msg) from e
