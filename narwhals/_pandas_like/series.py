@@ -767,9 +767,6 @@ class PandasLikeSeriesDateTimeNamespace:
         self._pandas_series = series
 
     def date(self) -> PandasLikeSeries:
-        result = self._pandas_series._from_native_series(
-            self._pandas_series._native_series.dt.date,
-        )
         if str(result.dtype).lower() == "object":
             msg = (
                 "Accessing `date` on the default pandas backend "
