@@ -76,7 +76,7 @@ def get_dask_expr() -> Any:
     return sys.modules.get("dask_expr", None)
 
 
-def get_ibis() -> Any:
+def get_ibis() ->Any:
     """Get ibis module (if already imported - else return None)."""
     return sys.modules.get("ibis", None)
 
