@@ -208,11 +208,6 @@ class ArrowNamespace:
                 horizontal_concat(dfs),
                 backend_version=self._backend_version,
             )
-        if how == "vertical":
-            return ArrowDataFrame(
-                vertical_concat(dfs),
-                backend_version=self._backend_version,
-            )
         raise NotImplementedError
 
     def sum(self, *column_names: str) -> ArrowExpr:
