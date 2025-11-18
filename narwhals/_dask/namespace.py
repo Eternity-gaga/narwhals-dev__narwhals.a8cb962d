@@ -165,10 +165,6 @@ class DaskNamespace:
         how: str = "vertical",
     ) -> DaskLazyFrame:
         import dask.dataframe as dd  # ignore-banned-import
-
-        if len(list(items)) == 0:
-            msg = "No items to concatenate"  # pragma: no cover
-            raise AssertionError(msg)
         native_frames = [i._native_frame for i in items]
         if how == "vertical":
             if not all(
