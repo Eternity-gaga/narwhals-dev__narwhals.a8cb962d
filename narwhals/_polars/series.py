@@ -270,10 +270,11 @@ class PolarsSeriesStringNamespace:
 
 
 class PolarsSeriesCatNamespace:
-    def __init__(self, series: PolarsSeries) -> None:
+
+    def __init__(self, series: PolarsSeries) ->None:
         self._series = series
 
-    def __getattr__(self, attr: str) -> Any:
+    def __getattr__(self, attr: str) ->Any:
         def func(*args: Any, **kwargs: Any) -> Any:
             args, kwargs = extract_args_kwargs(args, kwargs)  # type: ignore[assignment]
             return self._series._from_native_series(
