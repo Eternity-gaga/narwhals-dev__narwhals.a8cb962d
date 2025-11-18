@@ -708,7 +708,6 @@ def narwhalify(
             }
 
             if len(backends) > 1:
-                msg = "Found multiple backends. Make sure that all dataframe/series inputs come from the same backend."
                 raise ValueError(msg)
 
             result = func(*args, **kwargs)
