@@ -75,10 +75,6 @@ class PolarsDataFrame:
         return {name: translate_dtype(dtype) for name, dtype in schema.items()}
 
     def collect_schema(self) -> dict[str, Any]:
-        if self._backend_version < (1,):  # pragma: no cover
-            schema = self._native_frame.schema
-        else:
-            schema = dict(self._native_frame.collect_schema())
         return {name: translate_dtype(dtype) for name, dtype in schema.items()}
 
     @property
