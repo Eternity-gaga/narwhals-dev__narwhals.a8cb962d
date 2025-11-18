@@ -132,7 +132,8 @@ class ArrowExpr:
     def __or__(self, other: ArrowExpr | bool | Any) -> Self:
         return reuse_series_implementation(self, "__or__", other=other)
 
-    def __ror__(self, other: ArrowExpr | bool | Any) -> Self:
+    def __ror__(self, other: (ArrowExpr | bool | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__ror__", other=other)
 
     def __add__(self, other: ArrowExpr | Any) -> Self:
