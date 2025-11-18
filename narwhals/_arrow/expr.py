@@ -117,7 +117,8 @@ class ArrowExpr:
     def __gt__(self, other: ArrowExpr | Any) -> Self:
         return reuse_series_implementation(self, "__gt__", other=other)
 
-    def __le__(self, other: ArrowExpr | Any) -> Self:
+    def __le__(self, other: (ArrowExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__le__", other=other)
 
     def __lt__(self, other: ArrowExpr | Any) -> Self:
