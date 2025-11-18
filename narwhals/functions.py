@@ -340,7 +340,15 @@ def from_dict(
             }
             native_frame = native_frame.astype(schema)
 
-    elif implementation is Implementation.PYARROW:
+    elif implementation is Implementation.PYARROW:  # pragma: no cover
+        try:
+            # implementation is UNKNOWN, Narwhals extension using this feature should
+            # implement `from_dict` function in the top-level namespace.
+            native_frame = native_namespace.from_dict(data)
+        except AttributeError as e:
+            msg = "Unknown namespace is expected to implement `from_dict` function."
+            raise AttributeError(msg) from e
+    else:
         if schema:
             from narwhals._arrow.utils import (
                 narwhals_to_native_dtype as arrow_narwhals_to_native_dtype,
@@ -353,14 +361,6 @@ def from_dict(
                 ]
             )
         native_frame = native_namespace.table(data, schema=schema)
-    else:  # pragma: no cover
-        try:
-            # implementation is UNKNOWN, Narwhals extension using this feature should
-            # implement `from_dict` function in the top-level namespace.
-            native_frame = native_namespace.from_dict(data)
-        except AttributeError as e:
-            msg = "Unknown namespace is expected to implement `from_dict` function."
-            raise AttributeError(msg) from e
     return from_native(native_frame, eager_only=True)
 
 
