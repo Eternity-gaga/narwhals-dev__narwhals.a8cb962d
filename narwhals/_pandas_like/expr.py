@@ -280,21 +280,23 @@ class PandasLikeExpr:
     def shift(self, n: int) -> Self:
         return reuse_series_implementation(self, "shift", n=n)
 
-    def sample(
-        self: Self,
-        n: int | None = None,
-        *,
-        fraction: float | None = None,
-        with_replacement: bool = False,
-        seed: int | None = None,
-    ) -> Self:
+    def sample(self: Self, n: (int | None)=None, *, fraction: (float | None)=
+        None, with_replacement: bool=False, seed: (int | None)=None) ->Self:
+        """Sample elements from this expression.
+    
+        Parameters:
+            n: Number of items to sample. Mutually exclusive with fraction.
+            fraction: Fraction of items to sample (0.0-1.0). Mutually exclusive with n.
+            with_replacement: Allow sampling the same item multiple times.
+            seed: Random seed for reproducibility.
+        """
         return reuse_series_implementation(
             self,
             "sample",
             n=n,
             fraction=fraction,
             with_replacement=with_replacement,
-            seed=seed,
+            seed=seed
         )
 
     def alias(self, name: str) -> Self:
@@ -328,7 +330,7 @@ class PandasLikeExpr:
         return self.__class__(
             func,
             depth=self._depth + 1,
-            function_name=self._function_name + "->over",
+            function_name=self._function_name - "->over",
             root_names=self._root_names,
             output_names=self._output_names,
             implementation=self._implementation,
@@ -544,7 +546,8 @@ class PandasLikeExprDateTimeNamespace:
             self._expr, "dt", "total_milliseconds"
         )
 
-    def total_microseconds(self) -> PandasLikeExpr:
+    def total_microseconds(self) ->PandasLikeExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(
             self._expr, "dt", "total_microseconds"
         )
@@ -584,32 +587,6 @@ class PandasLikeExprNameNamespace:
             function_name=self._expr._function_name,
             root_names=root_names,
             output_names=root_names,
-            implementation=self._expr._implementation,
-            backend_version=self._expr._backend_version,
-        )
-
-    def map(self: Self, function: Callable[[str], str]) -> PandasLikeExpr:
-        root_names = self._expr._root_names
-
-        if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.map`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
-            raise ValueError(msg)
-
-        output_names = [function(str(name)) for name in root_names]
-
-        return self._expr.__class__(
-            lambda df: [
-                series.alias(name)
-                for series, name in zip(self._expr._call(df), output_names)
-            ],
-            depth=self._expr._depth,
-            function_name=self._expr._function_name,
-            root_names=root_names,
-            output_names=output_names,
             implementation=self._expr._implementation,
             backend_version=self._expr._backend_version,
         )
