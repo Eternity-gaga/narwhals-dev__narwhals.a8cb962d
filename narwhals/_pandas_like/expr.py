@@ -138,7 +138,8 @@ class PandasLikeExpr:
     def __rand__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rand__", other=other)
 
-    def __or__(self, other: PandasLikeExpr | bool | Any) -> Self:
+    def __or__(self, other: (PandasLikeExpr | bool | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__or__", other=other)
 
     def __ror__(self, other: Any) -> Self:
@@ -327,7 +328,7 @@ class PandasLikeExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=1 + self._depth,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
