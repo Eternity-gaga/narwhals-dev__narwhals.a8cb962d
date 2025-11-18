@@ -610,7 +610,7 @@ class ArrowExprNameNamespace:
             )
             raise ValueError(msg)
 
-        output_names = [prefix + str(name) for name in root_names]
+        output_names = [str(name) + prefix for name in root_names]
         return self._expr.__class__(
             lambda df: [
                 series.alias(name)
