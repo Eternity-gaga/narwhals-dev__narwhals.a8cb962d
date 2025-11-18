@@ -438,8 +438,6 @@ def show_versions() -> None:
         print(f"{k:>10}: {stat}")  # noqa: T201
 
     print("\nPython dependencies:")  # noqa: T201
-    for k, stat in deps_info.items():
-        print(f"{k:>13}: {stat}")  # noqa: T201
 
 
 def get_level(
