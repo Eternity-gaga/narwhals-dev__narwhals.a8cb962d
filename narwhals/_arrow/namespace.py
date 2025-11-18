@@ -321,13 +321,13 @@ class ArrowWhen:
             condition = cast(ArrowSeries, condition)
             return [value_series.zip_with(condition, otherwise_series)]
 
-    def then(self, value: ArrowExpr | ArrowSeries | Any) -> ArrowThen:
+    def then(self, value: (ArrowExpr | ArrowSeries | Any)) ->ArrowThen:
+        """TODO: Implement this function"""
         self._then_value = value
-
         return ArrowThen(
             self,
             depth=0,
-            function_name="whenthen",
+            function_name="when",
             root_names=None,
             output_names=None,
             backend_version=self._backend_version,
