@@ -151,9 +151,8 @@ class DaskLazyFrame:
 
         return self._from_native_frame(self._native_frame.drop(columns=to_drop))
 
-    def with_row_index(self: Self, name: str) -> Self:
-        # Implementation is based on the following StackOverflow reply:
-        # https://stackoverflow.com/questions/60831518/in-dask-how-does-one-add-a-range-of-integersauto-increment-to-a-new-column/60852409#60852409
+    def with_row_index(self: Self, name: str) ->Self:
+        """Add a column with row indices."""
         return self._from_native_frame(add_row_index(self._native_frame, name))
 
     def rename(self: Self, mapping: dict[str, str]) -> Self:
