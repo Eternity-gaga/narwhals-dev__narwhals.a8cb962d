@@ -620,8 +620,9 @@ class PandasLikeSeries:
     def tail(self: Self, n: int) -> Self:
         return self._from_native_series(self._native_series.tail(n))
 
-    def round(self: Self, decimals: int) -> Self:
-        return self._from_native_series(self._native_series.round(decimals=decimals))
+    def round(self: Self, decimals: int) ->Self:
+        """Round the values in the Series to the given number of decimals."""
+        return self._from_native_series(self._native_series.round(decimals))
 
     def to_dummies(
         self: Self, *, separator: str = "_", drop_first: bool = False
