@@ -512,9 +512,6 @@ class ArrowSeries:
             [values, counts], names=[index_name_, value_name_]
         )
 
-        if sort:
-            val_count = val_count.sort_by([(value_name_, "descending")])
-
         return ArrowDataFrame(
             val_count,
             backend_version=self._backend_version,
