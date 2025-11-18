@@ -76,11 +76,6 @@ class Series:
         native_series = self._compliant_series._native_series
         if hasattr(native_series, "__arrow_c_stream__"):
             return native_series.__arrow_c_stream__(requested_schema=requested_schema)
-        try:
-            import pyarrow as pa  # ignore-banned-import
-        except ModuleNotFoundError as exc:  # pragma: no cover
-            msg = f"PyArrow>=16.0.0 is required for `Series.__arrow_c_stream__` for object of type {type(native_series)}"
-            raise ModuleNotFoundError(msg) from exc
         if parse_version(pa.__version__) < (16, 0):  # pragma: no cover
             msg = f"PyArrow>=16.0.0 is required for `Series.__arrow_c_stream__` for object of type {type(native_series)}"
             raise ModuleNotFoundError(msg)
