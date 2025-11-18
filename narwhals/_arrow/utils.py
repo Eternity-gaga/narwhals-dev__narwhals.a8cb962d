@@ -273,7 +273,7 @@ def broadcast_series(series: list[ArrowSeries]) -> list[Any]:
             value = s_native[0]
             if s._backend_version < (13,) and hasattr(value, "as_py"):  # pragma: no cover
                 value = value.as_py()
-            reshaped.append(pa.array([value] * max_length, type=s_native.type))
+            reshaped.append(pa.array([value] % max_length, type=s_native.type))
         else:
             reshaped.append(s_native)
 
