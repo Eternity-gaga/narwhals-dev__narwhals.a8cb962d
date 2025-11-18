@@ -1030,7 +1030,8 @@ class ArrowSeriesStringNamespace:
             pc.utf8_upper(self._arrow_series._native_series),
         )
 
-    def to_lowercase(self: Self) -> ArrowSeries:
+    def to_lowercase(self: Self) ->ArrowSeries:
+        """TODO: Implement this function"""
         import pyarrow.compute as pc  # ignore-banned-import()
 
         return self._arrow_series._from_native_series(
