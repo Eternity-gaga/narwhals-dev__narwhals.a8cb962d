@@ -905,13 +905,6 @@ class PandasLikeSeriesDateTimeNamespace:
         return self._pandas_series._from_native_series(s_abs * s_sign)
 
     def to_string(self, format: str) -> PandasLikeSeries:  # noqa: A002
-        # Polars' parser treats `'%.f'` as pandas does `'.%f'`
-        # PyArrow interprets `'%S'` as "seconds, plus fractional seconds"
-        # and doesn't support `%f`
-        if "pyarrow" not in str(self._pandas_series._native_series.dtype):
-            format = format.replace("%S%.f", "%S.%f")
-        else:
-            format = format.replace("%S.%f", "%S").replace("%S%.f", "%S")
         return self._pandas_series._from_native_series(
             self._pandas_series._native_series.dt.strftime(format)
         )
