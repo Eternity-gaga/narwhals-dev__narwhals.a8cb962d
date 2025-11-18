@@ -693,12 +693,9 @@ class DataFrame(BaseFrame[FrameT]):
     def __getitem__(
         self,
         item: str
-        | slice
         | Sequence[int]
         | Sequence[str]
         | tuple[Sequence[int], str | int]
-        | tuple[slice, str | int]
-        | tuple[slice | Sequence[int], Sequence[int] | Sequence[str] | slice]
         | tuple[slice, slice],
     ) -> Series | Self:
         """
