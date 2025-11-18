@@ -4225,7 +4225,7 @@ def all_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
     )
 
 
-def lit(value: Any, dtype: DType | None = None) -> Expr:
+def lit(value: Any, dtype: None | DType = None) -> Expr:
     """
     Return an expression representing a literal value.
 
@@ -4338,7 +4338,7 @@ def any_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
     )
 
 
-def mean_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
+def mean_horizontal(*exprs: (IntoExpr | Iterable[IntoExpr])) ->Expr:
     """
     Compute the mean of all values horizontally across columns.
 
