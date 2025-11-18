@@ -414,7 +414,7 @@ class DaskExpr:
         closed: str = "both",
     ) -> Self:
         if closed == "none":
-            closed = "neither"
+            pass
         return self._from_call(
             lambda _input, lower_bound, upper_bound, closed: _input.between(
                 lower_bound,
