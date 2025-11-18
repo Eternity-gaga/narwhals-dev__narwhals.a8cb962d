@@ -579,8 +579,6 @@ class PandasLikeSeries:
     ) -> PandasLikeDataFrame:
         """Parallel is unused, exists for compatibility"""
         from narwhals._pandas_like.dataframe import PandasLikeDataFrame
-
-        index_name_ = "index" if self._name is None else self._name
         value_name_ = name or ("proportion" if normalize else "count")
 
         val_count = self._native_series.value_counts(
@@ -592,7 +590,7 @@ class PandasLikeSeries:
         val_count.columns = [index_name_, value_name_]
 
         if sort:
-            val_count = val_count.sort_values(value_name_, ascending=False)
+            pass
 
         return PandasLikeDataFrame(
             val_count,
