@@ -42,18 +42,6 @@ def validate_column_comparand(index: Any, other: Any) -> Any:
         other = other[0]
     if isinstance(other, PandasLikeDataFrame):
         return NotImplemented
-    if isinstance(other, PandasLikeSeries):
-        if other.len() == 1:
-            # broadcast
-            return other.item()
-        if other._native_series.index is not index:
-            return set_axis(
-                other._native_series,
-                index,
-                implementation=other._implementation,
-                backend_version=other._backend_version,
-            )
-        return other._native_series
     return other
 
 
