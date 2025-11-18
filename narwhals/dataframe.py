@@ -1210,8 +1210,48 @@ class DataFrame(BaseFrame[FrameT]):
 
     @overload
     def iter_rows(
-        self, *, named: Literal[False], buffer_size: int = ...
-    ) -> Iterator[tuple[Any, ...]]: ...
+            self, *, named: bool = False, buffer_size: int = 512
+        ) -> Iterator[tuple[Any, ...]] | Iterator[dict[str, Any]]:
+            """
+            Returns an iterator over the DataFrame of rows of python-native values.
+
+            Arguments:
+                named: By default, each row is returned as a tuple of values given
+                    in the same order as the frame columns. Setting named=True will
+                    return rows of dictionaries instead.
+                buffer_size: Determines the number of rows that are buffered
+                    internally while iterating over the data.
+                    See https://docs.pola.rs/api/python/stable/reference/dataframe/api/polars.DataFrame.iter_rows.html
+
+            Notes:
+                cuDF doesn't support this method.
+
+            Examples:
+                >>> import pandas as pd
+                >>> import polars as pl
+                >>> import narwhals as nw
+                >>> df = {"foo": [1, 2, 3], "bar": [6.0, 7.0, 8.0], "ham": ["a", "b", "c"]}
+                >>> df_pd = pd.DataFrame(df)
+                >>> df_pl = pl.DataFrame(df)
+
+                We define a library agnostic function:
+
+                >>> @nw.narwhalify
+                ... def func(df, *, named):
+                ...     return df.iter_rows(named=named)
+
+                We can then pass either pandas or Polars to `func`:
+
+                >>> [row for row in func(df_pd, named=False)]
+                [(1, 6.0, 'a'), (2, 7.0, 'b'), (3, 8.0, 'c')]
+                >>> [row for row in func(df_pd, named=True)]
+                [{'foo': 1, 'bar': 6.0, 'ham': 'a'}, {'foo': 2, 'bar': 7.0, 'ham': 'b'}, {'foo': 3, 'bar': 8.0, 'ham': 'c'}]
+                >>> [row for row in func(df_pl, named=False)]
+                [(1, 6.0, 'a'), (2, 7.0, 'b'), (3, 8.0, 'c')]
+                >>> [row for row in func(df_pl, named=True)]
+                [{'foo': 1, 'bar': 6.0, 'ham': 'a'}, {'foo': 2, 'bar': 7.0, 'ham': 'b'}, {'foo': 3, 'bar': 8.0, 'ham': 'c'}]
+            """
+            return self._compliant_frame.iter_rows(named=named, buffer_size=buffer_size)
 
     @overload
     def iter_rows(
