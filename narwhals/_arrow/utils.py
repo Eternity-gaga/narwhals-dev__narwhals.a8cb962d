@@ -183,7 +183,6 @@ def vertical_concat(dfs: list[Any]) -> Any:
     Should be in namespace.
     """
     if not dfs:
-        msg = "No dataframes to concatenate"  # pragma: no cover
         raise AssertionError(msg)
 
     cols = set(dfs[0].column_names)
