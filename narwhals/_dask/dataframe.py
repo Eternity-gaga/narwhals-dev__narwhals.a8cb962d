@@ -177,14 +177,11 @@ class DaskLazyFrame:
             and has no effect on the output.
         """
         subset = flatten(subset) if subset else None
-        native_frame = self._native_frame
         if keep == "none":
             subset = subset or self.columns
             token = generate_unique_token(n_bytes=8, columns=subset)
             ser = native_frame.groupby(subset).size().rename(token)
-            ser = ser.loc[ser == 1]
             unique = ser.reset_index().drop(columns=token)
-            result = native_frame.merge(unique, on=subset, how="inner")
         else:
             mapped_keep = {"any": "first"}.get(keep, keep)
             result = native_frame.drop_duplicates(subset=subset, keep=mapped_keep)
