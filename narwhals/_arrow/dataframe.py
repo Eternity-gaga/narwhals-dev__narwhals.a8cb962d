@@ -35,65 +35,80 @@ if TYPE_CHECKING:
 
 
 class ArrowDataFrame:
-    # --- not in the spec ---
-    def __init__(
-        self, native_dataframe: pa.Table, *, backend_version: tuple[int, ...]
-    ) -> None:
-        self._native_frame = native_dataframe
-        self._implementation = Implementation.PYARROW
-        self._backend_version = backend_version
 
-    def __narwhals_namespace__(self) -> ArrowNamespace:
-        from narwhals._arrow.namespace import ArrowNamespace
+    def null_count(self) -> Self:
+        import pyarrow as pa  # ignore-banned-import()
 
-        return ArrowNamespace(backend_version=self._backend_version)
-
-    def __native_namespace__(self) -> Any:
-        return get_pyarrow()
-
-    def __narwhals_dataframe__(self) -> Self:
-        return self
-
-    def __narwhals_lazyframe__(self) -> Self:
-        return self
-
-    def _from_native_frame(self, df: Any) -> Self:
-        return self.__class__(df, backend_version=self._backend_version)
-
-    @property
-    def shape(self) -> tuple[int, int]:
-        return self._native_frame.shape  # type: ignore[no-any-return]
-
-    def __len__(self) -> int:
-        return len(self._native_frame)
-
-    def row(self, index: int) -> tuple[Any, ...]:
-        return tuple(col[index] for col in self._native_frame)
-
-    def rows(
-        self, *, named: bool = False
-    ) -> list[tuple[Any, ...]] | list[dict[str, Any]]:
-        if not named:
-            msg = "Unnamed rows are not yet supported on PyArrow tables"
-            raise NotImplementedError(msg)
-        return self._native_frame.to_pylist()  # type: ignore[no-any-return]
-
-    def iter_rows(
-        self,
-        *,
-        named: bool = False,
-        buffer_size: int = 512,
-    ) -> Iterator[tuple[Any, ...]] | Iterator[dict[str, Any]]:
         df = self._native_frame
-        num_rows = df.num_rows
+        names_and_values = zip(df.column_names, df.columns)
 
-        if not named:
-            for i in range(0, num_rows, buffer_size):
-                rows = df[i : i + buffer_size].to_pydict().values()
-                yield from zip(*rows)
+        return self._from_native_frame(
+            pa.table({name: [col.null_count] for name, col in names_and_values})
+        )
+
+    def with_row_index(self, name: str) -> Self:
+        import pyarrow as pa  # ignore-banned-import()
+
+        df = self._native_frame
+
+        row_indices = pa.array(range(df.num_rows))
+        return self._from_native_frame(df.append_column(name, row_indices))
+
+    def filter(
+        self,
+        *predicates: IntoArrowExpr,
+    ) -> Self:
+        if (
+            len(predicates) == 1
+            and isinstance(predicates[0], list)
+            and all(isinstance(x, bool) for x in predicates[0])
+        ):
+            mask = predicates[0]
         else:
-            for i in range(0, num_rows, buffer_size):
-                yield from df[i : i + buffer_size].to_pylist()
+            plx = self.__narwhals_namespace__()
+            expr = plx.all_horizontal(*predicates)
+            # Safety: all_horizontal's expression only returns a single column.
+            mask = expr._call(self)[0]._native_series
+        return self._from_native_frame(self._native_frame.filter(mask))
+
+    def clone(self) -> Self:
+        msg = "clone is not yet supported on PyArrow tables"
+        raise NotImplementedError(msg)
+
+    def with_columns(
+        self,
+        *exprs: IntoArrowExpr,
+        **named_exprs: IntoArrowExpr,
+    ) -> Self:
+        new_columns = evaluate_into_exprs(self, *exprs, **named_exprs)
+        new_column_name_to_new_column_map = {s.name: s for s in new_columns}
+        to_concat = []
+        output_names = []
+        # Make sure to preserve column order
+        length = len(self)
+        for name in self.columns:
+            if name in new_column_name_to_new_column_map:
+                to_concat.append(
+                    validate_dataframe_comparand(
+                        length=length,
+                        other=new_column_name_to_new_column_map.pop(name),
+                        backend_version=self._backend_version,
+                    )
+                )
+            else:
+                to_concat.append(self._native_frame[name])
+            output_names.append(name)
+        for s in new_column_name_to_new_column_map:
+            to_concat.append(
+                validate_dataframe_comparand(
+                    length=length,
+                    other=new_column_name_to_new_column_map[s],
+                    backend_version=self._backend_version,
+                )
+            )
+            output_names.append(s)
+        df = self._native_frame.__class__.from_arrays(to_concat, names=output_names)
+        return self._from_native_frame(df)
 
     def get_column(self, name: str) -> ArrowSeries:
         from narwhals._arrow.series import ArrowSeries
@@ -108,23 +123,287 @@ class ArrowDataFrame:
             backend_version=self._backend_version,
         )
 
-    def __array__(self, dtype: Any = None, copy: bool | None = None) -> np.ndarray:
-        return self._native_frame.__array__(dtype, copy=copy)
+    def collect(self) -> ArrowDataFrame:
+        return ArrowDataFrame(self._native_frame, backend_version=self._backend_version)
 
-    @overload
-    def __getitem__(self, item: tuple[Sequence[int], str | int]) -> ArrowSeries: ...  # type: ignore[overload-overlap]
+    def sample(
+        self: Self,
+        n: int | None = None,
+        *,
+        fraction: float | None = None,
+        with_replacement: bool = False,
+        seed: int | None = None,
+    ) -> Self:
+        import numpy as np  # ignore-banned-import
+        import pyarrow.compute as pc  # ignore-banned-import()
 
-    @overload
-    def __getitem__(self, item: Sequence[int]) -> ArrowDataFrame: ...
+        frame = self._native_frame
+        num_rows = len(self)
+        if n is None and fraction is not None:
+            n = int(num_rows * fraction)
+
+        rng = np.random.default_rng(seed=seed)
+        idx = np.arange(0, num_rows)
+        mask = rng.choice(idx, size=n, replace=with_replacement)
+
+        return self._from_native_frame(pc.take(frame, mask))
+
+    def to_numpy(self) -> Any:
+        import numpy as np  # ignore-banned-import
+
+        return np.column_stack([col.to_numpy() for col in self._native_frame.columns])
+
+    def drop_nulls(self: Self, subset: str | list[str] | None) -> Self:
+        if subset is None:
+            return self._from_native_frame(self._native_frame.drop_null())
+        subset = [subset] if isinstance(subset, str) else subset
+        plx = self.__narwhals_namespace__()
+        return self.filter(~plx.any_horizontal(plx.col(*subset).is_null()))
+
+    def is_empty(self: Self) -> bool:
+        return self.shape[0] == 0
 
     @overload
     def __getitem__(self, item: str) -> ArrowSeries: ...
 
-    @overload
-    def __getitem__(self, item: slice) -> ArrowDataFrame: ...
+    @property
+    def shape(self) -> tuple[int, int]:
+        return self._native_frame.shape  # type: ignore[no-any-return]
+
+    def join_asof(
+        self,
+        other: Self,
+        *,
+        left_on: str | None = None,
+        right_on: str | None = None,
+        on: str | None = None,
+        by_left: str | list[str] | None = None,
+        by_right: str | list[str] | None = None,
+        by: str | list[str] | None = None,
+        strategy: Literal["backward", "forward", "nearest"] = "backward",
+    ) -> Self:
+        msg = "join_asof is not yet supported on PyArrow tables"
+        raise NotImplementedError(msg)
+
+    def drop(self: Self, columns: list[str], strict: bool) -> Self:  # noqa: FBT001
+        to_drop = parse_columns_to_drop(
+            compliant_frame=self, columns=columns, strict=strict
+        )
+        return self._from_native_frame(self._native_frame.drop(to_drop))
+
+    def to_dict(self, *, as_series: bool) -> Any:
+        df = self._native_frame
+
+        names_and_values = zip(df.column_names, df.columns)
+        if as_series:
+            from narwhals._arrow.series import ArrowSeries
+
+            return {
+                name: ArrowSeries(col, name=name, backend_version=self._backend_version)
+                for name, col in names_and_values
+            }
+        else:
+            return {name: col.to_pylist() for name, col in names_and_values}
+
+    def __native_namespace__(self) -> Any:
+        return get_pyarrow()
+
+    def write_csv(self, file: Any) -> Any:
+        import pyarrow as pa  # ignore-banned-import
+        import pyarrow.csv as pa_csv  # ignore-banned-import
+
+        pa_table = self._native_frame
+        if file is None:
+            csv_buffer = pa.BufferOutputStream()
+            pa_csv.write_csv(pa_table, csv_buffer)
+            return csv_buffer.getvalue().to_pybytes().decode()
+        return pa_csv.write_csv(pa_table, file)
+
+    def __narwhals_namespace__(self) -> ArrowNamespace:
+        from narwhals._arrow.namespace import ArrowNamespace
+
+        return ArrowNamespace(backend_version=self._backend_version)
+
+    def rows(
+        self, *, named: bool = False
+    ) -> list[tuple[Any, ...]] | list[dict[str, Any]]:
+        if not named:
+            msg = "Unnamed rows are not yet supported on PyArrow tables"
+            raise NotImplementedError(msg)
+        return self._native_frame.to_pylist()  # type: ignore[no-any-return]
+
+    def write_parquet(self, file: Any) -> Any:
+        import pyarrow.parquet as pp  # ignore-banned-import
+
+        pp.write_table(self._native_frame, file)
 
     @overload
     def __getitem__(self, item: tuple[slice, slice]) -> ArrowDataFrame: ...
+
+    def __narwhals_lazyframe__(self) -> Self:
+        return self
+
+    def rename(self, mapping: dict[str, str]) -> Self:
+        df = self._native_frame
+        new_cols = [mapping.get(c, c) for c in df.column_names]
+        return self._from_native_frame(df.rename_columns(new_cols))
+
+    def group_by(self, *keys: str) -> ArrowGroupBy:
+        from narwhals._arrow.group_by import ArrowGroupBy
+
+        return ArrowGroupBy(self, list(keys))
+
+    def lazy(self) -> Self:
+        return self
+
+    def sort(
+        self,
+        by: str | Iterable[str],
+        *more_by: str,
+        descending: bool | Sequence[bool] = False,
+    ) -> Self:
+        flat_keys = flatten([*flatten([by]), *more_by])
+        df = self._native_frame
+
+        if isinstance(descending, bool):
+            order = "descending" if descending else "ascending"
+            sorting = [(key, order) for key in flat_keys]
+        else:
+            sorting = [
+                (key, "descending" if is_descending else "ascending")
+                for key, is_descending in zip(flat_keys, descending)
+            ]
+        return self._from_native_frame(df.sort_by(sorting=sorting))
+
+    def tail(self, n: int) -> Self:
+        df = self._native_frame
+        if n >= 0:
+            num_rows = df.num_rows
+            return self._from_native_frame(df.slice(max(0, num_rows - n)))
+        else:
+            return self._from_native_frame(df.slice(abs(n)))
+
+    def head(self, n: int) -> Self:
+        df = self._native_frame
+        if n >= 0:
+            return self._from_native_frame(df.slice(0, n))
+        else:
+            num_rows = df.num_rows
+            return self._from_native_frame(df.slice(0, max(0, num_rows + n)))
+
+    @overload
+    def __getitem__(self, item: Sequence[int]) -> ArrowDataFrame: ...
+
+    def gather_every(self: Self, n: int, offset: int = 0) -> Self:
+        return self._from_native_frame(self._native_frame[offset::n])
+
+    def to_arrow(self: Self) -> Any:
+        return self._native_frame
+
+    @property
+    def columns(self) -> list[str]:
+        return self._native_frame.schema.names  # type: ignore[no-any-return]
+
+    def is_duplicated(self: Self) -> ArrowSeries:
+        import numpy as np  # ignore-banned-import
+        import pyarrow as pa  # ignore-banned-import()
+        import pyarrow.compute as pc  # ignore-banned-import()
+
+        from narwhals._arrow.series import ArrowSeries
+
+        df = self._native_frame
+
+        columns = self.columns
+        col_token = generate_unique_token(n_bytes=8, columns=columns)
+        row_count = (
+            df.append_column(col_token, pa.array(np.arange(len(self))))
+            .group_by(columns)
+            .aggregate([(col_token, "count")])
+        )
+        is_duplicated = pc.greater(
+            df.join(
+                row_count, keys=columns, right_keys=columns, join_type="inner"
+            ).column(f"{col_token}_count"),
+            1,
+        )
+        return ArrowSeries(is_duplicated, name="", backend_version=self._backend_version)
+
+    def _from_native_frame(self, df: Any) -> Self:
+        return self.__class__(df, backend_version=self._backend_version)
+
+    def unique(
+        self: Self,
+        subset: str | list[str] | None,
+        *,
+        keep: Literal["any", "first", "last", "none"] = "any",
+        maintain_order: bool = False,
+    ) -> Self:
+        """
+        NOTE:
+            The param `maintain_order` is only here for compatibility with the polars API
+            and has no effect on the output.
+        """
+        import numpy as np  # ignore-banned-import
+        import pyarrow as pa  # ignore-banned-import()
+        import pyarrow.compute as pc  # ignore-banned-import()
+
+        df = self._native_frame
+
+        if isinstance(subset, str):
+            subset = [subset]
+        subset = subset or self.columns
+
+        if keep in {"any", "first", "last"}:
+            agg_func_map = {"any": "min", "first": "min", "last": "max"}
+
+            agg_func = agg_func_map[keep]
+            col_token = generate_unique_token(n_bytes=8, columns=self.columns)
+            keep_idx = (
+                df.append_column(col_token, pa.array(np.arange(len(self))))
+                .group_by(subset)
+                .aggregate([(col_token, agg_func)])
+                .column(f"{col_token}_{agg_func}")
+            )
+
+            return self._from_native_frame(pc.take(df, keep_idx))
+
+        keep_idx = self.select(*subset).is_unique()
+        return self.filter(keep_idx)
+
+    @overload
+    def __getitem__(self, item: slice) -> ArrowDataFrame: ...
+
+    def to_pandas(self) -> Any:
+        return self._native_frame.to_pandas()
+
+    def select(
+        self,
+        *exprs: IntoArrowExpr,
+        **named_exprs: IntoArrowExpr,
+    ) -> Self:
+        import pyarrow as pa  # ignore-banned-import()
+
+        new_series = evaluate_into_exprs(self, *exprs, **named_exprs)
+        if not new_series:
+            # return empty dataframe, like Polars does
+            return self._from_native_frame(self._native_frame.__class__.from_arrays([]))
+        names = [s.name for s in new_series]
+        df = pa.Table.from_arrays(
+            broadcast_series(new_series),
+            names=names,
+        )
+        return self._from_native_frame(df)
+
+    @property
+    def schema(self) -> dict[str, DType]:
+        schema = self._native_frame.schema
+        return {
+            name: translate_dtype(dtype)
+            for name, dtype in zip(schema.names, schema.types)
+        }
+
+    def __len__(self) -> int:
+        return len(self._native_frame)
 
     def __getitem__(
         self,
@@ -225,78 +504,25 @@ class ArrowDataFrame:
             msg = f"Expected str or slice, got: {type(item)}"
             raise TypeError(msg)
 
-    @property
-    def schema(self) -> dict[str, DType]:
-        schema = self._native_frame.schema
-        return {
-            name: translate_dtype(dtype)
-            for name, dtype in zip(schema.names, schema.types)
-        }
+    @overload
+    def __getitem__(self, item: tuple[Sequence[int], str | int]) -> ArrowSeries: ...  # type: ignore[overload-overlap]
 
-    def collect_schema(self) -> dict[str, DType]:
-        return self.schema
-
-    @property
-    def columns(self) -> list[str]:
-        return self._native_frame.schema.names  # type: ignore[no-any-return]
-
-    def select(
+    def iter_rows(
         self,
-        *exprs: IntoArrowExpr,
-        **named_exprs: IntoArrowExpr,
-    ) -> Self:
-        import pyarrow as pa  # ignore-banned-import()
+        *,
+        named: bool = False,
+        buffer_size: int = 512,
+    ) -> Iterator[tuple[Any, ...]] | Iterator[dict[str, Any]]:
+        df = self._native_frame
+        num_rows = df.num_rows
 
-        new_series = evaluate_into_exprs(self, *exprs, **named_exprs)
-        if not new_series:
-            # return empty dataframe, like Polars does
-            return self._from_native_frame(self._native_frame.__class__.from_arrays([]))
-        names = [s.name for s in new_series]
-        df = pa.Table.from_arrays(
-            broadcast_series(new_series),
-            names=names,
-        )
-        return self._from_native_frame(df)
-
-    def with_columns(
-        self,
-        *exprs: IntoArrowExpr,
-        **named_exprs: IntoArrowExpr,
-    ) -> Self:
-        new_columns = evaluate_into_exprs(self, *exprs, **named_exprs)
-        new_column_name_to_new_column_map = {s.name: s for s in new_columns}
-        to_concat = []
-        output_names = []
-        # Make sure to preserve column order
-        length = len(self)
-        for name in self.columns:
-            if name in new_column_name_to_new_column_map:
-                to_concat.append(
-                    validate_dataframe_comparand(
-                        length=length,
-                        other=new_column_name_to_new_column_map.pop(name),
-                        backend_version=self._backend_version,
-                    )
-                )
-            else:
-                to_concat.append(self._native_frame[name])
-            output_names.append(name)
-        for s in new_column_name_to_new_column_map:
-            to_concat.append(
-                validate_dataframe_comparand(
-                    length=length,
-                    other=new_column_name_to_new_column_map[s],
-                    backend_version=self._backend_version,
-                )
-            )
-            output_names.append(s)
-        df = self._native_frame.__class__.from_arrays(to_concat, names=output_names)
-        return self._from_native_frame(df)
-
-    def group_by(self, *keys: str) -> ArrowGroupBy:
-        from narwhals._arrow.group_by import ArrowGroupBy
-
-        return ArrowGroupBy(self, list(keys))
+        if not named:
+            for i in range(0, num_rows, buffer_size):
+                rows = df[i : i + buffer_size].to_pydict().values()
+                yield from zip(*rows)
+        else:
+            for i in range(0, num_rows, buffer_size):
+                yield from df[i : i + buffer_size].to_pylist()
 
     def join(
         self,
@@ -342,138 +568,25 @@ class ArrowDataFrame:
             ),
         )
 
-    def join_asof(
-        self,
-        other: Self,
-        *,
-        left_on: str | None = None,
-        right_on: str | None = None,
-        on: str | None = None,
-        by_left: str | list[str] | None = None,
-        by_right: str | list[str] | None = None,
-        by: str | list[str] | None = None,
-        strategy: Literal["backward", "forward", "nearest"] = "backward",
-    ) -> Self:
-        msg = "join_asof is not yet supported on PyArrow tables"
-        raise NotImplementedError(msg)
+    def __array__(self, dtype: Any = None, copy: bool | None = None) -> np.ndarray:
+        return self._native_frame.__array__(dtype, copy=copy)
 
-    def drop(self: Self, columns: list[str], strict: bool) -> Self:  # noqa: FBT001
-        to_drop = parse_columns_to_drop(
-            compliant_frame=self, columns=columns, strict=strict
-        )
-        return self._from_native_frame(self._native_frame.drop(to_drop))
+    def is_unique(self: Self) -> ArrowSeries:
+        import pyarrow.compute as pc  # ignore-banned-import()
 
-    def drop_nulls(self: Self, subset: str | list[str] | None) -> Self:
-        if subset is None:
-            return self._from_native_frame(self._native_frame.drop_null())
-        subset = [subset] if isinstance(subset, str) else subset
-        plx = self.__narwhals_namespace__()
-        return self.filter(~plx.any_horizontal(plx.col(*subset).is_null()))
+        from narwhals._arrow.series import ArrowSeries
 
-    def sort(
-        self,
-        by: str | Iterable[str],
-        *more_by: str,
-        descending: bool | Sequence[bool] = False,
-    ) -> Self:
-        flat_keys = flatten([*flatten([by]), *more_by])
-        df = self._native_frame
+        is_duplicated = self.is_duplicated()._native_series
 
-        if isinstance(descending, bool):
-            order = "descending" if descending else "ascending"
-            sorting = [(key, order) for key in flat_keys]
-        else:
-            sorting = [
-                (key, "descending" if is_descending else "ascending")
-                for key, is_descending in zip(flat_keys, descending)
-            ]
-        return self._from_native_frame(df.sort_by(sorting=sorting))
-
-    def to_pandas(self) -> Any:
-        return self._native_frame.to_pandas()
-
-    def to_numpy(self) -> Any:
-        import numpy as np  # ignore-banned-import
-
-        return np.column_stack([col.to_numpy() for col in self._native_frame.columns])
-
-    def to_dict(self, *, as_series: bool) -> Any:
-        df = self._native_frame
-
-        names_and_values = zip(df.column_names, df.columns)
-        if as_series:
-            from narwhals._arrow.series import ArrowSeries
-
-            return {
-                name: ArrowSeries(col, name=name, backend_version=self._backend_version)
-                for name, col in names_and_values
-            }
-        else:
-            return {name: col.to_pylist() for name, col in names_and_values}
-
-    def with_row_index(self, name: str) -> Self:
-        import pyarrow as pa  # ignore-banned-import()
-
-        df = self._native_frame
-
-        row_indices = pa.array(range(df.num_rows))
-        return self._from_native_frame(df.append_column(name, row_indices))
-
-    def filter(
-        self,
-        *predicates: IntoArrowExpr,
-    ) -> Self:
-        if (
-            len(predicates) == 1
-            and isinstance(predicates[0], list)
-            and all(isinstance(x, bool) for x in predicates[0])
-        ):
-            mask = predicates[0]
-        else:
-            plx = self.__narwhals_namespace__()
-            expr = plx.all_horizontal(*predicates)
-            # Safety: all_horizontal's expression only returns a single column.
-            mask = expr._call(self)[0]._native_series
-        return self._from_native_frame(self._native_frame.filter(mask))
-
-    def null_count(self) -> Self:
-        import pyarrow as pa  # ignore-banned-import()
-
-        df = self._native_frame
-        names_and_values = zip(df.column_names, df.columns)
-
-        return self._from_native_frame(
-            pa.table({name: [col.null_count] for name, col in names_and_values})
+        return ArrowSeries(
+            pc.invert(is_duplicated), name="", backend_version=self._backend_version
         )
 
-    def head(self, n: int) -> Self:
-        df = self._native_frame
-        if n >= 0:
-            return self._from_native_frame(df.slice(0, n))
-        else:
-            num_rows = df.num_rows
-            return self._from_native_frame(df.slice(0, max(0, num_rows + n)))
+    def row(self, index: int) -> tuple[Any, ...]:
+        return tuple(col[index] for col in self._native_frame)
 
-    def tail(self, n: int) -> Self:
-        df = self._native_frame
-        if n >= 0:
-            num_rows = df.num_rows
-            return self._from_native_frame(df.slice(max(0, num_rows - n)))
-        else:
-            return self._from_native_frame(df.slice(abs(n)))
-
-    def lazy(self) -> Self:
-        return self
-
-    def collect(self) -> ArrowDataFrame:
-        return ArrowDataFrame(self._native_frame, backend_version=self._backend_version)
-
-    def clone(self) -> Self:
-        msg = "clone is not yet supported on PyArrow tables"
-        raise NotImplementedError(msg)
-
-    def is_empty(self: Self) -> bool:
-        return self.shape[0] == 0
+    def collect_schema(self) -> dict[str, DType]:
+        return self.schema
 
     def item(self: Self, row: int | None = None, column: int | str | None = None) -> Any:
         if row is None and column is None:
@@ -493,125 +606,12 @@ class ArrowDataFrame:
         _col = self.columns.index(column) if isinstance(column, str) else column
         return self._native_frame[_col][row]
 
-    def rename(self, mapping: dict[str, str]) -> Self:
-        df = self._native_frame
-        new_cols = [mapping.get(c, c) for c in df.column_names]
-        return self._from_native_frame(df.rename_columns(new_cols))
-
-    def write_parquet(self, file: Any) -> Any:
-        import pyarrow.parquet as pp  # ignore-banned-import
-
-        pp.write_table(self._native_frame, file)
-
-    def write_csv(self, file: Any) -> Any:
-        import pyarrow as pa  # ignore-banned-import
-        import pyarrow.csv as pa_csv  # ignore-banned-import
-
-        pa_table = self._native_frame
-        if file is None:
-            csv_buffer = pa.BufferOutputStream()
-            pa_csv.write_csv(pa_table, csv_buffer)
-            return csv_buffer.getvalue().to_pybytes().decode()
-        return pa_csv.write_csv(pa_table, file)
-
-    def is_duplicated(self: Self) -> ArrowSeries:
-        import numpy as np  # ignore-banned-import
-        import pyarrow as pa  # ignore-banned-import()
-        import pyarrow.compute as pc  # ignore-banned-import()
-
-        from narwhals._arrow.series import ArrowSeries
-
-        df = self._native_frame
-
-        columns = self.columns
-        col_token = generate_unique_token(n_bytes=8, columns=columns)
-        row_count = (
-            df.append_column(col_token, pa.array(np.arange(len(self))))
-            .group_by(columns)
-            .aggregate([(col_token, "count")])
-        )
-        is_duplicated = pc.greater(
-            df.join(
-                row_count, keys=columns, right_keys=columns, join_type="inner"
-            ).column(f"{col_token}_count"),
-            1,
-        )
-        return ArrowSeries(is_duplicated, name="", backend_version=self._backend_version)
-
-    def is_unique(self: Self) -> ArrowSeries:
-        import pyarrow.compute as pc  # ignore-banned-import()
-
-        from narwhals._arrow.series import ArrowSeries
-
-        is_duplicated = self.is_duplicated()._native_series
-
-        return ArrowSeries(
-            pc.invert(is_duplicated), name="", backend_version=self._backend_version
-        )
-
-    def unique(
-        self: Self,
-        subset: str | list[str] | None,
-        *,
-        keep: Literal["any", "first", "last", "none"] = "any",
-        maintain_order: bool = False,
-    ) -> Self:
-        """
-        NOTE:
-            The param `maintain_order` is only here for compatibility with the polars API
-            and has no effect on the output.
-        """
-        import numpy as np  # ignore-banned-import
-        import pyarrow as pa  # ignore-banned-import()
-        import pyarrow.compute as pc  # ignore-banned-import()
-
-        df = self._native_frame
-
-        if isinstance(subset, str):
-            subset = [subset]
-        subset = subset or self.columns
-
-        if keep in {"any", "first", "last"}:
-            agg_func_map = {"any": "min", "first": "min", "last": "max"}
-
-            agg_func = agg_func_map[keep]
-            col_token = generate_unique_token(n_bytes=8, columns=self.columns)
-            keep_idx = (
-                df.append_column(col_token, pa.array(np.arange(len(self))))
-                .group_by(subset)
-                .aggregate([(col_token, agg_func)])
-                .column(f"{col_token}_{agg_func}")
-            )
-
-            return self._from_native_frame(pc.take(df, keep_idx))
-
-        keep_idx = self.select(*subset).is_unique()
-        return self.filter(keep_idx)
-
-    def gather_every(self: Self, n: int, offset: int = 0) -> Self:
-        return self._from_native_frame(self._native_frame[offset::n])
-
-    def to_arrow(self: Self) -> Any:
-        return self._native_frame
-
-    def sample(
-        self: Self,
-        n: int | None = None,
-        *,
-        fraction: float | None = None,
-        with_replacement: bool = False,
-        seed: int | None = None,
-    ) -> Self:
-        import numpy as np  # ignore-banned-import
-        import pyarrow.compute as pc  # ignore-banned-import()
-
-        frame = self._native_frame
-        num_rows = len(self)
-        if n is None and fraction is not None:
-            n = int(num_rows * fraction)
-
-        rng = np.random.default_rng(seed=seed)
-        idx = np.arange(0, num_rows)
-        mask = rng.choice(idx, size=n, replace=with_replacement)
-
-        return self._from_native_frame(pc.take(frame, mask))
+    def __narwhals_dataframe__(self) -> Self:
+        return self
+    # --- not in the spec ---
+    def __init__(
+        self, native_dataframe: pa.Table, *, backend_version: tuple[int, ...]
+    ) -> None:
+        self._native_frame = native_dataframe
+        self._implementation = Implementation.PYARROW
+        self._backend_version = backend_version
