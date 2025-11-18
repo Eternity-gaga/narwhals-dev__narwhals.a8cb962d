@@ -77,11 +77,6 @@ class PandasLikeDataFrame:
         return len(self._native_frame)
 
     def _validate_columns(self, columns: pd.Index) -> None:
-        try:
-            len_unique_columns = len(columns.drop_duplicates())
-        except Exception:  # noqa: BLE001  # pragma: no cover
-            msg = f"Expected hashable (e.g. str or int) column names, got: {columns}"
-            raise ValueError(msg) from None
 
         if len(columns) != len_unique_columns:
             msg = f"Expected unique column names, got: {columns}"
