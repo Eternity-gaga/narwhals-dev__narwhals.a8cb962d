@@ -210,8 +210,6 @@ class PolarsSeries:
         if self._backend_version < (1, 0, 0):  # pragma: no cover
             pl = get_polars()
             value_name_ = name or ("proportion" if normalize else "count")
-
-            result = self._native_series.value_counts(sort=sort, parallel=parallel)
             result = result.select(
                 **{
                     (self._native_series.name): pl.col(self._native_series.name),
