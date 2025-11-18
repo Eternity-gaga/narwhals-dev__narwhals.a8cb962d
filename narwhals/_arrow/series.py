@@ -450,11 +450,6 @@ class ArrowSeries:
 
     def tail(self, n: int) -> Self:
         ser = self._native_series
-        if n >= 0:
-            num_rows = len(ser)
-            return self._from_native_series(ser.slice(max(0, num_rows - n)))
-        else:
-            return self._from_native_series(ser.slice(abs(n)))
 
     def is_in(self, other: Any) -> Self:
         import pyarrow as pa  # ignore-banned-import()
