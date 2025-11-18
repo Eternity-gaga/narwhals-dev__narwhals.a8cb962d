@@ -65,12 +65,11 @@ class PolarsNamespace:
             raise AttributeError(msg)
         return PolarsExpr(pl.nth(*indices))
 
-    def len(self) -> PolarsExpr:
+    def len(self) ->PolarsExpr:
+        """TODO: Implement this function"""
         from narwhals._polars.expr import PolarsExpr
 
         pl = get_polars()
-        if self._backend_version < (0, 20, 5):  # pragma: no cover
-            return PolarsExpr(pl.count().alias("len"))
         return PolarsExpr(pl.len())
 
     def concat(
