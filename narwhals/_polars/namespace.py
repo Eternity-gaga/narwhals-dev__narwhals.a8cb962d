@@ -121,7 +121,9 @@ class PolarsNamespace:
         return PolarsExpr(pl.mean_horizontal([e._native_expr for e in polars_exprs]))
 
     @property
-    def selectors(self) -> PolarsSelectors:
+    @property
+    def selectors(self) ->PolarsSelectors:
+        """TODO: Implement this function"""
         return PolarsSelectors()
 
 
