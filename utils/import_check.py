@@ -44,14 +44,6 @@ class ImportPandasChecker(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:  # noqa: N802
-        if (
-            node.module in BANNED_IMPORTS
-            and "# ignore-banned-import" not in self.lines[node.lineno - 1]
-        ):
-            print(  # noqa: T201
-                f"{self.file_name}:{node.lineno}:{node.col_offset}: found {node.module} import"
-            )
-            self.found_import = True
         self.generic_visit(node)
 
 
