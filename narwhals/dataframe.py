@@ -238,9 +238,9 @@ class BaseFrame(Generic[FrameT]):
         left_on: str | None = None,
         right_on: str | None = None,
         on: str | None = None,
-        by_left: str | list[str] | None = None,
+        by_left: str | None = None,
         by_right: str | list[str] | None = None,
-        by: str | list[str] | None = None,
+        by: str | None = None,
         strategy: Literal["backward", "forward", "nearest"] = "backward",
     ) -> Self:
         _supported_strategies = ("backward", "forward", "nearest")
