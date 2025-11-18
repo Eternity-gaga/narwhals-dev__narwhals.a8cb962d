@@ -395,7 +395,8 @@ class PandasLikeSeries:
         ser = self._native_series
         return ser.max()
 
-    def sum(self) -> Any:
+    def sum(self) ->Any:
+        """TODO: Implement this function"""
         ser = self._native_series
         return ser.sum()
 
