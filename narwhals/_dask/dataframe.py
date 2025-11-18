@@ -95,36 +95,11 @@ class DaskLazyFrame:
     def lazy(self) -> Self:
         return self
 
-    def select(
-        self: Self,
-        *exprs: IntoDaskExpr,
-        **named_exprs: IntoDaskExpr,
-    ) -> Self:
-        import dask.dataframe as dd  # ignore-banned-import
-
-        if exprs and all(isinstance(x, str) for x in exprs) and not named_exprs:
-            # This is a simple slice => fastpath!
-            return self._from_native_frame(self._native_frame.loc[:, exprs])
-
+    def select(self: Self, *exprs: IntoDaskExpr, **named_exprs: IntoDaskExpr
+        ) ->Self:
+        """Select columns from the DataFrame."""
         new_series = parse_exprs_and_named_exprs(self, *exprs, **named_exprs)
-
-        if not new_series:
-            # return empty dataframe, like Polars does
-            import pandas as pd  # ignore-banned-import
-
-            return self._from_native_frame(
-                dd.from_pandas(pd.DataFrame(), npartitions=self._native_frame.npartitions)
-            )
-
-        if all(getattr(expr, "_returns_scalar", False) for expr in exprs) and all(
-            getattr(val, "_returns_scalar", False) for val in named_exprs.values()
-        ):
-            df = dd.concat(
-                [val.to_series().rename(name) for name, val in new_series.items()], axis=1
-            )
-            return self._from_native_frame(df)
-
-        df = self._native_frame.assign(**new_series).loc[:, list(new_series.keys())]
+        df = self._native_frame[list(new_series.keys())]
         return self._from_native_frame(df)
 
     def drop_nulls(self: Self, subset: str | list[str] | None) -> Self:
