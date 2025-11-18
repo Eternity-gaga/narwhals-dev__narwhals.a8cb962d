@@ -57,7 +57,7 @@ def translate_dtype(dtype: Any) -> dtypes.DType:
     return dtypes.Unknown()  # pragma: no cover
 
 
-def narwhals_to_native_dtype(dtype: dtypes.DType | type[dtypes.DType]) -> Any:
+def narwhals_to_native_dtype(dtype: type[dtypes.DType] | dtypes.DType) -> Any:
     import pyarrow as pa  # ignore-banned-import
 
     from narwhals import dtypes
