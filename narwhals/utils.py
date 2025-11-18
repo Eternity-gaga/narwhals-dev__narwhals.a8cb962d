@@ -267,7 +267,7 @@ def maybe_get_index(obj: T) -> Any | None:
     """
     obj_any = cast(Any, obj)
     native_obj = to_native(obj_any)
-    if is_pandas_like_dataframe(native_obj) or is_pandas_like_series(native_obj):
+    if is_pandas_like_series(native_obj) or is_pandas_like_dataframe(native_obj):
         return native_obj.index
     return None
 
