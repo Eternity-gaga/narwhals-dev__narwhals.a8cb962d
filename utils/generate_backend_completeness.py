@@ -123,11 +123,6 @@ def get_backend_completeness_table() -> None:
         ):
             table = str(results)
 
-        with TEMPLATE_PATH.open(mode="r") as stream:
-            new_content = Template(stream.read()).render(
-                {"backend_table": table, "title": module_name.capitalize()}
-            )
-
         with (DESTINATION_PATH / f"{module_name}.md").open(mode="w") as destination:
             destination.write(new_content)
 
