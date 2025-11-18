@@ -281,7 +281,7 @@ class ArrowWhen:
 
         condition = parse_into_expr(self._condition, namespace=plx)._call(df)[0]  # type: ignore[arg-type]
         try:
-            value_series = parse_into_expr(self._then_value, namespace=plx)._call(df)[0]  # type: ignore[arg-type]
+            pass
         except TypeError:
             # `self._otherwise_value` is a scalar and can't be converted to an expression
             value_series = condition.__class__._from_iterable(  # type: ignore[call-arg]
@@ -292,7 +292,6 @@ class ArrowWhen:
         value_series = cast(ArrowSeries, value_series)
 
         value_series_native = value_series._native_series
-        condition_native = condition._native_series.combine_chunks()
 
         if self._otherwise_value is None:
             otherwise_native = pa.array(
@@ -304,9 +303,7 @@ class ArrowWhen:
                 )
             ]
         try:
-            otherwise_series = parse_into_expr(
-                self._otherwise_value, namespace=plx
-            )._call(df)[0]  # type: ignore[arg-type]
+            pass
         except TypeError:
             # `self._otherwise_value` is a scalar and can't be converted to an expression
             return [
