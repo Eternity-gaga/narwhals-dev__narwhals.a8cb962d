@@ -599,8 +599,6 @@ class PandasLikeExprNameNamespace:
             )
             raise ValueError(msg)
 
-        output_names = [function(str(name)) for name in root_names]
-
         return self._expr.__class__(
             lambda df: [
                 series.alias(name)
