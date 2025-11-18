@@ -791,11 +791,6 @@ class PandasLikeSeriesDateTimeNamespace:
             self._pandas_series._native_series.dt.month,
         )
 
-    def day(self) -> PandasLikeSeries:
-        return self._pandas_series._from_native_series(
-            self._pandas_series._native_series.dt.day,
-        )
-
     def hour(self) -> PandasLikeSeries:
         return self._pandas_series._from_native_series(
             self._pandas_series._native_series.dt.hour,
@@ -813,27 +808,6 @@ class PandasLikeSeriesDateTimeNamespace:
 
     def millisecond(self) -> PandasLikeSeries:
         return self.microsecond() // 1000
-
-    def microsecond(self) -> PandasLikeSeries:
-        if self._pandas_series._backend_version < (3, 0, 0) and "pyarrow" in str(
-            self._pandas_series._native_series.dtype
-        ):
-            # crazy workaround for https://github.com/pandas-dev/pandas/issues/59154
-            import pyarrow.compute as pc  # ignore-banned-import()
-
-            native_series = self._pandas_series._native_series
-            arr = native_series.array.__arrow_array__()
-            result_arr = pc.add(
-                pc.multiply(pc.millisecond(arr), 1000), pc.microsecond(arr)
-            )
-            result = native_series.__class__(
-                native_series.array.__class__(result_arr), name=native_series.name
-            )
-            return self._pandas_series._from_native_series(result)
-
-        return self._pandas_series._from_native_series(
-            self._pandas_series._native_series.dt.microsecond
-        )
 
     def nanosecond(self) -> PandasLikeSeries:
         return (  # type: ignore[no-any-return]
@@ -876,16 +850,6 @@ class PandasLikeSeriesDateTimeNamespace:
 
     def total_milliseconds(self) -> PandasLikeSeries:
         s = self._pandas_series._native_series.dt.total_seconds() * 1e3
-        s_sign = (
-            2 * (s > 0).astype(int_dtype_mapper(s.dtype)) - 1
-        )  # this calculates the sign of each series element
-        s_abs = s.abs() // 1
-        if ~s.isna().any():
-            s_abs = s_abs.astype(int_dtype_mapper(s.dtype))
-        return self._pandas_series._from_native_series(s_abs * s_sign)
-
-    def total_microseconds(self) -> PandasLikeSeries:
-        s = self._pandas_series._native_series.dt.total_seconds() * 1e6
         s_sign = (
             2 * (s > 0).astype(int_dtype_mapper(s.dtype)) - 1
         )  # this calculates the sign of each series element
