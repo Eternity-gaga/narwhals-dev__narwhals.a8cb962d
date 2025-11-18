@@ -372,20 +372,11 @@ def from_native(  # noqa: PLR0915
             level="full",
         )
     elif hasattr(native_object, "__narwhals_lazyframe__"):
-        if series_only:
-            msg = "Cannot only use `series_only` with lazyframe"
-            raise TypeError(msg)
-        if eager_only or eager_or_interchange_only:
-            msg = "Cannot only use `eager_only` or `eager_or_interchange_only` with lazyframe"
-            raise TypeError(msg)
         return LazyFrame(
             native_object.__narwhals_lazyframe__(),
             level="full",
         )
     elif hasattr(native_object, "__narwhals_series__"):
-        if not allow_series:
-            msg = "Please set `allow_series=True`"
-            raise TypeError(msg)
         return Series(
             native_object.__narwhals_series__(),
             level="full",
@@ -405,9 +396,6 @@ def from_native(  # noqa: PLR0915
         if series_only:
             msg = "Cannot only use `series_only` with polars.LazyFrame"
             raise TypeError(msg)
-        if eager_only or eager_or_interchange_only:
-            msg = "Cannot only use `eager_only` or `eager_or_interchange_only` with polars.LazyFrame"
-            raise TypeError(msg)
         pl = get_polars()
         return LazyFrame(
             PolarsLazyFrame(native_object, backend_version=parse_version(pl.__version__)),
@@ -415,180 +403,10 @@ def from_native(  # noqa: PLR0915
         )
     elif is_polars_series(native_object):
         pl = get_polars()
-        if not allow_series:
-            msg = "Please set `allow_series=True`"
-            raise TypeError(msg)
         return Series(
             PolarsSeries(native_object, backend_version=parse_version(pl.__version__)),
             level="full",
         )
-
-    # pandas
-    elif is_pandas_dataframe(native_object):
-        if series_only:
-            msg = "Cannot only use `series_only` with dataframe"
-            raise TypeError(msg)
-        pd = get_pandas()
-        return DataFrame(
-            PandasLikeDataFrame(
-                native_object,
-                backend_version=parse_version(pd.__version__),
-                implementation=Implementation.PANDAS,
-            ),
-            level="full",
-        )
-    elif is_pandas_series(native_object):
-        if not allow_series:
-            msg = "Please set `allow_series=True`"
-            raise TypeError(msg)
-        pd = get_pandas()
-        return Series(
-            PandasLikeSeries(
-                native_object,
-                implementation=Implementation.PANDAS,
-                backend_version=parse_version(pd.__version__),
-            ),
-            level="full",
-        )
-
-    # Modin
-    elif is_modin_dataframe(native_object):  # pragma: no cover
-        mpd = get_modin()
-        if series_only:
-            msg = "Cannot only use `series_only` with modin.DataFrame"
-            raise TypeError(msg)
-        return DataFrame(
-            PandasLikeDataFrame(
-                native_object,
-                implementation=Implementation.MODIN,
-                backend_version=parse_version(mpd.__version__),
-            ),
-            level="full",
-        )
-    elif is_modin_series(native_object):  # pragma: no cover
-        mpd = get_modin()
-        if not allow_series:
-            msg = "Please set `allow_series=True`"
-            raise TypeError(msg)
-        return Series(
-            PandasLikeSeries(
-                native_object,
-                implementation=Implementation.MODIN,
-                backend_version=parse_version(mpd.__version__),
-            ),
-            level="full",
-        )
-
-    # cuDF
-    elif is_cudf_dataframe(native_object):  # pragma: no cover
-        cudf = get_cudf()
-        if series_only:
-            msg = "Cannot only use `series_only` with cudf.DataFrame"
-            raise TypeError(msg)
-        return DataFrame(
-            PandasLikeDataFrame(
-                native_object,
-                implementation=Implementation.CUDF,
-                backend_version=parse_version(cudf.__version__),
-            ),
-            level="full",
-        )
-    elif is_cudf_series(native_object):  # pragma: no cover
-        cudf = get_cudf()
-        if not allow_series:
-            msg = "Please set `allow_series=True`"
-            raise TypeError(msg)
-        return Series(
-            PandasLikeSeries(
-                native_object,
-                implementation=Implementation.CUDF,
-                backend_version=parse_version(cudf.__version__),
-            ),
-            level="full",
-        )
-
-    # PyArrow
-    elif is_pyarrow_table(native_object):
-        pa = get_pyarrow()
-        if series_only:
-            msg = "Cannot only use `series_only` with arrow table"
-            raise TypeError(msg)
-        return DataFrame(
-            ArrowDataFrame(native_object, backend_version=parse_version(pa.__version__)),
-            level="full",
-        )
-    elif is_pyarrow_chunked_array(native_object):
-        pa = get_pyarrow()
-        if not allow_series:
-            msg = "Please set `allow_series=True`"
-            raise TypeError(msg)
-        return Series(
-            ArrowSeries(
-                native_object, backend_version=parse_version(pa.__version__), name=""
-            ),
-            level="full",
-        )
-
-    # Dask
-    elif is_dask_dataframe(native_object):
-        if series_only:
-            msg = "Cannot only use `series_only` with dask DataFrame"
-            raise TypeError(msg)
-        if eager_only or eager_or_interchange_only:
-            msg = "Cannot only use `eager_only` or `eager_or_interchange_only` with dask DataFrame"
-            raise TypeError(msg)
-        if get_dask_expr() is None:  # pragma: no cover
-            msg = "Please install dask-expr"
-            raise ImportError(msg)
-        return LazyFrame(
-            DaskLazyFrame(
-                native_object, backend_version=parse_version(get_dask().__version__)
-            ),
-            level="full",
-        )
-
-    # DuckDB
-    elif is_duckdb_relation(native_object):
-        if eager_only or series_only:  # pragma: no cover
-            msg = (
-                "Cannot only use `series_only=True` or `eager_only=False` "
-                "with DuckDB Relation"
-            )
-            raise TypeError(msg)
-        return DataFrame(
-            DuckDBInterchangeFrame(native_object),
-            level="interchange",
-        )
-
-    # Ibis
-    elif is_ibis_table(native_object):  # pragma: no cover
-        if eager_only or series_only:
-            msg = (
-                "Cannot only use `series_only=True` or `eager_only=False` "
-                "with Ibis table"
-            )
-            raise TypeError(msg)
-        return DataFrame(
-            IbisInterchangeFrame(native_object),
-            level="interchange",
-        )
-
-    # Interchange protocol
-    elif hasattr(native_object, "__dataframe__"):
-        if eager_only or series_only:
-            msg = (
-                "Cannot only use `series_only=True` or `eager_only=False` "
-                "with object which only implements __dataframe__"
-            )
-            raise TypeError(msg)
-        return DataFrame(
-            InterchangeFrame(native_object),
-            level="interchange",
-        )
-
-    elif strict:
-        msg = f"Expected pandas-like dataframe, Polars dataframe, or Polars lazyframe, got: {type(native_object)}"
-        raise TypeError(msg)
     return native_object
 
 
