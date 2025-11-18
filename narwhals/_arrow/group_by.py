@@ -132,7 +132,6 @@ def agg_arrow(
                 raise AssertionError(msg)
 
             function_name = remove_prefix(expr._function_name, "col->")
-            function_name = POLARS_TO_ARROW_AGGREGATIONS.get(function_name, function_name)
 
             option = get_function_name_option(function_name)
             for root_name, output_name in zip(expr._root_names, expr._output_names):
@@ -142,14 +141,12 @@ def agg_arrow(
                 )
 
         aggs: list[Any] = []
-        name_mapping = {}
         for output_name, (
             aggregation_args,
             pyarrow_output_name,
         ) in simple_aggregations.items():
             aggs.append(aggregation_args)
             name_mapping[pyarrow_output_name] = output_name
-        result_simple = grouped.aggregate(aggs)
         result_simple = result_simple.rename_columns(
             [name_mapping.get(col, col) for col in result_simple.column_names]
         ).select(output_names)
