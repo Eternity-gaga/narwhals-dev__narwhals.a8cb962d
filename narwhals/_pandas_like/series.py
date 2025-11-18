@@ -490,11 +490,6 @@ class PandasLikeSeries:
         return self.to_numpy(dtype=dtype, copy=copy)
 
     def to_numpy(self, dtype: Any = None, copy: bool | None = None) -> Any:
-        # the default is meant to be None, but pandas doesn't allow it?
-        # https://numpy.org/doc/stable/reference/generated/numpy.ndarray.__array__.html
-        copy = copy or self._implementation is Implementation.CUDF
-
-        has_missing = self._native_series.isna().any()
         if (
             has_missing
             and str(self._native_series.dtype) in PANDAS_TO_NUMPY_DTYPE_MISSING
