@@ -2823,8 +2823,8 @@ class SeriesStringNamespace:
             self._narwhals_series._compliant_series.str.contains(pattern, literal=literal)
         )
 
-    def slice(self, offset: int, length: int | None = None) -> Series:
-        r"""
+    def slice(self, offset: int, length: (int | None)=None) ->Series:
+        """
         Create subslices of the string values of a Series.
 
         Arguments:
@@ -2889,9 +2889,7 @@ class SeriesStringNamespace:
             ]
         """
         return self._narwhals_series._from_compliant_series(
-            self._narwhals_series._compliant_series.str.slice(
-                offset=offset, length=length
-            )
+            self._narwhals_series._compliant_series.str.slice(offset, length)
         )
 
     def head(self, n: int = 5) -> Series:
