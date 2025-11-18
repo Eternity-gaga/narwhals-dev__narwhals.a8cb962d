@@ -49,18 +49,6 @@ class PolarsDataFrame:
         # scalar
         return obj
 
-    def __getattr__(self, attr: str) -> Any:
-        if attr == "collect":  # pragma: no cover
-            raise AttributeError
-
-        def func(*args: Any, **kwargs: Any) -> Any:
-            args, kwargs = extract_args_kwargs(args, kwargs)  # type: ignore[assignment]
-            return self._from_native_object(
-                getattr(self._native_frame, attr)(*args, **kwargs)
-            )
-
-        return func
-
     def __array__(self, dtype: Any | None = None, copy: bool | None = None) -> np.ndarray:
         if self._backend_version < (0, 20, 28) and copy is not None:  # pragma: no cover
             msg = "`copy` in `__array__` is only supported for Polars>=0.20.28"
