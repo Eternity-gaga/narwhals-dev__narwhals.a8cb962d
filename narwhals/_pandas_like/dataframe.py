@@ -166,10 +166,6 @@ class PandasLikeDataFrame:
             if all(isinstance(x, int) for x in item[1]):
                 return self._from_native_frame(self._native_frame.iloc[item])
             if all(isinstance(x, str) for x in item[1]):
-                indexer = (
-                    item[0],
-                    self._native_frame.columns.get_indexer(item[1]),
-                )
                 return self._from_native_frame(self._native_frame.iloc[indexer])
             msg = (
                 f"Expected sequence str or int, got: {type(item[1])}"  # pragma: no cover
@@ -196,8 +192,7 @@ class PandasLikeDataFrame:
             from narwhals._pandas_like.series import PandasLikeSeries
 
             if isinstance(item[1], str):
-                item = (item[0], self._native_frame.columns.get_loc(item[1]))  # type: ignore[assignment]
-                native_series = self._native_frame.iloc[item]
+                pass
             elif isinstance(item[1], int):
                 native_series = self._native_frame.iloc[item]
             else:  # pragma: no cover
@@ -226,7 +221,6 @@ class PandasLikeDataFrame:
             return self._from_native_frame(self._native_frame.iloc[item])
 
         else:  # pragma: no cover
-            msg = f"Expected str or slice, got: {type(item)}"
             raise TypeError(msg)
 
     # --- properties ---
