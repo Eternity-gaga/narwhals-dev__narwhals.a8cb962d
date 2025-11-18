@@ -73,7 +73,7 @@ def get_backend_completeness_table() -> None:
         narwhals_module_ = importlib.import_module(nw_namespace)
         classes_ = inspect.getmembers(
             narwhals_module_,
-            predicate=lambda c: inspect.isclass(c) and c.__module__ == nw_namespace,  # noqa: B023, not imported classes
+            predicate=lambda c: c.__module__ == nw_namespace and inspect.isclass(c),  # noqa: B023, not imported classes
         )
 
         for nw_class_name, nw_class in classes_:
