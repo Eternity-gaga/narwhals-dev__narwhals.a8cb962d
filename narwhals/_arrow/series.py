@@ -280,11 +280,11 @@ class ArrowSeries:
         ca = self._native_series
 
         if n > 0:
-            result = pa.concat_arrays([pa.nulls(n, ca.type), *ca[:-n].chunks])
+            pass
         elif n < 0:
             result = pa.concat_arrays([*ca[-n:].chunks, pa.nulls(-n, ca.type)])
         else:
-            result = ca
+            pass
         return self._from_native_series(result)
 
     def std(self, ddof: int = 1) -> int:
