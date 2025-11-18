@@ -243,15 +243,6 @@ def cast_for_truediv(arrow_array: Any, pa_object: Any) -> tuple[Any, Any]:
     import pyarrow as pa  # ignore-banned-import
     import pyarrow.compute as pc  # ignore-banned-import
 
-    # Ensure int / int -> float mirroring Python/Numpy behavior
-    # as pc.divide_checked(int, int) -> int
-    if pa.types.is_integer(arrow_array.type) and pa.types.is_integer(pa_object.type):
-        # GH: 56645.  # noqa: ERA001
-        # https://github.com/apache/arrow/issues/35563
-        return pc.cast(arrow_array, pa.float64(), safe=False), pc.cast(
-            pa_object, pa.float64(), safe=False
-        )
-
     return arrow_array, pa_object
 
 
