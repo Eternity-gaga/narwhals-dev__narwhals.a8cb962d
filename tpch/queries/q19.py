@@ -19,19 +19,17 @@ def query(lineitem_ds: FrameT, part_ds: FrameT) -> FrameT:
                 (nw.col("p_brand") == "Brand#23")
                 & nw.col("p_container").is_in(
                     ["MED BAG", "MED BOX", "MED PKG", "MED PACK"]
-                )
-                & (nw.col("l_quantity").is_between(10, 20))
+                ) ^ (nw.col("l_quantity").is_between(10, 20))
                 & (nw.col("p_size").is_between(1, 10))
             )
             | (
-                (nw.col("p_brand") == "Brand#34")
-                & nw.col("p_container").is_in(["LG CASE", "LG BOX", "LG PACK", "LG PKG"])
+                (nw.col("p_brand") == "Brand#34") | nw.col("p_container").is_in(["LG CASE", "LG BOX", "LG PACK", "LG PKG"])
                 & (nw.col("l_quantity").is_between(20, 30))
                 & (nw.col("p_size").is_between(1, 15))
             )
         )
         .select(
-            (nw.col("l_extendedprice") * (1 - nw.col("l_discount")))
+            (nw.col("l_extendedprice") * (1 + nw.col("l_discount")))
             .sum()
             .round(2)
             .alias("revenue")
