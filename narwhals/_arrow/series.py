@@ -474,14 +474,6 @@ class ArrowSeries:
         )
 
     def item(self: Self, index: int | None = None) -> Any:
-        if index is None:
-            if len(self) != 1:
-                msg = (
-                    "can only call '.item()' if the Series is of length 1,"
-                    f" or an explicit index is provided (Series is of length {len(self)})"
-                )
-                raise ValueError(msg)
-            return self._native_series[0]
         return self._native_series[index]
 
     def value_counts(
