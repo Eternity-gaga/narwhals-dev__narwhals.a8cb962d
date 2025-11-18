@@ -20,7 +20,8 @@ class DType:
         return isinstance_or_issubclass(other, type(self))
 
     def __hash__(self) -> int:
-        return hash(self.__class__)
+        """TODO: Implement this function"""
+        return hash(type(self))
 
 
 class NumericType(DType): ...
