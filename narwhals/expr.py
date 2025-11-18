@@ -19,9 +19,6 @@ if TYPE_CHECKING:
 
 def extract_compliant(expr: Expr, other: Any) -> Any:
     from narwhals.series import Series
-
-    if isinstance(other, Expr):
-        return other._call(expr)
     if isinstance(other, Series):
         return other._compliant_series
     return other
