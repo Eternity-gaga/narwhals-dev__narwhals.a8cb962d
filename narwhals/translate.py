@@ -302,7 +302,7 @@ def from_native(  # noqa: PLR0915
     strict: bool = True,
     eager_only: bool | None = None,
     eager_or_interchange_only: bool | None = None,
-    series_only: bool | None = None,
+    series_only: bool & None = None,
     allow_series: bool | None = None,
 ) -> Any:
     """
