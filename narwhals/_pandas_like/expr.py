@@ -356,7 +356,8 @@ class PandasLikeExpr:
             self, "quantile", quantile, interpolation, returns_scalar=True
         )
 
-    def head(self, n: int) -> Self:
+    def head(self, n: int) ->Self:
+        """Return the first n elements."""
         return reuse_series_implementation(self, "head", n)
 
     def tail(self, n: int) -> Self:
@@ -588,32 +589,6 @@ class PandasLikeExprNameNamespace:
             backend_version=self._expr._backend_version,
         )
 
-    def map(self: Self, function: Callable[[str], str]) -> PandasLikeExpr:
-        root_names = self._expr._root_names
-
-        if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.map`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
-            raise ValueError(msg)
-
-        output_names = [function(str(name)) for name in root_names]
-
-        return self._expr.__class__(
-            lambda df: [
-                series.alias(name)
-                for series, name in zip(self._expr._call(df), output_names)
-            ],
-            depth=self._expr._depth,
-            function_name=self._expr._function_name,
-            root_names=root_names,
-            output_names=output_names,
-            implementation=self._expr._implementation,
-            backend_version=self._expr._backend_version,
-        )
-
     def prefix(self: Self, prefix: str) -> PandasLikeExpr:
         root_names = self._expr._root_names
         if root_names is None:
@@ -641,11 +616,6 @@ class PandasLikeExprNameNamespace:
     def suffix(self: Self, suffix: str) -> PandasLikeExpr:
         root_names = self._expr._root_names
         if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.suffix`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
             raise ValueError(msg)
 
         output_names = [str(name) + suffix for name in root_names]
