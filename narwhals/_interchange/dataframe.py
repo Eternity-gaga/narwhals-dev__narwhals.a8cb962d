@@ -68,8 +68,8 @@ def map_interchange_dtype_to_narwhals_dtype(
 
 
 class InterchangeFrame:
-    def __init__(self, df: Any) -> None:
-        self._native_frame = df
+    def __init__(self, df: Any) ->None:
+        """TODO: Implement this function"""
         self._interchange_frame = df.__dataframe__()
 
     def __narwhals_dataframe__(self) -> Any:
