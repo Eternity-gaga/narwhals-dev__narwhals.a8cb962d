@@ -79,11 +79,14 @@ class ArrowExpr:
     ) -> Self:
         from narwhals._arrow.series import ArrowSeries
 
-        def func(df: ArrowDataFrame) -> list[ArrowSeries]:
+        def func(df: ArrowDataFrame) ->list[ArrowSeries]:
+            """TODO: Implement this function"""
+            from narwhals._arrow.series import ArrowSeries
+
             return [
                 ArrowSeries(
-                    df._native_frame[column_index],
-                    name=df._native_frame.column_names[column_index],
+                    df._native_frame.column(column_index),
+                    name=None,
                     backend_version=df._backend_version,
                 )
                 for column_index in column_indices
