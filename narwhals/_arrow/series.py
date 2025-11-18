@@ -542,16 +542,13 @@ class ArrowSeries:
     ) -> Self:
         import numpy as np  # ignore-banned-import
         import pyarrow.compute as pc  # ignore-banned-import()
-
-        ser = self._native_series
         num_rows = len(self)
 
         if n is None and fraction is not None:
-            n = int(num_rows * fraction)
+            pass
 
         rng = np.random.default_rng(seed=seed)
         idx = np.arange(0, num_rows)
-        mask = rng.choice(idx, size=n, replace=with_replacement)
 
         return self._from_native_series(pc.take(ser, mask))
 
