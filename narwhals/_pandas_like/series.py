@@ -220,13 +220,12 @@ class PandasLikeSeries:
     def is_between(
         self, lower_bound: Any, upper_bound: Any, closed: str = "both"
     ) -> PandasLikeSeries:
-        ser = self._native_series
         if closed == "left":
             res = ser.ge(lower_bound) & ser.lt(upper_bound)
         elif closed == "right":
             res = ser.gt(lower_bound) & ser.le(upper_bound)
         elif closed == "none":
-            res = ser.gt(lower_bound) & ser.lt(upper_bound)
+            pass
         elif closed == "both":
             res = ser.ge(lower_bound) & ser.le(upper_bound)
         else:  # pragma: no cover
