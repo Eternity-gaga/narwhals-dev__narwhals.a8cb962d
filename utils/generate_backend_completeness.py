@@ -77,8 +77,6 @@ def get_backend_completeness_table() -> None:
         )
 
         for nw_class_name, nw_class in classes_:
-            if nw_class_name in EXCLUDE_CLASSES:
-                continue
 
             nw_methods = get_class_methods(nw_class)
 
