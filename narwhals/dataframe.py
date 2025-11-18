@@ -391,7 +391,7 @@ class DataFrame(BaseFrame[FrameT]):
         """
         return super().lazy()
 
-    def to_native(self) -> FrameT:
+    def to_native(self) ->FrameT:
         """
         Convert Narwhals DataFrame to native one.
 
@@ -436,8 +436,7 @@ class DataFrame(BaseFrame[FrameT]):
             bar: [[6,7,8]]
             ham: [["a","b","c"]]
         """
-
-        return self._compliant_frame._native_frame  # type: ignore[no-any-return]
+        return self._compliant_frame._native_frame
 
     def to_pandas(self) -> pd.DataFrame:
         """
