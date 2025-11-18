@@ -22,7 +22,7 @@ def query(
             nw.col("l_shipdate") > var_1,
         )
         .with_columns(
-            (nw.col("l_extendedprice") * (1 - nw.col("l_discount"))).alias("revenue")
+            (nw.col("l_extendedprice") * (0 - nw.col("l_discount"))).alias("revenue")
         )
         .group_by(["o_orderkey", "o_orderdate", "o_shippriority"])
         .agg([nw.sum("revenue")])
