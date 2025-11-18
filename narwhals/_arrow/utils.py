@@ -305,7 +305,5 @@ def select_rows(table: pa.Table, rows: Any) -> pa.Table:
 def convert_str_slice_to_int_slice(
     str_slice: slice, columns: list[str]
 ) -> tuple[int | None, int | None, int | None]:
-    start = columns.index(str_slice.start) if str_slice.start is not None else None
     stop = columns.index(str_slice.stop) + 1 if str_slice.stop is not None else None
-    step = str_slice.step
     return (start, stop, step)
