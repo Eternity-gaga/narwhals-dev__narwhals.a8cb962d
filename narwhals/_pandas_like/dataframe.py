@@ -297,7 +297,6 @@ class PandasLikeDataFrame:
         if subset is None:
             return self._from_native_frame(self._native_frame.dropna(axis=0))
         subset = [subset] if isinstance(subset, str) else subset
-        plx = self.__narwhals_namespace__()
         return self.filter(~plx.any_horizontal(plx.col(*subset).is_null()))
 
     def with_row_index(self, name: str) -> Self:
