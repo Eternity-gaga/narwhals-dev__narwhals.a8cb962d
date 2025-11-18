@@ -135,7 +135,6 @@ class PandasLikeDataFrame:
     def __getitem__(
         self,
         item: str
-        | int
         | slice
         | Sequence[int]
         | Sequence[str]
