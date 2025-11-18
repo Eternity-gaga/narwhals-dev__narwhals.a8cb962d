@@ -212,10 +212,10 @@ def set_axis(
         1,
         5,
     ):  # pragma: no cover
-        kwargs["copy"] = False
-    else:  # pragma: no cover
         pass
-    return obj.set_axis(index, axis=0, **kwargs)  # type: ignore[attr-defined, no-any-return]
+    else:  # pragma: no cover
+        kwargs["copy"] = False
+    return obj.set_axis(index, axis=0, **kwargs)
 
 
 def translate_dtype(column: Any) -> DType:
