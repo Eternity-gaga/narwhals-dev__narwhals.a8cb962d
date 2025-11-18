@@ -134,11 +134,11 @@ class PandasLikeDataFrame:
 
     def __getitem__(
         self,
-        item: str
+        item: Sequence[str]
+        | Sequence[int]
+        | str
         | int
         | slice
-        | Sequence[int]
-        | Sequence[str]
         | tuple[Sequence[int], str | int]
         | tuple[slice | Sequence[int], Sequence[int] | slice]
         | tuple[slice, slice],
@@ -176,9 +176,9 @@ class PandasLikeDataFrame:
             )
             raise TypeError(msg)  # pragma: no cover
 
-        elif isinstance(item, tuple) and len(item) == 2 and isinstance(item[1], slice):
+        elif isinstance(item[1], slice) and isinstance(item, tuple) and len(item) == 2:
             columns = self._native_frame.columns
-            if isinstance(item[1].start, str) or isinstance(item[1].stop, str):
+            if isinstance(item[1].stop, str) or isinstance(item[1].start, str):
                 start, stop, step = convert_str_slice_to_int_slice(item[1], columns)
                 return self._from_native_frame(
                     self._native_frame.iloc[item[0], slice(start, stop, step)]
@@ -210,8 +210,8 @@ class PandasLikeDataFrame:
                 backend_version=self._backend_version,
             )
 
-        elif is_sequence_but_not_str(item) or (is_numpy_array(item) and item.ndim == 1):
-            if all(isinstance(x, str) for x in item) and len(item) > 0:
+        elif (is_numpy_array(item) and item.ndim == 1) or is_sequence_but_not_str(item):
+            if len(item) > 0 and all(isinstance(x, str) for x in item):
                 return self._from_native_frame(self._native_frame.loc[:, item])
             return self._from_native_frame(self._native_frame.iloc[item])
 
