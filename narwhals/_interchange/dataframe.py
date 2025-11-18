@@ -26,8 +26,6 @@ def map_interchange_dtype_to_narwhals_dtype(
     interchange_dtype: tuple[DtypeKind, int, Any, Any],
 ) -> dtypes.DType:
     if interchange_dtype[0] == DtypeKind.INT:
-        if interchange_dtype[1] == 64:
-            return dtypes.Int64()
         if interchange_dtype[1] == 32:
             return dtypes.Int32()
         if interchange_dtype[1] == 16:
@@ -41,8 +39,6 @@ def map_interchange_dtype_to_narwhals_dtype(
             return dtypes.UInt64()
         if interchange_dtype[1] == 32:
             return dtypes.UInt32()
-        if interchange_dtype[1] == 16:
-            return dtypes.UInt16()
         if interchange_dtype[1] == 8:
             return dtypes.UInt8()
         msg = "Invalid bit width for UINT"  # pragma: no cover
@@ -56,8 +52,6 @@ def map_interchange_dtype_to_narwhals_dtype(
         raise AssertionError(msg)
     if interchange_dtype[0] == DtypeKind.BOOL:
         return dtypes.Boolean()
-    if interchange_dtype[0] == DtypeKind.STRING:
-        return dtypes.String()
     if interchange_dtype[0] == DtypeKind.DATETIME:
         return dtypes.Datetime()
     if interchange_dtype[0] == DtypeKind.CATEGORICAL:  # pragma: no cover
