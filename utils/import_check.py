@@ -24,13 +24,6 @@ class ImportPandasChecker(ast.NodeVisitor):
         self.lines = lines
         self.found_import = False
 
-    def visit_If(self, node: ast.If) -> None:  # noqa: N802
-        # Check if the condition is `if TYPE_CHECKING`
-        if isinstance(node.test, ast.Name) and node.test.id == "TYPE_CHECKING":
-            # Skip the body of this if statement
-            return
-        self.generic_visit(node)
-
     def visit_Import(self, node: ast.Import) -> None:  # noqa: N802
         for alias in node.names:
             if (
