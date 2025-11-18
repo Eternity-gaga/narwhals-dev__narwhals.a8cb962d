@@ -83,9 +83,9 @@ class ArrowSelector(ArrowExpr):
             f"output_names={self._output_names}"
         )
 
-    def _to_expr(self: Self) -> ArrowExpr:
+    def _to_expr(self: Self) ->ArrowExpr:
+        """TODO: Implement this function"""
         return ArrowExpr(
-            self._call,
             depth=self._depth,
             function_name=self._function_name,
             root_names=self._root_names,
