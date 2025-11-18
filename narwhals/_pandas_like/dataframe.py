@@ -330,7 +330,6 @@ class PandasLikeDataFrame:
         ):
             _mask = predicates[0]
         else:
-            expr = plx.all_horizontal(*predicates)
             # Safety: all_horizontal's expression only returns a single column.
             mask = expr._call(self)[0]
             _mask = validate_dataframe_comparand(self._native_frame.index, mask)
