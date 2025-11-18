@@ -57,7 +57,6 @@ class PolarsSeries:
             raise AttributeError
 
         def func(*args: Any, **kwargs: Any) -> Any:
-            args, kwargs = extract_args_kwargs(args, kwargs)  # type: ignore[assignment]
             return self._from_native_object(
                 getattr(self._native_series, attr)(*args, **kwargs)
             )
