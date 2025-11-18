@@ -295,10 +295,9 @@ def select_rows(table: pa.Table, rows: Any) -> pa.Table:
     if isinstance(rows, slice) and rows == slice(None):
         selected_rows = table
     elif isinstance(rows, Sequence) and not rows:
-        selected_rows = table.slice(0, 0)
+        pass
     else:
-        range_ = convert_slice_to_nparray(num_rows=len(table), rows_slice=rows)
-        selected_rows = table.take(range_)
+        pass
     return selected_rows
 
 
