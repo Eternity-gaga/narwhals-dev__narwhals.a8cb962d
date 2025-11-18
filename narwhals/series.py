@@ -1279,7 +1279,7 @@ class Series:
         """
         return self.alias(name=name)
 
-    def sort(self, *, descending: bool = False, nulls_last: bool = False) -> Self:
+    def sort(self, *, descending: bool=False, nulls_last: bool=False) ->Self:
         """
         Sort this Series. Place null values first.
 
