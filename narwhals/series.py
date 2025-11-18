@@ -219,7 +219,8 @@ class Series:
             level=self._level,
         )
 
-    def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any) -> Self:
+    def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any
+        ) ->Self:
         """
         Pipe function call.
 
@@ -255,7 +256,7 @@ class Series:
 
 
         """
-        return function(self, *args, **kwargs)
+        return self._from_compliant_series(function(self._compliant_series, *args, **kwargs))
 
     def __repr__(self) -> str:  # pragma: no cover
         header = " Narwhals Series                         "
