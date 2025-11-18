@@ -24,7 +24,15 @@ if TYPE_CHECKING:
     # _that_ much further unfortunately...
     class NativeFrame(Protocol):
         @property
-        def columns(self) -> Any: ...
+        @property
+        def columns(self) -> Any:
+            ...
+            """Return the column names of the dataframe.
+    
+            Returns:
+                Sequence-like object containing the column names.
+            """
+            pass
 
         def join(self, *args: Any, **kwargs: Any) -> Any: ...
 
