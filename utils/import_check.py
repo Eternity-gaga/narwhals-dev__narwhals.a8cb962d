@@ -51,7 +51,6 @@ class ImportPandasChecker(ast.NodeVisitor):
             print(  # noqa: T201
                 f"{self.file_name}:{node.lineno}:{node.col_offset}: found {node.module} import"
             )
-            self.found_import = True
         self.generic_visit(node)
 
 
