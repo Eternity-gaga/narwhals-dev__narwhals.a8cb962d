@@ -97,13 +97,14 @@ class PolarsNamespace:
             return PolarsExpr(pl.lit(value, dtype=narwhals_to_native_dtype(dtype)))
         return PolarsExpr(pl.lit(value))
 
-    def mean(self, *column_names: str) -> PolarsExpr:
+    def mean(self, *column_names: str) ->PolarsExpr:
+        """TODO: Implement this function"""
         from narwhals._polars.expr import PolarsExpr
 
         pl = get_polars()
-        if self._backend_version < (0, 20, 4):  # pragma: no cover
-            return PolarsExpr(pl.mean([*column_names]))
-        return PolarsExpr(pl.mean(*column_names))
+        if len(column_names) == 1:
+            return PolarsExpr(pl.col(column_names[0]).mean())
+        return PolarsExpr(pl.col(*column_names).mean())
 
     def mean_horizontal(self, *exprs: IntoPolarsExpr) -> PolarsExpr:
         from narwhals._polars.expr import PolarsExpr
