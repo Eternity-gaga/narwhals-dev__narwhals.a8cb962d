@@ -333,13 +333,13 @@ class PandasWhen:
         else:
             return [value_series.zip_with(condition, otherwise_series)]
 
-    def then(self, value: PandasLikeExpr | PandasLikeSeries | Any) -> PandasThen:
+    def then(self, value: (PandasLikeExpr | PandasLikeSeries | Any)) ->PandasThen:
+        """TODO: Implement this function"""
         self._then_value = value
-
         return PandasThen(
             self,
-            depth=0,
-            function_name="whenthen",
+            depth=1,
+            function_name="when",
             root_names=None,
             output_names=None,
             implementation=self._implementation,
