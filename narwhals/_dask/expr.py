@@ -101,18 +101,12 @@ class DaskExpr:
         returns_scalar: bool,
         **kwargs: Any,
     ) -> Self:
-        def func(df: DaskLazyFrame) -> list[dask_expr.Series]:
-            results = []
+        def func(df: DaskLazyFrame) ->list[dask_expr.Series]:
+            """TODO: Implement this function"""
             inputs = self._call(df)
-            _args = [maybe_evaluate(df, x) for x in args]
-            _kwargs = {key: maybe_evaluate(df, value) for key, value in kwargs.items()}
-            for _input in inputs:
-                result = call(_input, *_args, **_kwargs)
-                if returns_scalar:
-                    result = result.to_series()
-                result = result.rename(_input.name)
-                results.append(result)
-            return results
+            if not args and not kwargs:
+                return [call(_input) for _input in inputs]
+            return [call(_input, *args, **kwargs) for _input in inputs]
 
         # Try tracking root and output names by combining them from all
         # expressions appearing in args and kwargs. If any anonymous
