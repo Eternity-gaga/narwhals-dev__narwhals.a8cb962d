@@ -93,8 +93,6 @@ class PolarsNamespace:
         from narwhals._polars.expr import PolarsExpr
 
         pl = get_polars()
-        if dtype is not None:
-            return PolarsExpr(pl.lit(value, dtype=narwhals_to_native_dtype(dtype)))
         return PolarsExpr(pl.lit(value))
 
     def mean(self, *column_names: str) -> PolarsExpr:
