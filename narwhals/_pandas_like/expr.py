@@ -319,7 +319,6 @@ class PandasLikeExpr:
                     "`nw.col('a', 'b')`\n"
                 )
                 raise ValueError(msg)
-            tmp = df.group_by(*keys).agg(self)
             tmp = df.select(*keys).join(
                 tmp, how="left", left_on=keys, right_on=keys, suffix="_right"
             )
@@ -327,7 +326,7 @@ class PandasLikeExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=1 + self._depth,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
@@ -407,65 +406,37 @@ class PandasLikeExprStringNamespace:
     def __init__(self, expr: PandasLikeExpr) -> None:
         self._expr = expr
 
-    def len_chars(
-        self,
-    ) -> PandasLikeExpr:
+    def len_chars(self) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(self._expr, "str", "len_chars")
 
-    def replace(
-        self,
-        pattern: str,
-        value: str,
-        *,
-        literal: bool = False,
-        n: int = 1,
-    ) -> PandasLikeExpr:
+    def replace(self, pattern: str, value: str, *, literal: bool = False, n: int = 1) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(
             self._expr, "str", "replace", pattern, value, literal=literal, n=n
         )
 
-    def replace_all(
-        self,
-        pattern: str,
-        value: str,
-        *,
-        literal: bool = False,
-    ) -> PandasLikeExpr:
+    def replace_all(self, pattern: str, value: str, *, literal: bool = False) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(
             self._expr, "str", "replace_all", pattern, value, literal=literal
         )
 
     def strip_chars(self, characters: str | None = None) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "strip_chars",
-            characters,
+            self._expr, "str", "strip_chars", characters
         )
 
     def starts_with(self, prefix: str) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "starts_with",
-            prefix,
+            self._expr, "str", "starts_with", prefix
         )
 
     def ends_with(self, suffix: str) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "ends_with",
-            suffix,
+            self._expr, "str", "ends_with", suffix
         )
 
     def contains(self, pattern: str, *, literal: bool) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "contains",
-            pattern,
-            literal=literal,
+            self._expr, "str", "contains", pattern, literal=literal
         )
 
     def slice(self, offset: int, length: int | None = None) -> PandasLikeExpr:
@@ -473,27 +444,16 @@ class PandasLikeExprStringNamespace:
             self._expr, "str", "slice", offset, length
         )
 
-    def to_datetime(self, format: str | None = None) -> PandasLikeExpr:  # noqa: A002
+    def to_datetime(self, format: str | None = None) -> PandasLikeExpr:
         return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "to_datetime",
-            format,
+            self._expr, "str", "to_datetime", format
         )
 
     def to_uppercase(self) -> PandasLikeExpr:
-        return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "to_uppercase",
-        )
+        return reuse_series_namespace_implementation(self._expr, "str", "to_uppercase")
 
     def to_lowercase(self) -> PandasLikeExpr:
-        return reuse_series_namespace_implementation(
-            self._expr,
-            "str",
-            "to_lowercase",
-        )
+        return reuse_series_namespace_implementation(self._expr, "str", "to_lowercase")
 
 
 class PandasLikeExprDateTimeNamespace:
