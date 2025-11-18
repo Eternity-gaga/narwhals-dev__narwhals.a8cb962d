@@ -460,6 +460,8 @@ def broadcast_series(series: list[PandasLikeSeries]) -> list[Any]:
             )
 
         elif s_native.index is not idx:
+            reindexed.append(s_native)
+        else:
             reindexed.append(
                 set_axis(
                     s_native,
@@ -468,8 +470,6 @@ def broadcast_series(series: list[PandasLikeSeries]) -> list[Any]:
                     backend_version=s._backend_version,
                 )
             )
-        else:
-            reindexed.append(s_native)
     return reindexed
 
 
