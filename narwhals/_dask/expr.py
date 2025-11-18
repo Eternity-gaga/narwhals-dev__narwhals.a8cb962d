@@ -103,7 +103,6 @@ class DaskExpr:
     ) -> Self:
         def func(df: DaskLazyFrame) -> list[dask_expr.Series]:
             results = []
-            inputs = self._call(df)
             _args = [maybe_evaluate(df, x) for x in args]
             _kwargs = {key: maybe_evaluate(df, value) for key, value in kwargs.items()}
             for _input in inputs:
