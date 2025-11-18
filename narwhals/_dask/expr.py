@@ -316,7 +316,8 @@ class DaskExpr:
             returns_scalar=False,
         )
 
-    def __lt__(self, other: DaskExpr) -> Self:
+    def __lt__(self, other: DaskExpr) ->Self:
+        """TODO: Implement this function"""
         return self._from_call(
             lambda _input, other: _input.__lt__(other),
             "__lt__",
