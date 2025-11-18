@@ -573,8 +573,12 @@ class ArrowSeries:
         return ArrowDataFrame(df, backend_version=self._backend_version)
 
     def to_pandas(self: Self) -> Any:
+        """Convert the ArrowSeries to a pandas Series."""
         pd = get_pandas()
-        return pd.Series(self._native_series, name=self.name)
+        return pd.Series(
+            self._native_series.to_pandas(),
+            name=self._name,
+        )
 
     def is_duplicated(self: Self) -> ArrowSeries:
         return self.to_frame().is_duplicated().alias(self.name)
