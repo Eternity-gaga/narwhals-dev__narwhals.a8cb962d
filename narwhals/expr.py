@@ -4111,6 +4111,11 @@ class When:
 
 class Then(Expr):
     def __init__(self, call: Callable[[Any], Any]) -> None:
+        """Initialize a Then expression with a callable function.
+    
+        Args:
+            call: A callable that takes a namespace object and returns an expression.
+        """
         self._call = call
 
     def otherwise(self, value: Any) -> Expr:
@@ -4338,7 +4343,7 @@ def any_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
     )
 
 
-def mean_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
+def mean_horizontal(*exprs: (IntoExpr | Iterable[IntoExpr])) ->Expr:
     """
     Compute the mean of all values horizontally across columns.
 
