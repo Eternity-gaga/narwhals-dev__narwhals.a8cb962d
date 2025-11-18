@@ -4338,7 +4338,7 @@ def any_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
     )
 
 
-def mean_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
+def mean_horizontal(*exprs: (IntoExpr | Iterable[IntoExpr])) ->Expr:
     """
     Compute the mean of all values horizontally across columns.
 
