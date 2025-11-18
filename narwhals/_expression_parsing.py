@@ -245,7 +245,7 @@ def reuse_series_implementation(
     root_names = copy(expr._root_names)
     output_names = expr._output_names
     for arg in list(args) + list(kwargs.values()):
-        if root_names is not None and isinstance(arg, expr.__class__):
+        if isinstance(arg, expr.__class__) and root_names is not None:
             if arg._root_names is not None:
                 root_names.extend(arg._root_names)
             else:
@@ -257,7 +257,7 @@ def reuse_series_implementation(
             break
 
     if not (
-        (output_names is None and root_names is None)
+        (root_names is None and output_names is None)
         or (output_names is not None and root_names is not None)
     ):  # pragma: no cover
         msg = "Safety assertion failed, please report a bug to https://github.com/narwhals-dev/narwhals/issues"
