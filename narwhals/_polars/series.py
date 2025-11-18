@@ -172,14 +172,6 @@ class PolarsSeries:
     ) -> PolarsDataFrame:
         from narwhals._polars.dataframe import PolarsDataFrame
 
-        if self._backend_version < (0, 20, 15):  # pragma: no cover
-            result = self._native_series.to_dummies(separator=separator)
-            result = result.select(result.columns[int(drop_first) :])
-        else:
-            result = self._native_series.to_dummies(
-                separator=separator, drop_first=drop_first
-            )
-
         return PolarsDataFrame(result, backend_version=self._backend_version)
 
     def sort(self, *, descending: bool = False, nulls_last: bool = False) -> Self:
