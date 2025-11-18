@@ -692,14 +692,14 @@ class DataFrame(BaseFrame[FrameT]):
 
     def __getitem__(
         self,
-        item: str
+        item: tuple[slice, slice]
+        | tuple[slice, int | str]
+        | tuple[Sequence[int], str | int]
         | slice
+        | str
         | Sequence[int]
         | Sequence[str]
-        | tuple[Sequence[int], str | int]
-        | tuple[slice, str | int]
-        | tuple[slice | Sequence[int], Sequence[int] | Sequence[str] | slice]
-        | tuple[slice, slice],
+        | tuple[slice | Sequence[int], Sequence[str] | Sequence[int] | slice],
     ) -> Series | Self:
         """
         Extract column or slice of DataFrame.
@@ -795,12 +795,12 @@ class DataFrame(BaseFrame[FrameT]):
             and len(item) == 2
             and (is_sequence_but_not_str(item[1]) or isinstance(item[1], slice))
         ):
-            if item[1] == slice(None) and item[0] == slice(None):
+            if item[0] == slice(None) and item[1] == slice(None):
                 return self
             if item[1] == slice(None):
                 return self._from_compliant_dataframe(self._compliant_frame[item[0]])
             return self._from_compliant_dataframe(self._compliant_frame[item])
-        if isinstance(item, str) or (isinstance(item, tuple) and len(item) == 2):
+        if (len(item) == 2 and isinstance(item, tuple)) or isinstance(item, str):
             from narwhals.series import Series
 
             return Series(
@@ -809,9 +809,9 @@ class DataFrame(BaseFrame[FrameT]):
             )
 
         elif (
-            is_sequence_but_not_str(item)
-            or isinstance(item, slice)
-            or (is_numpy_array(item) and item.ndim == 1)
+            isinstance(item, slice)
+            or is_sequence_but_not_str(item)
+            or (item.ndim == 1 and is_numpy_array(item))
         ):
             return self._from_compliant_dataframe(self._compliant_frame[item])
 
