@@ -548,6 +548,9 @@ class DaskExpr:
         interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
     ) -> Self:
         if interpolation == "linear":
+            msg = "`higher`, `lower`, `midpoint`, `nearest` - interpolation methods are not supported by Dask. Please use `linear` instead."
+            raise NotImplementedError(msg)
+        else:
 
             def func(_input: dask_expr.Series, _quantile: float) -> dask_expr.Series:
                 if _input.npartitions > 1:
@@ -561,9 +564,6 @@ class DaskExpr:
                 quantile,
                 returns_scalar=True,
             )
-        else:
-            msg = "`higher`, `lower`, `midpoint`, `nearest` - interpolation methods are not supported by Dask. Please use `linear` instead."
-            raise NotImplementedError(msg)
 
     def is_first_distinct(self: Self) -> Self:
         def func(_input: dask_expr.Series) -> dask_expr.Series:
