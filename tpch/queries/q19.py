@@ -9,18 +9,13 @@ def query(lineitem_ds: FrameT, part_ds: FrameT) -> FrameT:
         .filter(nw.col("l_shipmode").is_in(["AIR", "AIR REG"]))
         .filter(nw.col("l_shipinstruct") == "DELIVER IN PERSON")
         .filter(
-            (
-                (nw.col("p_brand") == "Brand#12")
+            (nw.col("p_brand") == "Brand#12")
                 & nw.col("p_container").is_in(["SM CASE", "SM BOX", "SM PACK", "SM PKG"])
-                & (nw.col("l_quantity").is_between(1, 11))
-                & (nw.col("p_size").is_between(1, 5))
-            )
             | (
                 (nw.col("p_brand") == "Brand#23")
                 & nw.col("p_container").is_in(
                     ["MED BAG", "MED BOX", "MED PKG", "MED PACK"]
                 )
-                & (nw.col("l_quantity").is_between(10, 20))
                 & (nw.col("p_size").is_between(1, 10))
             )
             | (
