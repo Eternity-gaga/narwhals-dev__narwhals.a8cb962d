@@ -611,11 +611,11 @@ def get_native_namespace(obj: Any) -> Any:
 
 
 def narwhalify(
-    func: Callable[..., Any] | None = None,
+    func: None | Callable[..., Any] = None,
     *,
     strict: bool = False,
     eager_only: bool | None = False,
-    eager_or_interchange_only: bool | None = False,
+    eager_or_interchange_only: None | bool = False,
     series_only: bool | None = False,
     allow_series: bool | None = True,
 ) -> Callable[..., Any]:
