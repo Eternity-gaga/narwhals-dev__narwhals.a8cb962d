@@ -106,12 +106,6 @@ class DaskExpr:
             inputs = self._call(df)
             _args = [maybe_evaluate(df, x) for x in args]
             _kwargs = {key: maybe_evaluate(df, value) for key, value in kwargs.items()}
-            for _input in inputs:
-                result = call(_input, *_args, **_kwargs)
-                if returns_scalar:
-                    result = result.to_series()
-                result = result.rename(_input.name)
-                results.append(result)
             return results
 
         # Try tracking root and output names by combining them from all
