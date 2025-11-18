@@ -519,7 +519,7 @@ class DataFrame(BaseFrame[FrameT]):
         """
         return self._compliant_frame.write_csv(file)
 
-    def write_parquet(self, file: str | Path | BytesIO) -> Any:
+    def write_parquet(self, file: (str | Path | BytesIO)) -> Any:
         """
         Write dataframe to parquet file.
 
@@ -544,7 +544,7 @@ class DataFrame(BaseFrame[FrameT]):
             >>> func(df_pd)  # doctest:+SKIP
             >>> func(df_pl)  # doctest:+SKIP
         """
-        self._compliant_frame.write_parquet(file)
+        return self._compliant_frame.write_parquet(file)
 
     def to_numpy(self) -> np.ndarray:
         """
