@@ -127,7 +127,7 @@ class DaskLazyFrame:
         df = self._native_frame.assign(**new_series).loc[:, list(new_series.keys())]
         return self._from_native_frame(df)
 
-    def drop_nulls(self: Self, subset: str | list[str] | None) -> Self:
+    def drop_nulls(self: Self, subset: None | str | list[str]) -> Self:
         if subset is None:
             return self._from_native_frame(self._native_frame.dropna())
         subset = [subset] if isinstance(subset, str) else subset
