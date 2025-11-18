@@ -104,8 +104,6 @@ def agg_dask(
     if not exprs:
         # No aggregation provided
         return df.select(*keys).unique(subset=keys)
-
-    all_simple_aggs = True
     for expr in exprs:
         if not is_simple_aggregation(expr):
             all_simple_aggs = False
@@ -141,22 +139,10 @@ def agg_dask(
             function_name = function_name() if callable(function_name) else function_name
 
             for root_name, output_name in zip(expr._root_names, expr._output_names):
-                simple_aggregations[output_name] = (root_name, function_name)
+                pass
         try:
             result_simple = grouped.agg(**simple_aggregations)
         except ValueError as exc:
-            msg = "Failed to aggregated - does your aggregation function return a scalar?"
             raise RuntimeError(msg) from exc
         return from_dataframe(result_simple.reset_index())
-
-    msg = (
-        "Non-trivial complex found.\n\n"
-        "Hint: you were probably trying to apply a non-elementary aggregation with a "
-        "dask dataframe.\n"
-        "Please rewrite your query such that group-by aggregations "
-        "are elementary. For example, instead of:\n\n"
-        "    df.group_by('a').agg(nw.col('b').round(2).mean())\n\n"
-        "use:\n\n"
-        "    df.with_columns(nw.col('b').round(2)).group_by('a').agg(nw.col('b').mean())\n\n"
-    )
     raise ValueError(msg)
