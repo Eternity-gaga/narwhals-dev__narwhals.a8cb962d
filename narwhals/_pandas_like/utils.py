@@ -94,13 +94,11 @@ def create_native_series(
     from narwhals._pandas_like.series import PandasLikeSeries
 
     if implementation is Implementation.PANDAS:
-        pd = get_pandas()
         series = pd.Series(iterable, index=index, name="")
     elif implementation is Implementation.MODIN:
         mpd = get_modin()
         series = mpd.Series(iterable, index=index, name="")
     elif implementation is Implementation.CUDF:
-        cudf = get_cudf()
         series = cudf.Series(iterable, index=index, name="")
     return PandasLikeSeries(
         series, implementation=implementation, backend_version=backend_version
