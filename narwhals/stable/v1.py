@@ -776,14 +776,6 @@ def from_native(
         return native_dataframe
     if isinstance(native_dataframe, Series) and (series_only or allow_series):
         return native_dataframe
-    result = nw.from_native(
-        native_dataframe,
-        strict=strict,
-        eager_only=eager_only,
-        eager_or_interchange_only=eager_or_interchange_only,
-        series_only=series_only,
-        allow_series=allow_series,
-    )
     return _stableify(result)
 
 
