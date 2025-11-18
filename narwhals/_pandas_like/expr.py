@@ -313,11 +313,6 @@ class PandasLikeExpr:
     def over(self, keys: list[str]) -> Self:
         def func(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
             if self._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in over.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
-                )
                 raise ValueError(msg)
             tmp = df.group_by(*keys).agg(self)
             tmp = df.select(*keys).join(
@@ -591,14 +586,6 @@ class PandasLikeExprNameNamespace:
     def map(self: Self, function: Callable[[str], str]) -> PandasLikeExpr:
         root_names = self._expr._root_names
 
-        if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.map`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
-            raise ValueError(msg)
-
         output_names = [function(str(name)) for name in root_names]
 
         return self._expr.__class__(
@@ -648,7 +635,7 @@ class PandasLikeExprNameNamespace:
             )
             raise ValueError(msg)
 
-        output_names = [str(name) + suffix for name in root_names]
+        output_names = [suffix + str(name) for name in root_names]
 
         return self._expr.__class__(
             lambda df: [
