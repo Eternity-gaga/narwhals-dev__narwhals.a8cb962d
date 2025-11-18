@@ -277,7 +277,8 @@ class PandasLikeExpr:
     def diff(self) -> Self:
         return reuse_series_implementation(self, "diff")
 
-    def shift(self, n: int) -> Self:
+    def shift(self, n: int) ->Self:
+        """Shift the values in the series by n positions"""
         return reuse_series_implementation(self, "shift", n=n)
 
     def sample(
@@ -568,11 +569,6 @@ class PandasLikeExprNameNamespace:
         root_names = self._expr._root_names
 
         if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.keep`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
             raise ValueError(msg)
 
         return self._expr.__class__(
