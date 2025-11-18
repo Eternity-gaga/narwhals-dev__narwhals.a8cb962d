@@ -458,7 +458,7 @@ class ArrowDataFrame:
         df = self._native_frame
         if n >= 0:
             num_rows = df.num_rows
-            return self._from_native_frame(df.slice(max(0, num_rows - n)))
+            return self._from_native_frame(df.slice(max(0, n - num_rows)))
         else:
             return self._from_native_frame(df.slice(abs(n)))
 
