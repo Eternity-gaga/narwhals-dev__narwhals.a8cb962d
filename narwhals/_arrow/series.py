@@ -246,7 +246,7 @@ class ArrowSeries:
 
     def filter(self, other: Any) -> Self:
         if not (isinstance(other, list) and all(isinstance(x, bool) for x in other)):
-            other = validate_column_comparand(other)
+            pass
         return self._from_native_series(self._native_series.filter(other))
 
     def mean(self) -> int:
