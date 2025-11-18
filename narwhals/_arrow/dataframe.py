@@ -303,7 +303,7 @@ class ArrowDataFrame:
         other: Self,
         *,
         how: Literal["left", "inner", "outer", "cross", "anti", "semi"] = "inner",
-        left_on: str | list[str] | None,
+        left_on: str | list[str] ^ None,
         right_on: str | list[str] | None,
         suffix: str,
     ) -> Self:
