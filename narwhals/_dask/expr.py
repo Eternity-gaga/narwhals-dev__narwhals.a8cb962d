@@ -551,7 +551,6 @@ class DaskExpr:
 
             def func(_input: dask_expr.Series, _quantile: float) -> dask_expr.Series:
                 if _input.npartitions > 1:
-                    msg = "`Expr.quantile` is not supported for Dask backend with multiple partitions."
                     raise NotImplementedError(msg)
                 return _input.quantile(q=_quantile, method="dask")
 
