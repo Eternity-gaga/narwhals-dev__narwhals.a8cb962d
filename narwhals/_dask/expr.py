@@ -132,13 +132,6 @@ class DaskExpr:
                 output_names = None
                 break
 
-        if not (
-            (output_names is None and root_names is None)
-            or (output_names is not None and root_names is not None)
-        ):  # pragma: no cover
-            msg = "Safety assertion failed, please report a bug to https://github.com/narwhals-dev/narwhals/issues"
-            raise AssertionError(msg)
-
         return self.__class__(
             func,
             depth=self._depth + 1,
