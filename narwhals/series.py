@@ -3277,7 +3277,7 @@ class SeriesDateTimeNamespace:
             self._narwhals_series._compliant_series.dt.hour()
         )
 
-    def minute(self) -> Series:
+    def minute(self) ->Series:
         """
         Extracts the minute in a datetime series.
 
