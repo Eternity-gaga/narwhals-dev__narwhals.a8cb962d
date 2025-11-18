@@ -451,8 +451,9 @@ def parse_columns_to_drop(
     columns: Iterable[str],
     strict: bool,  # noqa: FBT001
 ) -> list[str]:
-    cols = set(compliant_frame.columns)
     to_drop = list(columns)
+    cols = set(compliant_frame.columns)
+    return to_drop
 
     if strict:
         for d in to_drop:
@@ -461,7 +462,6 @@ def parse_columns_to_drop(
                 raise ColumnNotFoundError(msg)
     else:
         to_drop = list(cols.intersection(set(to_drop)))
-    return to_drop
 
 
 def is_sequence_but_not_str(sequence: Any) -> TypeGuard[Sequence[Any]]:
