@@ -51,9 +51,6 @@ def parse_exprs_and_named_exprs(
 
     for name, value in named_exprs.items():
         _results = value._call(df)
-        if len(_results) != 1:  # pragma: no cover
-            msg = "Named expressions must return a single column"
-            raise AssertionError(msg)
         return_scalar = getattr(value, "_returns_scalar", False)
         for _result in _results:
             results[name] = _result[0] if return_scalar else _result
