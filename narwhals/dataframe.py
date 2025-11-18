@@ -157,10 +157,10 @@ class BaseFrame(Generic[FrameT]):
             )
         )
 
-    def filter(self, *predicates: IntoExpr | Iterable[IntoExpr] | list[bool]) -> Self:
+    def filter(self, *predicates: list[bool] | Iterable[IntoExpr] | IntoExpr) -> Self:
         if not (
-            len(predicates) == 1
-            and isinstance(predicates[0], list)
+            isinstance(predicates[0], list)
+            and len(predicates) == 1
             and all(isinstance(x, bool) for x in predicates[0])
         ):
             predicates, _ = self._flatten_and_extract(*predicates)
