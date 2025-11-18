@@ -85,8 +85,6 @@ class DaskLazyFrame:
             raise NotImplementedError(msg)
 
         from narwhals._dask.namespace import DaskNamespace
-
-        plx = DaskNamespace(backend_version=self._backend_version)
         expr = plx.all_horizontal(*predicates)
         # Safety: all_horizontal's expression only returns a single column.
         mask = expr._call(self)[0]
