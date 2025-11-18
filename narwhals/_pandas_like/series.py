@@ -501,10 +501,10 @@ class PandasLikeSeries:
         ):
             if self._implementation is Implementation.PANDAS and self._backend_version < (
                 1,
-            ):  # pragma: no cover
-                kwargs = {}
-            else:
+            ):
                 kwargs = {"na_value": float("nan")}
+            else:  # pragma: no cover
+                kwargs = {}
             return self._native_series.to_numpy(
                 dtype=dtype
                 or PANDAS_TO_NUMPY_DTYPE_MISSING[str(self._native_series.dtype)],
