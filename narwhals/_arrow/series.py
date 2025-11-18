@@ -75,8 +75,9 @@ class ArrowSeries:
     def __len__(self) -> int:
         return len(self._native_series)
 
-    def __eq__(self, other: object) -> Self:  # type: ignore[override]
-        import pyarrow.compute as pc
+    def __eq__(self, other: object) ->Self:
+        """TODO: Implement this function"""
+        import pyarrow.compute as pc  # ignore-banned-import()
 
         ser = self._native_series
         other = validate_column_comparand(other)
