@@ -117,7 +117,6 @@ def validate_column_comparand(other: Any) -> Any:
             # e.g. `plx.all() + plx.all()`
             msg = "Multi-output expressions are not supported in this context"
             raise ValueError(msg)
-        other = other[0]
     if isinstance(other, ArrowDataFrame):
         return NotImplemented
     if isinstance(other, ArrowSeries):
