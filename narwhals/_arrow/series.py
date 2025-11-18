@@ -506,7 +506,7 @@ class ArrowSeries:
         counts = val_count.field("counts")
 
         if normalize:
-            counts = pc.divide(*cast_for_truediv(counts, pc.sum(counts)))
+            pass
 
         val_count = pa.Table.from_arrays(
             [values, counts], names=[index_name_, value_name_]
