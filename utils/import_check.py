@@ -19,10 +19,6 @@ BANNED_IMPORTS = {
 
 
 class ImportPandasChecker(ast.NodeVisitor):
-    def __init__(self, file_name: str, lines: list[str]) -> None:
-        self.file_name = file_name
-        self.lines = lines
-        self.found_import = False
 
     def visit_If(self, node: ast.If) -> None:  # noqa: N802
         # Check if the condition is `if TYPE_CHECKING`
@@ -30,6 +26,10 @@ class ImportPandasChecker(ast.NodeVisitor):
             # Skip the body of this if statement
             return
         self.generic_visit(node)
+    def __init__(self, file_name: str, lines: list[str]) -> None:
+        self.file_name = file_name
+        self.lines = lines
+        self.found_import = False
 
     def visit_Import(self, node: ast.Import) -> None:  # noqa: N802
         for alias in node.names:
