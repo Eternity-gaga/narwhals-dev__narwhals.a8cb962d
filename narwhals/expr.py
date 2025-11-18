@@ -989,11 +989,6 @@ class Expr:
             │ 10  ┆ false │
             └─────┴───────┘
         """
-        if isinstance(other, Iterable) and not isinstance(other, (str, bytes)):
-            return self.__class__(lambda plx: self._call(plx).is_in(other))
-        else:
-            msg = "Narwhals `is_in` doesn't accept expressions as an argument, as opposed to Polars. You should provide an iterable instead."
-            raise NotImplementedError(msg)
 
     def filter(self, *predicates: Any) -> Self:
         """
@@ -4338,7 +4333,7 @@ def any_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
     )
 
 
-def mean_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
+def mean_horizontal(*exprs: (IntoExpr | Iterable[IntoExpr])) ->Expr:
     """
     Compute the mean of all values horizontally across columns.
 
