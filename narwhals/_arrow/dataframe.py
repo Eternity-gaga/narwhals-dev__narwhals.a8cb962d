@@ -35,13 +35,6 @@ if TYPE_CHECKING:
 
 
 class ArrowDataFrame:
-    # --- not in the spec ---
-    def __init__(
-        self, native_dataframe: pa.Table, *, backend_version: tuple[int, ...]
-    ) -> None:
-        self._native_frame = native_dataframe
-        self._implementation = Implementation.PYARROW
-        self._backend_version = backend_version
 
     def __narwhals_namespace__(self) -> ArrowNamespace:
         from narwhals._arrow.namespace import ArrowNamespace
@@ -57,13 +50,6 @@ class ArrowDataFrame:
     def __narwhals_lazyframe__(self) -> Self:
         return self
 
-    def _from_native_frame(self, df: Any) -> Self:
-        return self.__class__(df, backend_version=self._backend_version)
-
-    @property
-    def shape(self) -> tuple[int, int]:
-        return self._native_frame.shape  # type: ignore[no-any-return]
-
     def __len__(self) -> int:
         return len(self._native_frame)
 
@@ -77,23 +63,6 @@ class ArrowDataFrame:
             msg = "Unnamed rows are not yet supported on PyArrow tables"
             raise NotImplementedError(msg)
         return self._native_frame.to_pylist()  # type: ignore[no-any-return]
-
-    def iter_rows(
-        self,
-        *,
-        named: bool = False,
-        buffer_size: int = 512,
-    ) -> Iterator[tuple[Any, ...]] | Iterator[dict[str, Any]]:
-        df = self._native_frame
-        num_rows = df.num_rows
-
-        if not named:
-            for i in range(0, num_rows, buffer_size):
-                rows = df[i : i + buffer_size].to_pydict().values()
-                yield from zip(*rows)
-        else:
-            for i in range(0, num_rows, buffer_size):
-                yield from df[i : i + buffer_size].to_pylist()
 
     def get_column(self, name: str) -> ArrowSeries:
         from narwhals._arrow.series import ArrowSeries
@@ -113,12 +82,6 @@ class ArrowDataFrame:
 
     @overload
     def __getitem__(self, item: tuple[Sequence[int], str | int]) -> ArrowSeries: ...  # type: ignore[overload-overlap]
-
-    @overload
-    def __getitem__(self, item: Sequence[int]) -> ArrowDataFrame: ...
-
-    @overload
-    def __getitem__(self, item: str) -> ArrowSeries: ...
 
     @overload
     def __getitem__(self, item: slice) -> ArrowDataFrame: ...
@@ -224,14 +187,6 @@ class ArrowDataFrame:
         else:  # pragma: no cover
             msg = f"Expected str or slice, got: {type(item)}"
             raise TypeError(msg)
-
-    @property
-    def schema(self) -> dict[str, DType]:
-        schema = self._native_frame.schema
-        return {
-            name: translate_dtype(dtype)
-            for name, dtype in zip(schema.names, schema.types)
-        }
 
     def collect_schema(self) -> dict[str, DType]:
         return self.schema
@@ -419,23 +374,6 @@ class ArrowDataFrame:
         row_indices = pa.array(range(df.num_rows))
         return self._from_native_frame(df.append_column(name, row_indices))
 
-    def filter(
-        self,
-        *predicates: IntoArrowExpr,
-    ) -> Self:
-        if (
-            len(predicates) == 1
-            and isinstance(predicates[0], list)
-            and all(isinstance(x, bool) for x in predicates[0])
-        ):
-            mask = predicates[0]
-        else:
-            plx = self.__narwhals_namespace__()
-            expr = plx.all_horizontal(*predicates)
-            # Safety: all_horizontal's expression only returns a single column.
-            mask = expr._call(self)[0]._native_series
-        return self._from_native_frame(self._native_frame.filter(mask))
-
     def null_count(self) -> Self:
         import pyarrow as pa  # ignore-banned-import()
 
@@ -497,11 +435,6 @@ class ArrowDataFrame:
         df = self._native_frame
         new_cols = [mapping.get(c, c) for c in df.column_names]
         return self._from_native_frame(df.rename_columns(new_cols))
-
-    def write_parquet(self, file: Any) -> Any:
-        import pyarrow.parquet as pp  # ignore-banned-import
-
-        pp.write_table(self._native_frame, file)
 
     def write_csv(self, file: Any) -> Any:
         import pyarrow as pa  # ignore-banned-import
