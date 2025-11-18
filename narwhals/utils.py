@@ -184,8 +184,6 @@ def maybe_align_index(lhs: T, rhs: Series | BaseFrame[Any]) -> T:
         if not index.is_unique:
             msg = "given index doesn't have a unique index"
             raise ValueError(msg)
-
-    lhs_any = cast(Any, lhs)
     rhs_any = cast(Any, rhs)
     if isinstance(
         getattr(lhs_any, "_compliant_frame", None), PandasLikeDataFrame
