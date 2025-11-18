@@ -12,8 +12,6 @@ if TYPE_CHECKING:
 def map_duckdb_dtype_to_narwhals_dtype(
     duckdb_dtype: Any,
 ) -> dtypes.DType:
-    if duckdb_dtype == "BIGINT":
-        return dtypes.Int64()
     if duckdb_dtype == "INTEGER":
         return dtypes.Int32()
     if duckdb_dtype == "SMALLINT":
