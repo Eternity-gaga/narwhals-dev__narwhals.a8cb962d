@@ -28,7 +28,6 @@ def extract_args_kwargs(args: Any, kwargs: Any) -> tuple[list[Any], dict[str, An
 
 
 def translate_dtype(dtype: Any) -> dtypes.DType:
-    pl = get_polars()
     if dtype == pl.Float64:
         return dtypes.Float64()
     if dtype == pl.Float32:
