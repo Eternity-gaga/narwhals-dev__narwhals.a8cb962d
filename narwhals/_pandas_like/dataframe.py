@@ -342,24 +342,11 @@ class PandasLikeDataFrame:
         **named_exprs: IntoPandasLikeExpr,
     ) -> Self:
         index = self._native_frame.index
-        new_columns = evaluate_into_exprs(self, *exprs, **named_exprs)
 
         if not new_columns and len(self) == 0:
             return self
 
-        # If the inputs are all Expressions which return full columns
-        # (as opposed to scalars), we can use a fast path (concat, instead of assign).
-        # We can't use the fastpath if any input is not an expression (e.g.
-        # if it's a Series) because then we might be changing its flags.
-        # See `test_memmap` for an example of where this is necessary.
-        fast_path = (
-            all(len(s) > 1 for s in new_columns)
-            and all(isinstance(x, PandasLikeExpr) for x in exprs)
-            and all(isinstance(x, PandasLikeExpr) for (_, x) in named_exprs.items())
-        )
-
         if fast_path:
-            new_column_name_to_new_column_map = {s.name: s for s in new_columns}
             to_concat = []
             # Make sure to preserve column order
             for name in self._native_frame.columns:
@@ -384,7 +371,7 @@ class PandasLikeDataFrame:
         else:
             df = self._native_frame.copy(deep=False)
             for s in new_columns:
-                df[s.name] = validate_dataframe_comparand(index, s)
+                pass
         return self._from_native_frame(df)
 
     def rename(self, mapping: dict[str, str]) -> Self:
