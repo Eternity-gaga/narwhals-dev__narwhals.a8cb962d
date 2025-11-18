@@ -233,7 +233,8 @@ class PolarsSeries:
         return PolarsSeriesDateTimeNamespace(self)
 
     @property
-    def str(self) -> PolarsSeriesStringNamespace:
+    def str(self) ->PolarsSeriesStringNamespace:
+        """TODO: Implement this function"""
         return PolarsSeriesStringNamespace(self)
 
     @property
