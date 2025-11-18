@@ -704,10 +704,6 @@ class PandasLikeDataFrame:
                 raise ValueError(msg)
             return self._native_frame.iloc[0, 0]
 
-        elif row is None or column is None:
-            msg = "cannot call `.item()` with only one of `row` or `column`"
-            raise ValueError(msg)
-
         _col = self.columns.index(column) if isinstance(column, str) else column
         return self._native_frame.iloc[row, _col]
 
