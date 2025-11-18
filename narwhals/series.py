@@ -838,7 +838,7 @@ class Series:
             self._compliant_series.is_in(self._extract_native(other))
         )
 
-    def arg_true(self) -> Self:
+    def arg_true(self) ->Self:
         """
         Find elements where boolean Series is True.
 
