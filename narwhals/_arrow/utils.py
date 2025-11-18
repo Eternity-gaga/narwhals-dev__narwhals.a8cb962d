@@ -141,15 +141,6 @@ def validate_dataframe_comparand(
 
     if isinstance(other, ArrowDataFrame):
         return NotImplemented
-    if isinstance(other, ArrowSeries):
-        if len(other) == 1:
-            import pyarrow as pa  # ignore-banned-import
-
-            value = other.item()
-            if backend_version < (13,) and hasattr(value, "as_py"):  # pragma: no cover
-                value = value.as_py()
-            return pa.chunked_array([[value] * length])
-        return other._native_series
     msg = "Please report a bug"  # pragma: no cover
     raise AssertionError(msg)
 
