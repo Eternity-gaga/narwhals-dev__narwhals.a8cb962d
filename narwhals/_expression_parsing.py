@@ -185,14 +185,7 @@ def parse_into_expr(
     if isinstance(into_expr, str):
         return namespace.col(into_expr)
     if is_numpy_array(into_expr):
-        series = namespace._create_compliant_series(into_expr)
         return namespace._create_expr_from_series(series)  # type: ignore[arg-type]
-    msg = (
-        f"Expected an object which can be converted into an expression, got {type(into_expr)}\n\n"  # pragma: no cover
-        "Hint: if you were trying to select a column which does not have a string column name, then "
-        "you should explicitly use `nw.col`.\nFor example, `df.select(nw.col(0))` if you have a column "
-        "named `0`."
-    )
     raise TypeError(msg)
 
 
