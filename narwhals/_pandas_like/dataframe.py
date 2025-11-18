@@ -693,23 +693,29 @@ class PandasLikeDataFrame:
             backend_version=self._backend_version,
         )
 
-    def item(self: Self, row: int | None = None, column: int | str | None = None) -> Any:
+    def item(self: Self, row: (int | None)=None, column: (int | str | None)=None
+        ) ->Any:
+        """TODO: Implement this function"""
         if row is None and column is None:
             if self.shape != (1, 1):
-                msg = (
-                    "can only call `.item()` if the dataframe is of shape (1, 1),"
-                    " or if explicit row/col values are provided;"
-                    f" frame has shape {self.shape!r}"
-                )
-                raise ValueError(msg)
+                raise ValueError("Can only call .item() on a 1x1 DataFrame when both row and column are None")
             return self._native_frame.iloc[0, 0]
-
-        elif row is None or column is None:
-            msg = "cannot call `.item()` with only one of `row` or `column`"
-            raise ValueError(msg)
-
-        _col = self.columns.index(column) if isinstance(column, str) else column
-        return self._native_frame.iloc[row, _col]
+        elif row is None:
+            from narwhals._pandas_like.series import PandasLikeSeries
+            return PandasLikeSeries(
+                self._native_frame.iloc[:, column],
+                implementation=self._implementation,
+                backend_version=self._backend_version,
+            )
+        elif column is None:
+            from narwhals._pandas_like.series import PandasLikeSeries
+            return PandasLikeSeries(
+                self._native_frame.iloc[row, :],
+                implementation=self._implementation,
+                backend_version=self._backend_version,
+            )
+        else:
+            return self._native_frame.iloc[row, column]
 
     def clone(self: Self) -> Self:
         return self._from_native_frame(self._native_frame.copy())
