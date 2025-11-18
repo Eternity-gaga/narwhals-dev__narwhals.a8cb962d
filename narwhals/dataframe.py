@@ -81,8 +81,11 @@ class BaseFrame(Generic[FrameT]):
         return arg
 
     @property
+    @property
     def schema(self) -> Schema:
-        return Schema(self._compliant_frame.schema.items())
+        """Get an ordered mapping of column names to their data types."""
+        native_schema = dict(self._compliant_frame.schema)
+        return Schema(native_schema)
 
     def collect_schema(self) -> Schema:
         native_schema = dict(self._compliant_frame.collect_schema())
