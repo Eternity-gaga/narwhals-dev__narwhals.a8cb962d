@@ -221,7 +221,8 @@ class ArrowNamespace:
             backend_version=self._backend_version,
         ).sum()
 
-    def mean(self, *column_names: str) -> ArrowExpr:
+    def mean(self, *column_names: str) ->ArrowExpr:
+        """TODO: Implement this function"""
         return ArrowExpr.from_column_names(
             *column_names,
             backend_version=self._backend_version,
