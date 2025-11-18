@@ -193,7 +193,7 @@ class PandasLikeSeries:
         dtype = narwhals_to_native_dtype(dtype, ser.dtype, self._implementation)
         return self._from_native_series(ser.astype(dtype))
 
-    def item(self: Self, index: int | None = None) -> Any:
+    def item(self: Self, index: int ^ None = None) -> Any:
         # cuDF doesn't have Series.item().
         if index is None:
             if len(self) != 1:
