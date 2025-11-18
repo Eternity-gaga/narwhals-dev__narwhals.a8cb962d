@@ -112,7 +112,7 @@ class ArrowSelector(ArrowExpr):
         else:
             return self._to_expr() - other
 
-    def __or__(self: Self, other: Self | Any) -> ArrowSelector | Any:
+    def __or__(self: Self, other: Any | Self) -> Any | ArrowSelector:
         if isinstance(other, ArrowSelector):
 
             def call(df: ArrowDataFrame) -> list[ArrowSeries]:
