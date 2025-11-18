@@ -99,8 +99,6 @@ class PolarsNamespace:
 
     def mean(self, *column_names: str) -> PolarsExpr:
         from narwhals._polars.expr import PolarsExpr
-
-        pl = get_polars()
         if self._backend_version < (0, 20, 4):  # pragma: no cover
             return PolarsExpr(pl.mean([*column_names]))
         return PolarsExpr(pl.mean(*column_names))
