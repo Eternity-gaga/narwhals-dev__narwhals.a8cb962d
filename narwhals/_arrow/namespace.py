@@ -280,15 +280,6 @@ class ArrowWhen:
         plx = ArrowNamespace(backend_version=self._backend_version)
 
         condition = parse_into_expr(self._condition, namespace=plx)._call(df)[0]  # type: ignore[arg-type]
-        try:
-            value_series = parse_into_expr(self._then_value, namespace=plx)._call(df)[0]  # type: ignore[arg-type]
-        except TypeError:
-            # `self._otherwise_value` is a scalar and can't be converted to an expression
-            value_series = condition.__class__._from_iterable(  # type: ignore[call-arg]
-                [self._then_value] * len(condition),
-                name="literal",
-                backend_version=self._backend_version,
-            )
         value_series = cast(ArrowSeries, value_series)
 
         value_series_native = value_series._native_series
@@ -303,23 +294,6 @@ class ArrowWhen:
                     pc.if_else(condition_native, value_series_native, otherwise_native)
                 )
             ]
-        try:
-            otherwise_series = parse_into_expr(
-                self._otherwise_value, namespace=plx
-            )._call(df)[0]  # type: ignore[arg-type]
-        except TypeError:
-            # `self._otherwise_value` is a scalar and can't be converted to an expression
-            return [
-                value_series._from_native_series(
-                    pc.if_else(
-                        condition_native, value_series_native, self._otherwise_value
-                    )
-                )
-            ]
-        else:
-            otherwise_series = cast(ArrowSeries, otherwise_series)
-            condition = cast(ArrowSeries, condition)
-            return [value_series.zip_with(condition, otherwise_series)]
 
     def then(self, value: ArrowExpr | ArrowSeries | Any) -> ArrowThen:
         self._then_value = value
