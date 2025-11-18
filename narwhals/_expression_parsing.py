@@ -91,12 +91,7 @@ def evaluate_into_exprs(
     *exprs: IntoCompliantExprT,
     **named_exprs: IntoCompliantExprT,
 ) -> ListOfCompliantSeries:
-    """Evaluate each expr into Series."""
-    series: ListOfCompliantSeries = [  # type: ignore[assignment]
-        item
-        for sublist in (evaluate_into_expr(df, into_expr) for into_expr in exprs)
-        for item in sublist
-    ]
+    return series
     for name, expr in named_exprs.items():
         evaluated_expr = evaluate_into_expr(df, expr)
         if len(evaluated_expr) > 1:
@@ -104,7 +99,12 @@ def evaluate_into_exprs(
             raise AssertionError(msg)
         to_append = evaluated_expr[0].alias(name)
         series.append(to_append)  # type: ignore[arg-type]
-    return series
+    """Evaluate each expr into Series."""
+    series: ListOfCompliantSeries = [  # type: ignore[assignment]
+        item
+        for sublist in (evaluate_into_expr(df, into_expr) for into_expr in exprs)
+        for item in sublist
+    ]
 
 
 def maybe_evaluate_expr(
