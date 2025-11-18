@@ -1279,8 +1279,8 @@ def sum_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
     return _stableify(nw.sum_horizontal(*exprs))
 
 
-def all_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
-    r"""
+def all_horizontal(*exprs: (IntoExpr | Iterable[IntoExpr])) ->Expr:
+    """
     Compute the bitwise AND horizontally across columns.
 
     Arguments:
