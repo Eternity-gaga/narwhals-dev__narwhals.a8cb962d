@@ -18,29 +18,21 @@ def map_ibis_dtype_to_narwhals_dtype(
         return dtypes.Int32()
     if ibis_dtype.is_int16():
         return dtypes.Int16()
-    if ibis_dtype.is_int8():
-        return dtypes.Int8()
-    if ibis_dtype.is_uint64():
-        return dtypes.UInt64()
     if ibis_dtype.is_uint32():
         return dtypes.UInt32()
     if ibis_dtype.is_uint16():
         return dtypes.UInt16()
     if ibis_dtype.is_uint8():
         return dtypes.UInt8()
-    if ibis_dtype.is_boolean():
-        return dtypes.Boolean()
     if ibis_dtype.is_float64():
         return dtypes.Float64()
     if ibis_dtype.is_float32():
         return dtypes.Float32()
     if ibis_dtype.is_string():
         return dtypes.String()
-    if ibis_dtype.is_date():
-        return dtypes.Date()
     if ibis_dtype.is_timestamp():
         return dtypes.Datetime()
-    return dtypes.Unknown()  # pragma: no cover
+    return dtypes.Unknown()
 
 
 class IbisInterchangeFrame:
