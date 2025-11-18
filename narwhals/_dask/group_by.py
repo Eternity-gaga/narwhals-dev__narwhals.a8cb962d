@@ -54,11 +54,6 @@ class DaskLazyGroupBy:
         *aggs: IntoDaskExpr,
         **named_aggs: IntoDaskExpr,
     ) -> DaskLazyFrame:
-        exprs = parse_into_exprs(
-            *aggs,
-            namespace=self._df.__narwhals_namespace__(),
-            **named_aggs,
-        )
         output_names: list[str] = copy(self._keys)
         for expr in exprs:
             if expr._output_names is None:
