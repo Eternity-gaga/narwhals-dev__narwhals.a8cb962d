@@ -859,18 +859,7 @@ class ArrowSeriesDateTimeNamespace:
     def total_milliseconds(self: Self) -> ArrowSeries:
         import pyarrow as pa  # ignore-banned-import()
         import pyarrow.compute as pc  # ignore-banned-import()
-
-        arr = self._arrow_series._native_series
         unit = arr.type.unit
-
-        unit_to_milli_factor = {
-            "s": 1e3,  # seconds
-            "ms": 1,  # milli
-            "us": 1e3,  # micro
-            "ns": 1e6,  # nano
-        }
-
-        factor = pa.scalar(unit_to_milli_factor[unit], type=pa.int64())
 
         if unit == "s":
             return self._arrow_series._from_native_series(
