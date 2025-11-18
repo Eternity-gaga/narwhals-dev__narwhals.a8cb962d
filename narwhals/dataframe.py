@@ -137,6 +137,49 @@ class BaseFrame(Generic[FrameT]):
         return self._from_compliant_dataframe(self._compliant_frame.head(n))
 
     def tail(self, n: int) -> Self:
+        """Get the last `n` rows.
+
+        Arguments:
+            n: Number of rows to return. If a negative value is passed, return all rows
+                except the first `abs(n)`.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df = {
+            ...     "foo": [1, 2, 3, 4, 5],
+            ...     "bar": [6, 7, 8, 9, 10],
+            ...     "ham": ["a", "b", "c", "d", "e"],
+            ... }
+            >>> df_pd = pd.DataFrame(df)
+            >>> df_pl = pl.DataFrame(df)
+
+            Let's define a dataframe-agnostic function that gets the last 3 rows.
+
+            >>> @nw.narwhalify
+            ... def func(df):
+            ...     return df.tail(3)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+               foo  bar ham
+            2    3    8   c
+            3    4    9   d
+            4    5   10   e
+            >>> func(df_pl)
+            shape: (3, 3)
+            ┌─────┬─────┬─────┐
+            │ foo ┆ bar ┆ ham │
+            │ --- ┆ --- ┆ --- │
+            │ i64 ┆ i64 ┆ str │
+            ╞═════╪═════╪═════╡
+            │ 3   ┆ 8   ┆ c   │
+            │ 4   ┆ 9   ┆ d   │
+            │ 5   ┆ 10  ┆ e   │
+            └─────┴─────┴─────┘
+        """
         return self._from_compliant_dataframe(self._compliant_frame.tail(n))
 
     def drop(self, *columns: Iterable[str], strict: bool) -> Self:
