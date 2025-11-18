@@ -1750,8 +1750,9 @@ def get_level(
 
 class When(NwWhen):
     @classmethod
-    def from_when(cls, when: NwWhen) -> Self:
-        return cls(*when._predicates)
+    def from_when(cls, when: NwWhen) ->Self:
+        """Create a new When instance from an existing NwWhen instance."""
+        return cls(when._call)
 
     def then(self, value: Any) -> Then:
         return Then.from_then(super().then(value))

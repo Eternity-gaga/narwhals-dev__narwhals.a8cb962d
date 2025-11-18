@@ -319,7 +319,6 @@ class PandasLikeExpr:
                     "`nw.col('a', 'b')`\n"
                 )
                 raise ValueError(msg)
-            tmp = df.group_by(*keys).agg(self)
             tmp = df.select(*keys).join(
                 tmp, how="left", left_on=keys, right_on=keys, suffix="_right"
             )
@@ -598,8 +597,6 @@ class PandasLikeExprNameNamespace:
                 "`nw.col('a', 'b')`\n"
             )
             raise ValueError(msg)
-
-        output_names = [function(str(name)) for name in root_names]
 
         return self._expr.__class__(
             lambda df: [
