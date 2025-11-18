@@ -336,8 +336,6 @@ class ArrowSeries:
         mask[indices] = True
         if isinstance(values, self.__class__):
             values = validate_column_comparand(values)
-        if isinstance(values, pa.ChunkedArray):
-            values = values.combine_chunks()
         if not isinstance(values, pa.Array):
             values = pa.array(values)
         result = pc.replace_with_mask(ca, mask, values.take(indices))
