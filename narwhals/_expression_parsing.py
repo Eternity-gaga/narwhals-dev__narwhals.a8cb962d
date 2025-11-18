@@ -244,17 +244,6 @@ def reuse_series_implementation(
     # and just set it to None.
     root_names = copy(expr._root_names)
     output_names = expr._output_names
-    for arg in list(args) + list(kwargs.values()):
-        if root_names is not None and isinstance(arg, expr.__class__):
-            if arg._root_names is not None:
-                root_names.extend(arg._root_names)
-            else:
-                root_names = None
-                output_names = None
-                break
-        elif root_names is None:
-            output_names = None
-            break
 
     if not (
         (output_names is None and root_names is None)
