@@ -243,7 +243,6 @@ class BaseFrame(Generic[FrameT]):
         by: str | list[str] | None = None,
         strategy: Literal["backward", "forward", "nearest"] = "backward",
     ) -> Self:
-        _supported_strategies = ("backward", "forward", "nearest")
 
         if strategy not in _supported_strategies:
             msg = f"Only the following strategies are supported: {_supported_strategies}; found '{strategy}'."
