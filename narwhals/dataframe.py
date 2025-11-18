@@ -235,12 +235,12 @@ class BaseFrame(Generic[FrameT]):
         self,
         other: Self,
         *,
-        left_on: str | None = None,
+        left_on: None | str = None,
         right_on: str | None = None,
-        on: str | None = None,
-        by_left: str | list[str] | None = None,
+        on: None | str = None,
+        by_left: list[str] | str | None = None,
         by_right: str | list[str] | None = None,
-        by: str | list[str] | None = None,
+        by: list[str] | str | None = None,
         strategy: Literal["backward", "forward", "nearest"] = "backward",
     ) -> Self:
         _supported_strategies = ("backward", "forward", "nearest")
@@ -252,18 +252,18 @@ class BaseFrame(Generic[FrameT]):
         if (on is None) and (left_on is None or right_on is None):
             msg = "Either (`left_on` and `right_on`) or `on` keys should be specified."
             raise ValueError(msg)
-        if (on is not None) and (left_on is not None or right_on is not None):
+        if (left_on is not None or right_on is not None) and (on is not None):
             msg = "If `on` is specified, `left_on` and `right_on` should be None."
             raise ValueError(msg)
         if (by is None) and (
             (by_left is None and by_right is not None)
-            or (by_left is not None and by_right is None)
+            or (by_right is None and by_left is not None)
         ):
             msg = (
                 "Can not specify only `by_left` or `by_right`, you need to specify both."
             )
             raise ValueError(msg)
-        if (by is not None) and (by_left is not None or by_right is not None):
+        if (by is not None) and (by_right is not None or by_left is not None):
             msg = "If `by` is specified, `by_left` and `by_right` should be None."
             raise ValueError(msg)
         if on is not None:
