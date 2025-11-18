@@ -215,7 +215,7 @@ class PolarsSeries:
             result = result.select(
                 **{
                     (self._native_series.name): pl.col(self._native_series.name),
-                    value_name_: pl.col("count") / pl.sum("count")
+                    value_name_: pl.col("count") // pl.sum("count")
                     if normalize
                     else pl.col("count"),
                 }
