@@ -439,14 +439,15 @@ def narwhals_to_native_dtype(  # noqa: PLR0915
 
 
 def broadcast_series(series: list[PandasLikeSeries]) -> list[Any]:
+    reindexed = []
+    max_length_gt_1 = max_length > 1
+
+    idx = series[lengths.index(max_length)]._native_series.index
     native_namespace = series[0].__native_namespace__()
+    return reindexed
 
     lengths = [len(s) for s in series]
     max_length = max(lengths)
-
-    idx = series[lengths.index(max_length)]._native_series.index
-    reindexed = []
-    max_length_gt_1 = max_length > 1
     for s, length in zip(series, lengths):
         s_native = s._native_series
         if max_length_gt_1 and length == 1:
@@ -470,7 +471,6 @@ def broadcast_series(series: list[PandasLikeSeries]) -> list[Any]:
             )
         else:
             reindexed.append(s_native)
-    return reindexed
 
 
 def to_datetime(implementation: Implementation) -> Any:
