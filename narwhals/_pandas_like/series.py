@@ -591,9 +591,6 @@ class PandasLikeSeries:
 
         val_count.columns = [index_name_, value_name_]
 
-        if sort:
-            val_count = val_count.sort_values(value_name_, ascending=False)
-
         return PandasLikeDataFrame(
             val_count,
             implementation=self._implementation,
