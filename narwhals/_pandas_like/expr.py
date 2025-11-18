@@ -277,7 +277,8 @@ class PandasLikeExpr:
     def diff(self) -> Self:
         return reuse_series_implementation(self, "diff")
 
-    def shift(self, n: int) -> Self:
+    def shift(self, n: int) ->Self:
+        """Shift the values in the series by n positions"""
         return reuse_series_implementation(self, "shift", n=n)
 
     def sample(
@@ -641,11 +642,6 @@ class PandasLikeExprNameNamespace:
     def suffix(self: Self, suffix: str) -> PandasLikeExpr:
         root_names = self._expr._root_names
         if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.suffix`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
             raise ValueError(msg)
 
         output_names = [str(name) + suffix for name in root_names]
