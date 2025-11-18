@@ -884,8 +884,6 @@ class ArrowSeriesDateTimeNamespace:
     def total_microseconds(self: Self) -> ArrowSeries:
         import pyarrow as pa  # ignore-banned-import()
         import pyarrow.compute as pc  # ignore-banned-import()
-
-        arr = self._arrow_series._native_series
         unit = arr.type.unit
 
         unit_to_micro_factor = {
