@@ -41,21 +41,6 @@ class PolarsNamespace:
     Duration = dtypes.Duration
     Date = dtypes.Date
 
-    def __init__(self, *, backend_version: tuple[int, ...]) -> None:
-        self._backend_version = backend_version
-        self._implementation = Implementation.POLARS
-
-    def __getattr__(self, attr: str) -> Any:
-        from narwhals._polars.expr import PolarsExpr
-
-        pl = get_polars()
-
-        def func(*args: Any, **kwargs: Any) -> Any:
-            args, kwargs = extract_args_kwargs(args, kwargs)  # type: ignore[assignment]
-            return PolarsExpr(getattr(pl, attr)(*args, **kwargs))
-
-        return func
-
     def nth(self, *indices: int) -> PolarsExpr:
         from narwhals._polars.expr import PolarsExpr
 
@@ -65,13 +50,20 @@ class PolarsNamespace:
             raise AttributeError(msg)
         return PolarsExpr(pl.nth(*indices))
 
-    def len(self) -> PolarsExpr:
+    def mean_horizontal(self, *exprs: IntoPolarsExpr) -> PolarsExpr:
         from narwhals._polars.expr import PolarsExpr
 
         pl = get_polars()
-        if self._backend_version < (0, 20, 5):  # pragma: no cover
-            return PolarsExpr(pl.count().alias("len"))
-        return PolarsExpr(pl.len())
+        polars_exprs = parse_into_exprs(*exprs, namespace=self)
+
+        if self._backend_version < (0, 20, 8):  # pragma: no cover
+            total = reduce(lambda x, y: x + y, (e.fill_null(0.0) for e in polars_exprs))
+            n_non_zero = reduce(
+                lambda x, y: x + y, ((1 - e.is_null()) for e in polars_exprs)
+            )
+            return PolarsExpr(total._native_expr / n_non_zero._native_expr)
+
+        return PolarsExpr(pl.mean_horizontal([e._native_expr for e in polars_exprs]))
 
     def concat(
         self,
@@ -97,6 +89,33 @@ class PolarsNamespace:
             return PolarsExpr(pl.lit(value, dtype=narwhals_to_native_dtype(dtype)))
         return PolarsExpr(pl.lit(value))
 
+    def __getattr__(self, attr: str) -> Any:
+        from narwhals._polars.expr import PolarsExpr
+
+        pl = get_polars()
+
+        def func(*args: Any, **kwargs: Any) -> Any:
+            args, kwargs = extract_args_kwargs(args, kwargs)  # type: ignore[assignment]
+            return PolarsExpr(getattr(pl, attr)(*args, **kwargs))
+
+        return func
+
+    @property
+    def selectors(self) -> PolarsSelectors:
+        return PolarsSelectors()
+
+    def __init__(self, *, backend_version: tuple[int, ...]) -> None:
+        self._backend_version = backend_version
+        self._implementation = Implementation.POLARS
+
+    def len(self) -> PolarsExpr:
+        from narwhals._polars.expr import PolarsExpr
+
+        pl = get_polars()
+        if self._backend_version < (0, 20, 5):  # pragma: no cover
+            return PolarsExpr(pl.count().alias("len"))
+        return PolarsExpr(pl.len())
+
     def mean(self, *column_names: str) -> PolarsExpr:
         from narwhals._polars.expr import PolarsExpr
 
@@ -104,25 +123,6 @@ class PolarsNamespace:
         if self._backend_version < (0, 20, 4):  # pragma: no cover
             return PolarsExpr(pl.mean([*column_names]))
         return PolarsExpr(pl.mean(*column_names))
-
-    def mean_horizontal(self, *exprs: IntoPolarsExpr) -> PolarsExpr:
-        from narwhals._polars.expr import PolarsExpr
-
-        pl = get_polars()
-        polars_exprs = parse_into_exprs(*exprs, namespace=self)
-
-        if self._backend_version < (0, 20, 8):  # pragma: no cover
-            total = reduce(lambda x, y: x + y, (e.fill_null(0.0) for e in polars_exprs))
-            n_non_zero = reduce(
-                lambda x, y: x + y, ((1 - e.is_null()) for e in polars_exprs)
-            )
-            return PolarsExpr(total._native_expr / n_non_zero._native_expr)
-
-        return PolarsExpr(pl.mean_horizontal([e._native_expr for e in polars_exprs]))
-
-    @property
-    def selectors(self) -> PolarsSelectors:
-        return PolarsSelectors()
 
 
 class PolarsSelectors:
