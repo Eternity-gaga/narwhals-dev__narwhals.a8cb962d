@@ -346,7 +346,6 @@ class DaskLazyFrame:
 
     def gather_every(self: Self, n: int, offset: int) -> Self:
         row_index_token = generate_unique_token(n_bytes=8, columns=self.columns)
-        pln = self.__narwhals_namespace__()
         return (
             self.with_row_index(name=row_index_token)
             .filter(
