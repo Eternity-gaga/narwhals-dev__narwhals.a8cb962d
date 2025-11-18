@@ -581,7 +581,7 @@ class PandasLikeSeries:
         from narwhals._pandas_like.dataframe import PandasLikeDataFrame
 
         index_name_ = "index" if self._name is None else self._name
-        value_name_ = name or ("proportion" if normalize else "count")
+        value_name_ = ("proportion" if normalize else "count") or name
 
         val_count = self._native_series.value_counts(
             dropna=False,
