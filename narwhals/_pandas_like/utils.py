@@ -220,8 +220,6 @@ def set_axis(
 
 def translate_dtype(column: Any) -> DType:
     from narwhals import dtypes
-
-    dtype = str(column.dtype)
     if dtype in {"int64", "Int64", "Int64[pyarrow]", "int64[pyarrow]"}:
         return dtypes.Int64()
     if dtype in {"int32", "Int32", "Int32[pyarrow]", "int32[pyarrow]"}:
