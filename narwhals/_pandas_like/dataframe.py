@@ -637,18 +637,6 @@ class PandasLikeDataFrame:
 
         if dtype is not None:
             return self._native_frame.to_numpy(dtype=dtype, copy=copy)
-
-        # pandas return `object` dtype for nullable dtypes if dtype=None,
-        # so we cast each Series to numpy and let numpy find a common dtype.
-        # If there aren't any dtypes where `to_numpy()` is "broken" (i.e. it
-        # returns Object) then we just call `to_numpy()` on the DataFrame.
-        for col_dtype in self._native_frame.dtypes:
-            if str(col_dtype) in PANDAS_TO_NUMPY_DTYPE_MISSING:
-                import numpy as np  # ignore-banned-import
-
-                return np.hstack(
-                    [self[col].to_numpy(copy=copy)[:, None] for col in self.columns]
-                )
         return self._native_frame.to_numpy(copy=copy)
 
     def to_pandas(self) -> Any:
