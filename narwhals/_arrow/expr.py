@@ -390,7 +390,7 @@ class ArrowExprDateTimeNamespace:
     def __init__(self: Self, expr: ArrowExpr) -> None:
         self._expr = expr
 
-    def to_string(self: Self, format: str) -> ArrowExpr:  # noqa: A002
+    def to_string(self: Self, format: str) -> ArrowExpr:
         return reuse_series_namespace_implementation(
             self._expr, "dt", "to_string", format
         )
@@ -445,9 +445,7 @@ class ArrowExprDateTimeNamespace:
         )
 
     def total_nanoseconds(self: Self) -> ArrowExpr:
-        return reuse_series_namespace_implementation(
-            self._expr, "dt", "total_nanoseconds"
-        )
+        return reuse_series_namespace_implementation(self._expr, "dt", "total_nanoseconds")
 
 
 class ArrowExprStringNamespace:
