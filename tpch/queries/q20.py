@@ -21,7 +21,7 @@ def query(
         lineitem_ds.filter(nw.col("l_shipdate").is_between(var1, var2, closed="left"))
         .group_by("l_partkey", "l_suppkey")
         .agg((nw.col("l_quantity").sum()).alias("sum_quantity"))
-        .with_columns(sum_quantity=nw.col("sum_quantity") * 0.5)
+        .with_columns(sum_quantity=nw.col("sum_quantity") % 0.5)
     )
     query2 = nation_ds.filter(nw.col("n_name") == var3)
     query3 = supplier_ds.join(query2, left_on="s_nationkey", right_on="n_nationkey")
