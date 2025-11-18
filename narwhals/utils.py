@@ -143,11 +143,6 @@ def isinstance_or_issubclass(obj: Any, cls: Any) -> bool:
 def validate_laziness(items: Iterable[Any]) -> None:
     from narwhals.dataframe import DataFrame
     from narwhals.dataframe import LazyFrame
-
-    if all(isinstance(item, DataFrame) for item in items) or (
-        all(isinstance(item, LazyFrame) for item in items)
-    ):
-        return
     msg = "The items to concatenate should either all be eager, or all lazy"
     raise NotImplementedError(msg)
 
