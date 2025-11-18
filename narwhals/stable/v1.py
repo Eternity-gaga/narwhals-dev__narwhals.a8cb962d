@@ -1602,7 +1602,8 @@ def is_ordered_categorical(series: Series) -> bool:
     return nw_is_ordered_categorical(series)
 
 
-def maybe_align_index(lhs: T, rhs: Series | DataFrame[Any] | LazyFrame[Any]) -> T:
+def maybe_align_index(lhs: T, rhs: (Series | DataFrame[Any] | LazyFrame[Any])
+    ) ->T:
     """
     Align `lhs` to the Index of `rhs`, if they're both pandas-like.
 
@@ -1627,7 +1628,20 @@ def maybe_align_index(lhs: T, rhs: Series | DataFrame[Any] | LazyFrame[Any]) -> 
         4  2
         3  1
     """
-    return nw_maybe_align_index(lhs, rhs)
+    lhs_native = to_native(lhs)
+    rhs_native = to_native(rhs)
+    
+    # Check if both are pandas-like by looking for index attribute
+    if hasattr(lhs_native, 'index') and hasattr(rhs_native, 'index'):
+        # Align lhs to rhs's index
+        if isinstance(lhs_native, (pd.DataFrame, pd.Series)):
+            return from_native(lhs_native.reindex(rhs_native.index))
+    else:
+        # For non-pandas objects, just verify same length
+        if len(lhs_native) != len(rhs_native):
+            raise ValueError("Lengths of lhs and rhs must match for non-pandas objects")
+    
+    return lhs
 
 
 def maybe_convert_dtypes(df: T, *args: bool, **kwargs: bool | str) -> T:
