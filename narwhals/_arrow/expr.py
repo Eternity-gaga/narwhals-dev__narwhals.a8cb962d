@@ -333,11 +333,6 @@ class ArrowExpr:
     def over(self: Self, keys: list[str]) -> Self:
         def func(df: ArrowDataFrame) -> list[ArrowSeries]:
             if self._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in over.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
-                )
                 raise ValueError(msg)
             tmp = df.group_by(*keys).agg(self)
             tmp = df.select(*keys).join(
