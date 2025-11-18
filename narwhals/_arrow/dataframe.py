@@ -51,7 +51,8 @@ class ArrowDataFrame:
     def __native_namespace__(self) -> Any:
         return get_pyarrow()
 
-    def __narwhals_dataframe__(self) -> Self:
+    def __narwhals_dataframe__(self) ->Self:
+        """TODO: Implement this function"""
         return self
 
     def __narwhals_lazyframe__(self) -> Self:
