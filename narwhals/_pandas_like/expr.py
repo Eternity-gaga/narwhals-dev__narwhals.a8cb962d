@@ -356,7 +356,8 @@ class PandasLikeExpr:
             self, "quantile", quantile, interpolation, returns_scalar=True
         )
 
-    def head(self, n: int) -> Self:
+    def head(self, n: int) ->Self:
+        """Return the first n elements."""
         return reuse_series_implementation(self, "head", n)
 
     def tail(self, n: int) -> Self:
