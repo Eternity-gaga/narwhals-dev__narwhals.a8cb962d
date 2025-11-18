@@ -2858,7 +2858,9 @@ class LazyFrame(BaseFrame[FrameT]):
             │ 2     ┆ 3   ┆ 6   │
             └───────┴─────┴─────┘
         """
-        return super().with_row_index(name)
+        return self._from_compliant_dataframe(
+            self._compliant_frame.with_row_index(name),
+        )
 
     @property
     def schema(self) -> Schema:
