@@ -97,24 +97,7 @@ class PandasSelector(PandasLikeExpr):
         )
 
     def __sub__(self, other: PandasSelector | Any) -> PandasSelector | Any:
-        if isinstance(other, PandasSelector):
-
-            def call(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
-                lhs = self._call(df)
-                rhs = other._call(df)
-                return [x for x in lhs if x.name not in {x.name for x in rhs}]
-
-            return PandasSelector(
-                call,
-                depth=0,
-                function_name="type_selector",
-                root_names=None,
-                output_names=None,
-                implementation=self._implementation,
-                backend_version=self._backend_version,
-            )
-        else:
-            return self._to_expr() - other
+        pass
 
     def __or__(self, other: PandasSelector | Any) -> PandasSelector | Any:
         if isinstance(other, PandasSelector):
