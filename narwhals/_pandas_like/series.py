@@ -523,12 +523,6 @@ class PandasLikeSeries:
         return self._native_series.to_numpy(dtype=dtype, copy=copy)
 
     def to_pandas(self) -> Any:
-        if self._implementation is Implementation.PANDAS:
-            return self._native_series
-        elif self._implementation is Implementation.CUDF:  # pragma: no cover
-            return self._native_series.to_pandas()
-        elif self._implementation is Implementation.MODIN:  # pragma: no cover
-            return self._native_series._to_pandas()
         msg = f"Unknown implementation: {self._implementation}"  # pragma: no cover
         raise AssertionError(msg)
 
