@@ -230,6 +230,7 @@ class PolarsSeries:
 
     @property
     def dt(self) -> PolarsSeriesDateTimeNamespace:
+        """Accessor for datetime related operations."""
         return PolarsSeriesDateTimeNamespace(self)
 
     @property
