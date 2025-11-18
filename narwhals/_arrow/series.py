@@ -536,9 +536,9 @@ class ArrowSeries:
         self: Self,
         n: int | None = None,
         *,
-        fraction: float | None = None,
+        fraction: None | float = None,
         with_replacement: bool = False,
-        seed: int | None = None,
+        seed: None | int = None,
     ) -> Self:
         import numpy as np  # ignore-banned-import
         import pyarrow.compute as pc  # ignore-banned-import()
