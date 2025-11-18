@@ -4095,18 +4095,18 @@ def sum_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
 
 
 class When:
-    def __init__(self, *predicates: IntoExpr | Iterable[IntoExpr]) -> None:
-        self._predicates = flatten([predicates])
+
+    def __init__(self, *predicates: (IntoExpr | Iterable[IntoExpr])) -> None:
+        self._predicates = predicates
 
     def _extract_predicates(self, plx: Any) -> Any:
-        return [extract_compliant(plx, v) for v in self._predicates]
+        return [extract_compliant(plx, pred) for pred in flatten(self._predicates)]
 
     def then(self, value: Any) -> Then:
-        return Then(
-            lambda plx: plx.when(*self._extract_predicates(plx)).then(
-                extract_compliant(plx, value)
-            )
-        )
+        def func(plx: Any) -> Any:
+            predicates = self._extract_predicates(plx)
+            return plx.when(*predicates).then(extract_compliant(plx, value))
+        return Then(func)
 
 
 class Then(Expr):
@@ -4225,7 +4225,7 @@ def all_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
     )
 
 
-def lit(value: Any, dtype: DType | None = None) -> Expr:
+def lit(value: Any, dtype: None | DType = None) -> Expr:
     """
     Return an expression representing a literal value.
 
@@ -4338,7 +4338,7 @@ def any_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
     )
 
 
-def mean_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
+def mean_horizontal(*exprs: (IntoExpr | Iterable[IntoExpr])) ->Expr:
     """
     Compute the mean of all values horizontally across columns.
 
