@@ -110,7 +110,8 @@ class ArrowNamespace:
             *column_names, backend_version=self._backend_version
         )
 
-    def nth(self, *column_indices: int) -> ArrowExpr:
+    def nth(self, *column_indices: int) ->ArrowExpr:
+        """Select columns by their integer indices."""
         from narwhals._arrow.expr import ArrowExpr
 
         return ArrowExpr.from_column_indices(
