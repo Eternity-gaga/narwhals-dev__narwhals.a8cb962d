@@ -1492,7 +1492,7 @@ class Expr:
         return self.__class__(lambda plx: self._call(plx).is_first_distinct())
 
     def is_last_distinct(self) -> Self:
-        r"""Return a boolean mask indicating the last occurrence of each distinct value.
+        """Return a boolean mask indicating the last occurrence of each distinct value.
 
         Examples:
             >>> import narwhals as nw
@@ -4111,6 +4111,11 @@ class When:
 
 class Then(Expr):
     def __init__(self, call: Callable[[Any], Any]) -> None:
+        """Initialize a Then expression with a callable function.
+    
+        Args:
+            call: A callable that takes a namespace object and returns an expression.
+        """
         self._call = call
 
     def otherwise(self, value: Any) -> Expr:
