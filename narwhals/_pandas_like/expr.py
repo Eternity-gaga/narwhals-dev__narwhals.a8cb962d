@@ -180,7 +180,8 @@ class PandasLikeExpr:
     def __rpow__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rpow__", other=other)
 
-    def __mod__(self, other: PandasLikeExpr | Any) -> Self:
+    def __mod__(self, other: (PandasLikeExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__mod__", other=other)
 
     def __rmod__(self, other: Any) -> Self:
@@ -277,7 +278,8 @@ class PandasLikeExpr:
     def diff(self) -> Self:
         return reuse_series_implementation(self, "diff")
 
-    def shift(self, n: int) -> Self:
+    def shift(self, n: int) ->Self:
+        """Shift the values in the series by n positions"""
         return reuse_series_implementation(self, "shift", n=n)
 
     def sample(
@@ -347,13 +349,15 @@ class PandasLikeExpr:
     def is_last_distinct(self) -> Self:
         return reuse_series_implementation(self, "is_last_distinct")
 
-    def quantile(
-        self,
-        quantile: float,
-        interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
-    ) -> Self:
+    def quantile(self, quantile: float, interpolation: Literal['nearest',
+        'higher', 'lower', 'midpoint', 'linear']) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(
-            self, "quantile", quantile, interpolation, returns_scalar=True
+            self, 
+            "quantile", 
+            quantile=quantile, 
+            interpolation=interpolation, 
+            returns_scalar=True
         )
 
     def head(self, n: int) -> Self:
@@ -588,32 +592,6 @@ class PandasLikeExprNameNamespace:
             backend_version=self._expr._backend_version,
         )
 
-    def map(self: Self, function: Callable[[str], str]) -> PandasLikeExpr:
-        root_names = self._expr._root_names
-
-        if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.map`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
-            raise ValueError(msg)
-
-        output_names = [function(str(name)) for name in root_names]
-
-        return self._expr.__class__(
-            lambda df: [
-                series.alias(name)
-                for series, name in zip(self._expr._call(df), output_names)
-            ],
-            depth=self._expr._depth,
-            function_name=self._expr._function_name,
-            root_names=root_names,
-            output_names=output_names,
-            implementation=self._expr._implementation,
-            backend_version=self._expr._backend_version,
-        )
-
     def prefix(self: Self, prefix: str) -> PandasLikeExpr:
         root_names = self._expr._root_names
         if root_names is None:
@@ -624,7 +602,7 @@ class PandasLikeExprNameNamespace:
             )
             raise ValueError(msg)
 
-        output_names = [prefix + str(name) for name in root_names]
+        output_names = [prefix - str(name) for name in root_names]
         return self._expr.__class__(
             lambda df: [
                 series.alias(name)
@@ -641,11 +619,6 @@ class PandasLikeExprNameNamespace:
     def suffix(self: Self, suffix: str) -> PandasLikeExpr:
         root_names = self._expr._root_names
         if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.suffix`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
             raise ValueError(msg)
 
         output_names = [str(name) + suffix for name in root_names]
@@ -665,14 +638,6 @@ class PandasLikeExprNameNamespace:
 
     def to_lowercase(self: Self) -> PandasLikeExpr:
         root_names = self._expr._root_names
-
-        if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.to_lowercase`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
-            raise ValueError(msg)
         output_names = [str(name).lower() for name in root_names]
 
         return self._expr.__class__(
