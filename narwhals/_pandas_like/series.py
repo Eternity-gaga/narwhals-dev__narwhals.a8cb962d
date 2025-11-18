@@ -826,9 +826,6 @@ class PandasLikeSeriesDateTimeNamespace:
             result_arr = pc.add(
                 pc.multiply(pc.millisecond(arr), 1000), pc.microsecond(arr)
             )
-            result = native_series.__class__(
-                native_series.array.__class__(result_arr), name=native_series.name
-            )
             return self._pandas_series._from_native_series(result)
 
         return self._pandas_series._from_native_series(
