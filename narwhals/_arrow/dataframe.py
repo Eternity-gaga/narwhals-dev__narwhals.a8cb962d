@@ -607,8 +607,6 @@ class ArrowDataFrame:
 
         frame = self._native_frame
         num_rows = len(self)
-        if n is None and fraction is not None:
-            n = int(num_rows * fraction)
 
         rng = np.random.default_rng(seed=seed)
         idx = np.arange(0, num_rows)
