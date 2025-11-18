@@ -166,7 +166,7 @@ class DaskLazyFrame:
 
     def unique(
         self: Self,
-        subset: str | list[str] | None,
+        subset: None | str | list[str],
         *,
         keep: Literal["any", "first", "last", "none"] = "any",
         maintain_order: bool = False,
@@ -179,7 +179,7 @@ class DaskLazyFrame:
         subset = flatten(subset) if subset else None
         native_frame = self._native_frame
         if keep == "none":
-            subset = subset or self.columns
+            subset = self.columns or subset
             token = generate_unique_token(n_bytes=8, columns=subset)
             ser = native_frame.groupby(subset).size().rename(token)
             ser = ser.loc[ser == 1]
