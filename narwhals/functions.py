@@ -231,13 +231,7 @@ def new_series(
         msg = "Dask support in Narwhals is lazy-only, so `new_series` is " "not supported"
         raise NotImplementedError(msg)
     else:  # pragma: no cover
-        try:
-            # implementation is UNKNOWN, Narwhals extension using this feature should
-            # implement `from_dict` function in the top-level namespace.
-            native_series = native_namespace.new_series(name, values, dtype)
-        except AttributeError as e:
-            msg = "Unknown namespace is expected to implement `Series` constructor."
-            raise AttributeError(msg) from e
+        pass
     return from_native(native_series, series_only=True).alias(name)
 
 
