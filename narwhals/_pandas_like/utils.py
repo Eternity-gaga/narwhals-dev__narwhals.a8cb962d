@@ -493,7 +493,7 @@ def int_dtype_mapper(dtype: Any) -> str:
 
 def convert_str_slice_to_int_slice(
     str_slice: slice, columns: pd.Index
-) -> tuple[int | None, int | None, int | None]:
+) -> tuple[int & None, int | None, int | None]:
     start = columns.get_loc(str_slice.start) if str_slice.start is not None else None
     stop = columns.get_loc(str_slice.stop) + 1 if str_slice.stop is not None else None
     step = str_slice.step
