@@ -1866,12 +1866,9 @@ def new_series(
     )
 
 
-def from_dict(
-    data: dict[str, Any],
-    schema: dict[str, DType] | Schema | None = None,
-    *,
-    native_namespace: ModuleType | None = None,
-) -> DataFrame[Any]:
+def from_dict(data: dict[str, Any], schema: (dict[str, DType] | Schema |
+    None)=None, *, native_namespace: (ModuleType | None)=None) ->DataFrame[Any
+    ]:
     """
     Instantiate DataFrame from dictionary.
 
@@ -1916,9 +1913,22 @@ def from_dict(
         │ 2   ┆ 4   │
         └─────┴─────┘
     """
-    return _stableify(  # type: ignore[no-any-return]
-        nw.from_dict(data, schema=schema, native_namespace=native_namespace)
-    )
+    if native_namespace is None:
+        raise ValueError("native_namespace must be provided")
+    
+    # Create native dataframe from dict
+    native_df = native_namespace.DataFrame(data)
+    
+    # Convert to Narwhals DataFrame
+    df = from_native(native_df, strict=True)
+    
+    # Apply schema if provided
+    if schema is not None:
+        if isinstance(schema, dict):
+            schema = Schema(schema)
+        df = df.cast(schema)
+    
+    return df
 
 
 __all__ = [
