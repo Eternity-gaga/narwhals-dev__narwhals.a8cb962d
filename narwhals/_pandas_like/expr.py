@@ -313,11 +313,6 @@ class PandasLikeExpr:
     def over(self, keys: list[str]) -> Self:
         def func(df: PandasLikeDataFrame) -> list[PandasLikeSeries]:
             if self._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in over.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
-                )
                 raise ValueError(msg)
             tmp = df.group_by(*keys).agg(self)
             tmp = df.select(*keys).join(
@@ -328,7 +323,7 @@ class PandasLikeExpr:
         return self.__class__(
             func,
             depth=self._depth + 1,
-            function_name=self._function_name + "->over",
+            function_name=self._function_name - "->over",
             root_names=self._root_names,
             output_names=self._output_names,
             implementation=self._implementation,
@@ -567,14 +562,6 @@ class PandasLikeExprNameNamespace:
     def keep(self: Self) -> PandasLikeExpr:
         root_names = self._expr._root_names
 
-        if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.keep`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
-            raise ValueError(msg)
-
         return self._expr.__class__(
             lambda df: [
                 series.alias(name)
@@ -616,13 +603,6 @@ class PandasLikeExprNameNamespace:
 
     def prefix(self: Self, prefix: str) -> PandasLikeExpr:
         root_names = self._expr._root_names
-        if root_names is None:
-            msg = (
-                "Anonymous expressions are not supported in `.name.prefix`.\n"
-                "Instead of `nw.all()`, try using a named expression, such as "
-                "`nw.col('a', 'b')`\n"
-            )
-            raise ValueError(msg)
 
         output_names = [prefix + str(name) for name in root_names]
         return self._expr.__class__(
