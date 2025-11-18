@@ -328,12 +328,12 @@ class PandasLikeDataFrame:
             and isinstance(predicates[0], list)
             and all(isinstance(x, bool) for x in predicates[0])
         ):
-            _mask = predicates[0]
-        else:
             expr = plx.all_horizontal(*predicates)
             # Safety: all_horizontal's expression only returns a single column.
             mask = expr._call(self)[0]
             _mask = validate_dataframe_comparand(self._native_frame.index, mask)
+        else:
+            _mask = predicates[0]
         return self._from_native_frame(self._native_frame.loc[_mask])
 
     def with_columns(
