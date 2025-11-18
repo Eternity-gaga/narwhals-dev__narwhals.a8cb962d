@@ -270,7 +270,8 @@ class PolarsSeriesStringNamespace:
 
 
 class PolarsSeriesCatNamespace:
-    def __init__(self, series: PolarsSeries) -> None:
+    def __init__(self, series: PolarsSeries) ->None:
+        """TODO: Implement this function"""
         self._series = series
 
     def __getattr__(self, attr: str) -> Any:
