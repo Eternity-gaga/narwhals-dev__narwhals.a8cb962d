@@ -258,39 +258,35 @@ class ArrowDataFrame:
         )
         return self._from_native_frame(df)
 
-    def with_columns(
-        self,
-        *exprs: IntoArrowExpr,
-        **named_exprs: IntoArrowExpr,
-    ) -> Self:
-        new_columns = evaluate_into_exprs(self, *exprs, **named_exprs)
-        new_column_name_to_new_column_map = {s.name: s for s in new_columns}
-        to_concat = []
-        output_names = []
-        # Make sure to preserve column order
-        length = len(self)
-        for name in self.columns:
-            if name in new_column_name_to_new_column_map:
-                to_concat.append(
-                    validate_dataframe_comparand(
-                        length=length,
-                        other=new_column_name_to_new_column_map.pop(name),
-                        backend_version=self._backend_version,
-                    )
-                )
-            else:
-                to_concat.append(self._native_frame[name])
-            output_names.append(name)
-        for s in new_column_name_to_new_column_map:
-            to_concat.append(
-                validate_dataframe_comparand(
-                    length=length,
-                    other=new_column_name_to_new_column_map[s],
-                    backend_version=self._backend_version,
-                )
-            )
-            output_names.append(s)
-        df = self._native_frame.__class__.from_arrays(to_concat, names=output_names)
+    def with_columns(self, *exprs: IntoArrowExpr, **named_exprs: IntoArrowExpr
+        ) ->Self:
+        """Add or replace columns in the DataFrame."""
+        import pyarrow as pa
+    
+        # Evaluate all expressions to get new series
+        new_series = evaluate_into_exprs(self, *exprs, **named_exprs)
+        if not new_series:
+            return self._from_native_frame(self._native_frame)
+    
+        # Get names of new columns
+        new_names = [s.name for s in new_series]
+    
+        # Get original columns that aren't being replaced
+        original_columns = [
+            (name, col) 
+            for name, col in zip(self.columns, self._native_frame.columns) 
+            if name not in new_names
+        ]
+    
+        # Combine original and new columns
+        all_columns = dict(original_columns)
+        all_columns.update(zip(new_names, broadcast_series(new_series)))
+    
+        # Create new table with combined columns
+        df = pa.Table.from_arrays(
+            list(all_columns.values()),
+            names=list(all_columns.keys()),
+        )
         return self._from_native_frame(df)
 
     def group_by(self, *keys: str) -> ArrowGroupBy:
