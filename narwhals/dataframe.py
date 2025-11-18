@@ -343,7 +343,6 @@ class DataFrame(BaseFrame[FrameT]):
         See [PyCapsule Interface](https://arrow.apache.org/docs/dev/format/CDataInterface/PyCapsuleInterface.html)
         for more.
         """
-        native_frame = self._compliant_frame._native_frame
         if hasattr(native_frame, "__arrow_c_stream__"):
             return native_frame.__arrow_c_stream__(requested_schema=requested_schema)
         try:
