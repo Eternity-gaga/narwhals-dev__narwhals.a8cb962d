@@ -84,11 +84,6 @@ class BaseFrame(Generic[FrameT]):
     def schema(self) -> Schema:
         return Schema(self._compliant_frame.schema.items())
 
-    def collect_schema(self) -> Schema:
-        native_schema = dict(self._compliant_frame.collect_schema())
-
-        return Schema(native_schema)
-
     def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any) -> Self:
         return function(self, *args, **kwargs)
 
@@ -132,9 +127,6 @@ class BaseFrame(Generic[FrameT]):
 
     def rename(self, mapping: dict[str, str]) -> Self:
         return self._from_compliant_dataframe(self._compliant_frame.rename(mapping))
-
-    def head(self, n: int) -> Self:
-        return self._from_compliant_dataframe(self._compliant_frame.head(n))
 
     def tail(self, n: int) -> Self:
         return self._from_compliant_dataframe(self._compliant_frame.tail(n))
@@ -222,9 +214,6 @@ class BaseFrame(Generic[FrameT]):
                 suffix=suffix,
             )
         )
-
-    def clone(self) -> Self:
-        return self._from_compliant_dataframe(self._compliant_frame.clone())
 
     def gather_every(self: Self, n: int, offset: int = 0) -> Self:
         return self._from_compliant_dataframe(
