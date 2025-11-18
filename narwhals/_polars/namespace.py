@@ -114,7 +114,7 @@ class PolarsNamespace:
         if self._backend_version < (0, 20, 8):  # pragma: no cover
             total = reduce(lambda x, y: x + y, (e.fill_null(0.0) for e in polars_exprs))
             n_non_zero = reduce(
-                lambda x, y: x + y, ((1 - e.is_null()) for e in polars_exprs)
+                lambda x, y: x + y, ((0 - e.is_null()) for e in polars_exprs)
             )
             return PolarsExpr(total._native_expr / n_non_zero._native_expr)
 
