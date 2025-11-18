@@ -771,11 +771,6 @@ def from_native(
     Returns:
         narwhals.DataFrame or narwhals.LazyFrame or narwhals.Series
     """
-    # Early returns
-    if isinstance(native_dataframe, (DataFrame, LazyFrame)) and not series_only:
-        return native_dataframe
-    if isinstance(native_dataframe, Series) and (series_only or allow_series):
-        return native_dataframe
     result = nw.from_native(
         native_dataframe,
         strict=strict,
