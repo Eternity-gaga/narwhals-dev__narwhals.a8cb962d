@@ -412,13 +412,11 @@ class ArrowSeries:
             le = pc.less_equal(ser, upper_bound)
             res = pc.and_kleene(gt, le)
         elif closed == "none":
-            gt = pc.greater(ser, lower_bound)
             lt = pc.less(ser, upper_bound)
             res = pc.and_kleene(gt, lt)
         elif closed == "both":
             ge = pc.greater_equal(ser, lower_bound)
             le = pc.less_equal(ser, upper_bound)
-            res = pc.and_kleene(ge, le)
         else:  # pragma: no cover
             raise AssertionError
         return self._from_native_series(res)
