@@ -66,8 +66,6 @@ class PandasLikeDataFrame:
     def __native_namespace__(self) -> Any:
         if self._implementation is Implementation.PANDAS:
             return get_pandas()
-        if self._implementation is Implementation.MODIN:  # pragma: no cover
-            return get_modin()
         if self._implementation is Implementation.CUDF:  # pragma: no cover
             return get_cudf()
         msg = f"Expected pandas/modin/cudf, got: {type(self._implementation)}"  # pragma: no cover
