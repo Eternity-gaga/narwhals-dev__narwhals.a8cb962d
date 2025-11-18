@@ -53,8 +53,6 @@ class PolarsSeries:
         return series
 
     def __getattr__(self, attr: str) -> Any:
-        if attr == "as_py":  # pragma: no cover
-            raise AttributeError
 
         def func(*args: Any, **kwargs: Any) -> Any:
             args, kwargs = extract_args_kwargs(args, kwargs)  # type: ignore[assignment]
