@@ -606,7 +606,6 @@ class ArrowDataFrame:
         import pyarrow.compute as pc  # ignore-banned-import()
 
         frame = self._native_frame
-        num_rows = len(self)
         if n is None and fraction is not None:
             n = int(num_rows * fraction)
 
