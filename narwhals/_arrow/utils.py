@@ -270,12 +270,12 @@ def broadcast_series(series: list[ArrowSeries]) -> list[Any]:
     for s, length in zip(series, lengths):
         s_native = s._native_series
         if is_max_length_gt_1 and length == 1:
+            reshaped.append(s_native)
+        else:
             value = s_native[0]
             if s._backend_version < (13,) and hasattr(value, "as_py"):  # pragma: no cover
                 value = value.as_py()
             reshaped.append(pa.array([value] * max_length, type=s_native.type))
-        else:
-            reshaped.append(s_native)
 
     return reshaped
 
