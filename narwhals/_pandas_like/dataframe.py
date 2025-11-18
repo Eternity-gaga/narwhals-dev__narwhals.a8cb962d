@@ -55,9 +55,6 @@ class PandasLikeDataFrame:
     def __narwhals_dataframe__(self) -> Self:
         return self
 
-    def __narwhals_lazyframe__(self) -> Self:
-        return self
-
     def __narwhals_namespace__(self) -> PandasLikeNamespace:
         from narwhals._pandas_like.namespace import PandasLikeNamespace
 
@@ -242,26 +239,6 @@ class PandasLikeDataFrame:
 
         return self._native_frame.to_dict(orient="records")  # type: ignore[no-any-return]
 
-    def iter_rows(
-        self,
-        *,
-        named: bool = False,
-        buffer_size: int = 512,
-    ) -> Iterator[list[tuple[Any, ...]]] | Iterator[list[dict[str, Any]]]:
-        """
-        NOTE:
-            The param ``buffer_size`` is only here for compatibility with the polars API
-            and has no effect on the output.
-        """
-        if not named:
-            yield from self._native_frame.itertuples(index=False, name=None)
-        else:
-            col_names = self._native_frame.columns
-            yield from (
-                dict(zip(col_names, row))
-                for row in self._native_frame.itertuples(index=False)
-            )  # type: ignore[misc]
-
     @property
     def schema(self) -> dict[str, DType]:
         return {
@@ -271,27 +248,6 @@ class PandasLikeDataFrame:
 
     def collect_schema(self) -> dict[str, DType]:
         return self.schema
-
-    # --- reshape ---
-    def select(
-        self,
-        *exprs: IntoPandasLikeExpr,
-        **named_exprs: IntoPandasLikeExpr,
-    ) -> Self:
-        if exprs and all(isinstance(x, str) for x in exprs) and not named_exprs:
-            # This is a simple slice => fastpath!
-            return self._from_native_frame(self._native_frame.loc[:, list(exprs)])
-        new_series = evaluate_into_exprs(self, *exprs, **named_exprs)
-        if not new_series:
-            # return empty dataframe, like Polars does
-            return self._from_native_frame(self._native_frame.__class__())
-        new_series = broadcast_series(new_series)
-        df = horizontal_concat(
-            new_series,
-            implementation=self._implementation,
-            backend_version=self._backend_version,
-        )
-        return self._from_native_frame(df)
 
     def drop_nulls(self, subset: str | list[str] | None) -> Self:
         if subset is None:
@@ -411,146 +367,6 @@ class PandasLikeDataFrame:
             ascending = [not d for d in descending]
         return self._from_native_frame(df.sort_values(flat_keys, ascending=ascending))
 
-    # --- convert ---
-    def collect(self) -> PandasLikeDataFrame:
-        return PandasLikeDataFrame(
-            self._native_frame,
-            implementation=self._implementation,
-            backend_version=self._backend_version,
-        )
-
-    # --- actions ---
-    def group_by(self, *keys: str) -> PandasLikeGroupBy:
-        from narwhals._pandas_like.group_by import PandasLikeGroupBy
-
-        return PandasLikeGroupBy(
-            self,
-            list(keys),
-        )
-
-    def join(
-        self,
-        other: Self,
-        *,
-        how: Literal["left", "inner", "outer", "cross", "anti", "semi"] = "inner",
-        left_on: str | list[str] | None,
-        right_on: str | list[str] | None,
-        suffix: str,
-    ) -> Self:
-        if isinstance(left_on, str):
-            left_on = [left_on]
-        if isinstance(right_on, str):
-            right_on = [right_on]
-        if how == "cross":
-            if (
-                self._implementation is Implementation.MODIN
-                or self._implementation is Implementation.CUDF
-            ) or (
-                self._implementation is Implementation.PANDAS
-                and self._backend_version < (1, 4)
-            ):
-                key_token = generate_unique_token(
-                    n_bytes=8, columns=[*self.columns, *other.columns]
-                )
-
-                return self._from_native_frame(
-                    self._native_frame.assign(**{key_token: 0})
-                    .merge(
-                        other._native_frame.assign(**{key_token: 0}),
-                        how="inner",
-                        left_on=key_token,
-                        right_on=key_token,
-                        suffixes=("", suffix),
-                    )
-                    .drop(columns=key_token),
-                )
-            else:
-                return self._from_native_frame(
-                    self._native_frame.merge(
-                        other._native_frame,
-                        how="cross",
-                        suffixes=("", suffix),
-                    ),
-                )
-
-        if how == "anti":
-            if self._implementation is Implementation.CUDF:  # pragma: no cover
-                return self._from_native_frame(
-                    self._native_frame.merge(
-                        other._native_frame,
-                        how="leftanti",
-                        left_on=left_on,
-                        right_on=right_on,
-                    )
-                )
-            else:
-                indicator_token = generate_unique_token(
-                    n_bytes=8, columns=[*self.columns, *other.columns]
-                )
-
-                other_native = (
-                    other._native_frame.loc[:, right_on]
-                    .rename(  # rename to avoid creating extra columns in join
-                        columns=dict(zip(right_on, left_on))  # type: ignore[arg-type]
-                    )
-                    .drop_duplicates()
-                )
-                return self._from_native_frame(
-                    self._native_frame.merge(
-                        other_native,
-                        how="outer",
-                        indicator=indicator_token,
-                        left_on=left_on,
-                        right_on=left_on,
-                    )
-                    .loc[lambda t: t[indicator_token] == "left_only"]
-                    .drop(columns=indicator_token)
-                )
-
-        if how == "semi":
-            other_native = (
-                other._native_frame.loc[:, right_on]
-                .rename(  # rename to avoid creating extra columns in join
-                    columns=dict(zip(right_on, left_on))  # type: ignore[arg-type]
-                )
-                .drop_duplicates()  # avoids potential rows duplication from inner join
-            )
-            return self._from_native_frame(
-                self._native_frame.merge(
-                    other_native,
-                    how="inner",
-                    left_on=left_on,
-                    right_on=left_on,
-                )
-            )
-
-        if how == "left":
-            other_native = other._native_frame
-            result_native = self._native_frame.merge(
-                other_native,
-                how="left",
-                left_on=left_on,
-                right_on=right_on,
-                suffixes=("", suffix),
-            )
-            extra = []
-            for left_key, right_key in zip(left_on, right_on):  # type: ignore[arg-type]
-                if right_key != left_key and right_key not in self.columns:
-                    extra.append(right_key)
-                elif right_key != left_key:
-                    extra.append(f"{right_key}{suffix}")
-            return self._from_native_frame(result_native.drop(columns=extra))
-
-        return self._from_native_frame(
-            self._native_frame.merge(
-                other._native_frame,
-                left_on=left_on,
-                right_on=right_on,
-                how=how,
-                suffixes=("", suffix),
-            ),
-        )
-
     def join_asof(
         self,
         other: Self,
@@ -609,10 +425,6 @@ class PandasLikeDataFrame:
     def lazy(self) -> Self:
         return self
 
-    @property
-    def shape(self) -> tuple[int, int]:
-        return self._native_frame.shape  # type: ignore[no-any-return]
-
     def to_dict(self, *, as_series: bool = False) -> dict[str, Any]:
         from narwhals._pandas_like.series import PandasLikeSeries
 
@@ -627,29 +439,6 @@ class PandasLikeDataFrame:
                 for col in self.columns
             }
         return self._native_frame.to_dict(orient="list")  # type: ignore[no-any-return]
-
-    def to_numpy(self, dtype: Any = None, copy: bool | None = None) -> Any:
-        from narwhals._pandas_like.series import PANDAS_TO_NUMPY_DTYPE_MISSING
-
-        if copy is None:
-            # pandas default differs from Polars, but cuDF default is True
-            copy = self._implementation is Implementation.CUDF
-
-        if dtype is not None:
-            return self._native_frame.to_numpy(dtype=dtype, copy=copy)
-
-        # pandas return `object` dtype for nullable dtypes if dtype=None,
-        # so we cast each Series to numpy and let numpy find a common dtype.
-        # If there aren't any dtypes where `to_numpy()` is "broken" (i.e. it
-        # returns Object) then we just call `to_numpy()` on the DataFrame.
-        for col_dtype in self._native_frame.dtypes:
-            if str(col_dtype) in PANDAS_TO_NUMPY_DTYPE_MISSING:
-                import numpy as np  # ignore-banned-import
-
-                return np.hstack(
-                    [self[col].to_numpy(copy=copy)[:, None] for col in self.columns]
-                )
-        return self._native_frame.to_numpy(copy=copy)
 
     def to_pandas(self) -> Any:
         if self._implementation is Implementation.PANDAS:
@@ -714,9 +503,6 @@ class PandasLikeDataFrame:
     def clone(self: Self) -> Self:
         return self._from_native_frame(self._native_frame.copy())
 
-    def gather_every(self: Self, n: int, offset: int = 0) -> Self:
-        return self._from_native_frame(self._native_frame.iloc[offset::n])
-
     def to_arrow(self: Self) -> Any:
         if self._implementation is Implementation.CUDF:  # pragma: no cover
             return self._native_frame.to_arrow(preserve_index=False)
@@ -724,17 +510,3 @@ class PandasLikeDataFrame:
         import pyarrow as pa  # ignore-banned-import()
 
         return pa.Table.from_pandas(self._native_frame)
-
-    def sample(
-        self: Self,
-        n: int | None = None,
-        *,
-        fraction: float | None = None,
-        with_replacement: bool = False,
-        seed: int | None = None,
-    ) -> Self:
-        return self._from_native_frame(
-            self._native_frame.sample(
-                n=n, frac=fraction, replace=with_replacement, random_state=seed
-            )
-        )
