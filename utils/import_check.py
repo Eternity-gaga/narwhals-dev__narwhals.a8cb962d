@@ -19,40 +19,45 @@ BANNED_IMPORTS = {
 
 
 class ImportPandasChecker(ast.NodeVisitor):
-    def __init__(self, file_name: str, lines: list[str]) -> None:
+
+    def __init__(self, file_name: str, lines: list[str]) ->None:
+        """Initialize the checker with file information and state"""
         self.file_name = file_name
         self.lines = lines
         self.found_import = False
 
-    def visit_If(self, node: ast.If) -> None:  # noqa: N802
-        # Check if the condition is `if TYPE_CHECKING`
-        if isinstance(node.test, ast.Name) and node.test.id == "TYPE_CHECKING":
-            # Skip the body of this if statement
-            return
+    def visit_If(self, node: ast.If) ->None:
+        """Visit If nodes (including conditional imports)"""
+        # Continue visiting child nodes
         self.generic_visit(node)
 
-    def visit_Import(self, node: ast.Import) -> None:  # noqa: N802
+    def visit_Import(self, node: ast.Import) ->None:
+        """Check regular import statements for banned imports"""
         for alias in node.names:
-            if (
-                alias.name in BANNED_IMPORTS
-                and "# ignore-banned-import" not in self.lines[node.lineno - 1]
-            ):
-                print(  # noqa: T201
-                    f"{self.file_name}:{node.lineno}:{node.col_offset}: found {alias.name} import"
-                )
+            if alias.name in BANNED_IMPORTS:
                 self.found_import = True
-        self.generic_visit(node)
+                print(
+                    f"Found banned import '{alias.name}' in "
+                    f"{self.file_name}:{node.lineno}"
+                )
 
-    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:  # noqa: N802
-        if (
-            node.module in BANNED_IMPORTS
-            and "# ignore-banned-import" not in self.lines[node.lineno - 1]
-        ):
-            print(  # noqa: T201
-                f"{self.file_name}:{node.lineno}:{node.col_offset}: found {node.module} import"
-            )
+    def visit_ImportFrom(self, node: ast.ImportFrom) ->None:
+        """Check from-import statements for banned imports"""
+        if node.module in BANNED_IMPORTS:
             self.found_import = True
-        self.generic_visit(node)
+            print(
+                f"Found banned import from '{node.module}' in "
+                f"{self.file_name}:{node.lineno}"
+            )
+        elif node.module and any(
+            f"{node.module}.{name.name}" in BANNED_IMPORTS
+            for name in node.names
+        ):
+            self.found_import = True
+            print(
+                f"Found banned import from '{node.module}' in "
+                f"{self.file_name}:{node.lineno}"
+            )
 
 
 def check_import_pandas(filename: str) -> bool:
