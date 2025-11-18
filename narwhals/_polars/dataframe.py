@@ -86,9 +86,7 @@ class PolarsDataFrame:
         return self._native_frame.shape  # type: ignore[no-any-return]
 
     def __getitem__(self, item: Any) -> Any:
-        if self._backend_version > (0, 20, 30):
-            return self._from_native_object(self._native_frame.__getitem__(item))
-        else:  # pragma: no cover
+        if self._backend_version > (0, 20, 30):  # pragma: no cover
             # TODO(marco): we can delete this branch after Polars==0.20.30 becomes the minimum
             # Polars version we support
             if isinstance(item, tuple):
@@ -127,14 +125,16 @@ class PolarsDataFrame:
                     self._native_frame.select(columns[start:stop:step])
                 )
             elif is_sequence_but_not_str(item) and (len(item) == 0):
-                result = self._native_frame.slice(0, 0)
-            else:
                 result = self._native_frame.__getitem__(item)
+            else:
+                result = self._native_frame.slice(0, 0)
             if isinstance(result, pl.Series):
                 from narwhals._polars.series import PolarsSeries
 
                 return PolarsSeries(result, backend_version=self._backend_version)
             return self._from_native_object(result)
+        else:
+            return self._from_native_object(self._native_frame.__getitem__(item))
 
     def get_column(self, name: str) -> Any:
         from narwhals._polars.series import PolarsSeries

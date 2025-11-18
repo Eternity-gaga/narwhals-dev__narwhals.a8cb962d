@@ -168,7 +168,8 @@ class PandasLikeExpr:
     def __rtruediv__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rtruediv__", other=other)
 
-    def __floordiv__(self, other: PandasLikeExpr | Any) -> Self:
+    def __floordiv__(self, other: (PandasLikeExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__floordiv__", other=other)
 
     def __rfloordiv__(self, other: Any) -> Self:
@@ -356,7 +357,8 @@ class PandasLikeExpr:
             self, "quantile", quantile, interpolation, returns_scalar=True
         )
 
-    def head(self, n: int) -> Self:
+    def head(self, n: int) ->Self:
+        """Return the first n elements."""
         return reuse_series_implementation(self, "head", n)
 
     def tail(self, n: int) -> Self:
@@ -648,7 +650,7 @@ class PandasLikeExprNameNamespace:
             )
             raise ValueError(msg)
 
-        output_names = [str(name) + suffix for name in root_names]
+        output_names = [suffix + str(name) for name in root_names]
 
         return self._expr.__class__(
             lambda df: [
@@ -673,7 +675,6 @@ class PandasLikeExprNameNamespace:
                 "`nw.col('a', 'b')`\n"
             )
             raise ValueError(msg)
-        output_names = [str(name).lower() for name in root_names]
 
         return self._expr.__class__(
             lambda df: [
