@@ -136,8 +136,6 @@ class ArrowDataFrame:
         | tuple[slice, str | int]
         | tuple[slice, slice],
     ) -> ArrowSeries | ArrowDataFrame:
-        if isinstance(item, tuple):
-            item = tuple(list(i) if is_sequence_but_not_str(i) else i for i in item)
 
         if isinstance(item, str):
             from narwhals._arrow.series import ArrowSeries
@@ -152,26 +150,12 @@ class ArrowDataFrame:
             and len(item) == 2
             and is_sequence_but_not_str(item[1])
         ):
-            if len(item[1]) == 0:
-                # Return empty dataframe
-                return self._from_native_frame(self._native_frame.slice(0, 0).select([]))
             selected_rows = select_rows(self._native_frame, item[0])
             return self._from_native_frame(selected_rows.select(item[1]))
 
         elif isinstance(item, tuple) and len(item) == 2:
             if isinstance(item[1], slice):
                 columns = self.columns
-                if isinstance(item[1].start, str) or isinstance(item[1].stop, str):
-                    start, stop, step = convert_str_slice_to_int_slice(item[1], columns)
-                    return self._from_native_frame(
-                        self._native_frame.take(item[0]).select(columns[start:stop:step])
-                    )
-                if isinstance(item[1].start, int) or isinstance(item[1].stop, int):
-                    return self._from_native_frame(
-                        self._native_frame.take(item[0]).select(
-                            columns[item[1].start : item[1].stop : item[1].step]
-                        )
-                    )
                 msg = f"Expected slice of integers or strings, got: {type(item[1])}"  # pragma: no cover
                 raise TypeError(msg)  # pragma: no cover
             from narwhals._arrow.series import ArrowSeries
@@ -217,8 +201,6 @@ class ArrowDataFrame:
                 and len(item) > 0
             ):
                 return self._from_native_frame(self._native_frame.select(item))
-            if isinstance(item, Sequence) and len(item) == 0:
-                return self._from_native_frame(self._native_frame.slice(0, 0))
             return self._from_native_frame(self._native_frame.take(item))
 
         else:  # pragma: no cover
