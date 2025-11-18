@@ -216,7 +216,6 @@ def new_series(
             )
 
             dtype = pandas_like_narwhals_to_native_dtype(dtype, None, implementation)
-        native_series = native_namespace.Series(values, name=name, dtype=dtype)
 
     elif implementation is Implementation.PYARROW:
         if dtype:
@@ -225,18 +224,13 @@ def new_series(
             )
 
             dtype = arrow_narwhals_to_native_dtype(dtype)
-        native_series = native_namespace.chunked_array([values], type=dtype)
 
     elif implementation is Implementation.DASK:
-        msg = "Dask support in Narwhals is lazy-only, so `new_series` is " "not supported"
         raise NotImplementedError(msg)
     else:  # pragma: no cover
         try:
-            # implementation is UNKNOWN, Narwhals extension using this feature should
-            # implement `from_dict` function in the top-level namespace.
-            native_series = native_namespace.new_series(name, values, dtype)
+            pass
         except AttributeError as e:
-            msg = "Unknown namespace is expected to implement `Series` constructor."
             raise AttributeError(msg) from e
     return from_native(native_series, series_only=True).alias(name)
 
