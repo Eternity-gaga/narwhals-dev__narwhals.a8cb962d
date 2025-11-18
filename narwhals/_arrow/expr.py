@@ -444,7 +444,8 @@ class ArrowExprDateTimeNamespace:
             self._expr, "dt", "total_microseconds"
         )
 
-    def total_nanoseconds(self: Self) -> ArrowExpr:
+    def total_nanoseconds(self: Self) ->ArrowExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(
             self._expr, "dt", "total_nanoseconds"
         )
