@@ -397,31 +397,54 @@ class ArrowSeries:
 
         return pc.all(self._native_series)  # type: ignore[no-any-return]
 
-    def is_between(
-        self, lower_bound: Any, upper_bound: Any, closed: str = "both"
-    ) -> Self:
-        import pyarrow.compute as pc  # ignore-banned-import()
-
+    def is_between(self, lower_bound: Any, upper_bound: Any, closed: str='both'
+        ) ->Self:
+        """Return a boolean Series indicating whether each element is between the given bounds.
+    
+        Parameters
+        ----------
+        lower_bound : Any
+            The lower bound to compare against.
+        upper_bound : Any
+            The upper bound to compare against.
+        closed : str, optional
+            Which sides of the interval are closed. Possible values are:
+            - 'both' (default): both bounds are inclusive
+            - 'left': only lower bound is inclusive
+            - 'right': only upper bound is inclusive
+            - 'none': neither bound is inclusive
+        """
+        import pyarrow.compute as pc
+        import pyarrow as pa
+    
         ser = self._native_series
-        if closed == "left":
-            ge = pc.greater_equal(ser, lower_bound)
-            lt = pc.less(ser, upper_bound)
-            res = pc.and_kleene(ge, lt)
-        elif closed == "right":
-            gt = pc.greater(ser, lower_bound)
-            le = pc.less_equal(ser, upper_bound)
-            res = pc.and_kleene(gt, le)
-        elif closed == "none":
-            gt = pc.greater(ser, lower_bound)
-            lt = pc.less(ser, upper_bound)
-            res = pc.and_kleene(gt, lt)
-        elif closed == "both":
-            ge = pc.greater_equal(ser, lower_bound)
-            le = pc.less_equal(ser, upper_bound)
-            res = pc.and_kleene(ge, le)
-        else:  # pragma: no cover
-            raise AssertionError
-        return self._from_native_series(res)
+        lower_bound = validate_column_comparand(lower_bound)
+        upper_bound = validate_column_comparand(upper_bound)
+    
+        if closed == 'both':
+            mask = pc.and_kleene(
+                pc.greater_equal(ser, lower_bound),
+                pc.less_equal(ser, upper_bound)
+            )
+        elif closed == 'left':
+            mask = pc.and_kleene(
+                pc.greater_equal(ser, lower_bound),
+                pc.less(ser, upper_bound)
+            )
+        elif closed == 'right':
+            mask = pc.and_kleene(
+                pc.greater(ser, lower_bound),
+                pc.less_equal(ser, upper_bound)
+            )
+        elif closed == 'none':
+            mask = pc.and_kleene(
+                pc.greater(ser, lower_bound),
+                pc.less(ser, upper_bound)
+            )
+        else:
+            raise ValueError(f"Invalid closed value: {closed}. Expected one of: 'both', 'left', 'right', 'none'")
+    
+        return self._from_native_series(mask)
 
     def is_empty(self) -> bool:
         return len(self) == 0
