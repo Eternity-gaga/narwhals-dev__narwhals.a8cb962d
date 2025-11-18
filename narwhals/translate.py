@@ -236,19 +236,16 @@ def from_native(
 
 
 @overload
-def from_native(
-    native_object: Any,
-    *,
-    strict: Literal[True] = ...,
-    eager_only: None = ...,
-    eager_or_interchange_only: None = ...,
-    series_only: None = ...,
-    allow_series: Literal[True],
-) -> DataFrame[Any] | LazyFrame[Any] | Series:
+def from_native(native_object: Any, *, strict: Literal[True]=...,
+    eager_only: None=..., eager_or_interchange_only: None=..., series_only:
+    None=..., allow_series: Literal[True]) ->(DataFrame[Any] | LazyFrame[
+    Any] | Series):
     """
     from_native(df, strict=True, allow_series=True)
     from_native(df, allow_series=True)
     """
+    """TODO: Implement this function"""
+    pass
 
 
 @overload
