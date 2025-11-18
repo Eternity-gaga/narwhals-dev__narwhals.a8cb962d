@@ -180,7 +180,8 @@ class PandasLikeExpr:
     def __rpow__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__rpow__", other=other)
 
-    def __mod__(self, other: PandasLikeExpr | Any) -> Self:
+    def __mod__(self, other: (PandasLikeExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__mod__", other=other)
 
     def __rmod__(self, other: Any) -> Self:
@@ -327,7 +328,7 @@ class PandasLikeExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=1 + self._depth,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,

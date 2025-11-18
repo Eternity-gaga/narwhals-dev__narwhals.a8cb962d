@@ -118,10 +118,7 @@ class Expr:
         """
         return function(self, *args, **kwargs)
 
-    def cast(
-        self,
-        dtype: Any,
-    ) -> Self:
+    def cast(self, dtype: Any) ->Self:
         """
         Redefine an object's data type.
 
@@ -163,9 +160,7 @@ class Expr:
             │ 3.0 ┆ 8   │
             └─────┴─────┘
         """
-        return self.__class__(
-            lambda plx: self._call(plx).cast(dtype),
-        )
+        return self.__class__(lambda plx: self._call(plx).cast(dtype))
 
     # --- binary ---
     def __eq__(self, other: object) -> Self:  # type: ignore[override]
