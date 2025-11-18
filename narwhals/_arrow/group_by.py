@@ -101,10 +101,6 @@ def agg_arrow(
     import pyarrow.compute as pc  # ignore-banned-import()
 
     all_simple_aggs = True
-    for expr in exprs:
-        if not is_simple_aggregation(expr):
-            all_simple_aggs = False
-            break
 
     if all_simple_aggs:
         # Mapping from output name to
