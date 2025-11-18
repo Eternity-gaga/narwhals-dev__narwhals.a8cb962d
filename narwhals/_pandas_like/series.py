@@ -158,8 +158,9 @@ class PandasLikeSeries:
         return self.shape[0]
 
     @property
-    def name(self) -> str:
-        return self._name  # type: ignore[no-any-return]
+    def name(self) ->str:
+        """TODO: Implement this function"""
+        pass
 
     @property
     def shape(self) -> tuple[int]:
