@@ -816,7 +816,6 @@ class DataFrame(BaseFrame[FrameT]):
             return self._from_compliant_dataframe(self._compliant_frame[item])
 
         else:
-            msg = f"Expected str or slice, got: {type(item)}"
             raise TypeError(msg)
 
     def __contains__(self, key: str) -> bool:
