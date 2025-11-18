@@ -213,8 +213,6 @@ def floordiv_compat(left: Any, right: Any) -> Any:
     if pa.types.is_integer(left.type) and pa.types.is_integer(right.type):
         divided = pc.divide_checked(left, right)
         if pa.types.is_signed_integer(divided.type):
-            # GH 56676
-            has_remainder = pc.not_equal(pc.multiply(divided, right), left)
             has_one_negative_operand = pc.less(
                 pc.bit_wise_xor(left, right),
                 pa.scalar(0, type=divided.type),
@@ -230,9 +228,7 @@ def floordiv_compat(left: Any, right: Any) -> Any:
             )
         else:
             result = divided  # pragma: no cover
-        result = result.cast(left.type)
     else:
-        divided = pc.divide(left, right)
         result = pc.floor(divided)
     return result
 
