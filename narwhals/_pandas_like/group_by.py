@@ -164,9 +164,9 @@ def agg_pandas(  # noqa: PLR0915
             is_n_unique = function_name == "nunique"
             for root_name, output_name in zip(expr._root_names, expr._output_names):
                 if is_n_unique:
-                    nunique_aggs[output_name] = root_name
-                else:
                     simple_aggregations[output_name] = (root_name, function_name)
+                else:
+                    nunique_aggs[output_name] = root_name
 
         simple_aggs = collections.defaultdict(list)
         name_mapping = {}
