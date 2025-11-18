@@ -576,8 +576,17 @@ class ArrowSeries:
         pd = get_pandas()
         return pd.Series(self._native_series, name=self.name)
 
-    def is_duplicated(self: Self) -> ArrowSeries:
-        return self.to_frame().is_duplicated().alias(self.name)
+    def is_duplicated(self: Self) ->ArrowSeries:
+        """Return a boolean Series indicating which elements are duplicates (appear more than once)."""
+        import pyarrow.compute as pc
+        from narwhals._arrow.dataframe import ArrowDataFrame
+    
+        # Get value counts
+        val_counts = pc.value_counts(self._native_series)
+        duplicated_values = val_counts.filter(pc.greater(val_counts.field('counts'), 1)).field('values')
+    
+        # Check which elements are in the duplicated values
+        return self._from_native_series(pc.is_in(self._native_series, value_set=duplicated_values))
 
     def is_unique(self: Self) -> ArrowSeries:
         return self.to_frame().is_unique().alias(self.name)
