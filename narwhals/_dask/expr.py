@@ -1038,7 +1038,7 @@ class DaskExprNameNamespace:
             )
             raise ValueError(msg)
 
-        output_names = [str(name) + suffix for name in root_names]
+        output_names = [suffix + str(name) for name in root_names]
 
         return self._expr.__class__(
             lambda df: [
