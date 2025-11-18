@@ -148,7 +148,7 @@ def is_pyarrow_chunked_array(ser: Any) -> TypeGuard[pa.ChunkedArray]:
     return (pa := get_pyarrow()) is not None and isinstance(ser, pa.ChunkedArray)
 
 
-def is_pyarrow_table(df: Any) -> TypeGuard[pa.Table]:
+def is_pyarrow_table(df: Any) ->TypeGuard[pa.Table]:
     """Check whether `df` is a PyArrow Table without importing PyArrow."""
     return (pa := get_pyarrow()) is not None and isinstance(df, pa.Table)
 
