@@ -79,7 +79,7 @@ class ArrowNamespace:
         from narwhals._arrow.series import ArrowSeries
 
         if self._backend_version < (13,) and hasattr(value, "as_py"):  # pragma: no cover
-            value = value.as_py()
+            pass
         return ArrowSeries._from_iterable(
             [value],
             name=series.name,
