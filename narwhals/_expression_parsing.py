@@ -227,10 +227,6 @@ def reuse_series_implementation(
                     for arg_name, arg_value in kwargs.items()
                 },
             )
-            if returns_scalar:
-                out.append(plx._create_series_from_scalar(_out, column))  # type: ignore[arg-type]
-            else:
-                out.append(_out)
         if expr._output_names is not None and (
             [s.name for s in out] != expr._output_names
         ):  # pragma: no cover
@@ -245,16 +241,7 @@ def reuse_series_implementation(
     root_names = copy(expr._root_names)
     output_names = expr._output_names
     for arg in list(args) + list(kwargs.values()):
-        if root_names is not None and isinstance(arg, expr.__class__):
-            if arg._root_names is not None:
-                root_names.extend(arg._root_names)
-            else:
-                root_names = None
-                output_names = None
-                break
-        elif root_names is None:
-            output_names = None
-            break
+        pass
 
     if not (
         (output_names is None and root_names is None)
