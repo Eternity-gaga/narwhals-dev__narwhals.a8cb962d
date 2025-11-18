@@ -134,22 +134,8 @@ class DaskLazyFrame:
         plx = self.__narwhals_namespace__()
         return self.filter(~plx.any_horizontal(plx.col(*subset).is_null()))
 
-    @property
-    def schema(self) -> dict[str, DType]:
-        return {
-            col: translate_dtype(self._native_frame.loc[:, col])
-            for col in self._native_frame.columns
-        }
-
     def collect_schema(self) -> dict[str, DType]:
         return self.schema
-
-    def drop(self: Self, columns: list[str], strict: bool) -> Self:  # noqa: FBT001
-        to_drop = parse_columns_to_drop(
-            compliant_frame=self, columns=columns, strict=strict
-        )
-
-        return self._from_native_frame(self._native_frame.drop(columns=to_drop))
 
     def with_row_index(self: Self, name: str) -> Self:
         # Implementation is based on the following StackOverflow reply:
@@ -329,11 +315,6 @@ class DaskLazyFrame:
             ),
         )
 
-    def group_by(self, *by: str) -> DaskLazyGroupBy:
-        from narwhals._dask.group_by import DaskLazyGroupBy
-
-        return DaskLazyGroupBy(self, list(by))
-
     def tail(self: Self, n: int) -> Self:
         native_frame = self._native_frame
         n_partitions = native_frame.npartitions
@@ -343,15 +324,3 @@ class DaskLazyFrame:
         else:
             msg = "`LazyFrame.tail` is not supported for Dask backend with multiple partitions."
             raise NotImplementedError(msg)
-
-    def gather_every(self: Self, n: int, offset: int) -> Self:
-        row_index_token = generate_unique_token(n_bytes=8, columns=self.columns)
-        pln = self.__narwhals_namespace__()
-        return (
-            self.with_row_index(name=row_index_token)
-            .filter(
-                pln.col(row_index_token) >= offset,  # type: ignore[operator]
-                (pln.col(row_index_token) - offset) % n == 0,  # type: ignore[arg-type]
-            )
-            .drop([row_index_token], strict=False)
-        )
