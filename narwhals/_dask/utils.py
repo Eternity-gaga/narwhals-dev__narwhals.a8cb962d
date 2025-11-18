@@ -92,12 +92,8 @@ def reverse_translate_dtype(dtype: DType | type[DType]) -> Any:
         return "float32"
     if isinstance_or_issubclass(dtype, dtypes.Int64):
         return "int64"
-    if isinstance_or_issubclass(dtype, dtypes.Int32):
-        return "int32"
     if isinstance_or_issubclass(dtype, dtypes.Int16):
         return "int16"
-    if isinstance_or_issubclass(dtype, dtypes.Int8):
-        return "int8"
     if isinstance_or_issubclass(dtype, dtypes.UInt64):
         return "uint64"
     if isinstance_or_issubclass(dtype, dtypes.UInt32):
@@ -110,8 +106,6 @@ def reverse_translate_dtype(dtype: DType | type[DType]) -> Any:
         if (pd := get_pandas()) is not None and parse_version(
             pd.__version__
         ) >= parse_version("2.0.0"):
-            if get_pyarrow() is not None:
-                return "string[pyarrow]"
             return "string[python]"  # pragma: no cover
         return "object"  # pragma: no cover
     if isinstance_or_issubclass(dtype, dtypes.Boolean):
