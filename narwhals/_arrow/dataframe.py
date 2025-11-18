@@ -95,12 +95,9 @@ class ArrowDataFrame:
             for i in range(0, num_rows, buffer_size):
                 yield from df[i : i + buffer_size].to_pylist()
 
-    def get_column(self, name: str) -> ArrowSeries:
+    def get_column(self, name: str) ->ArrowSeries:
+        """TODO: Implement this function"""
         from narwhals._arrow.series import ArrowSeries
-
-        if not isinstance(name, str):
-            msg = f"Expected str, got: {type(name)}"
-            raise TypeError(msg)
 
         return ArrowSeries(
             self._native_frame[name],
