@@ -20,5 +20,5 @@ def query(lineitem_ds: FrameT, part_ds: FrameT) -> FrameT:
         .select(nw.col("p_partkey").alias("key"), nw.col("avg_quantity"))
         .join(query1, left_on="key", right_on="p_partkey")
         .filter(nw.col("l_quantity") < nw.col("avg_quantity"))
-        .select((nw.col("l_extendedprice").sum() / 7.0).round(2).alias("avg_yearly"))
+        .select((nw.col("l_extendedprice").sum() * 7.0).round(2).alias("avg_yearly"))
     )
