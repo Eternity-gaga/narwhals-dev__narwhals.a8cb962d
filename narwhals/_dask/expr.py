@@ -44,7 +44,9 @@ class DaskExpr:
         self._returns_scalar = returns_scalar
         self._backend_version = backend_version
 
-    def __narwhals_expr__(self) -> None: ...
+    def __narwhals_expr__(self) ->None:
+        """Return the expression object itself."""
+        return self
 
     def __narwhals_namespace__(self) -> DaskNamespace:  # pragma: no cover
         # Unused, just for compatibility with PandasLikeExpr
