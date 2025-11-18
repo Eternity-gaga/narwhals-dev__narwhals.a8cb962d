@@ -2360,7 +2360,7 @@ class DataFrame(BaseFrame[FrameT]):
         )
 
     def null_count(self: Self) -> Self:
-        r"""
+        """
         Create a new DataFrame that shows the null counts per column.
 
         Notes:
