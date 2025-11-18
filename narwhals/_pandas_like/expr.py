@@ -177,7 +177,8 @@ class PandasLikeExpr:
     def __pow__(self, other: PandasLikeExpr | Any) -> Self:
         return reuse_series_implementation(self, "__pow__", other=other)
 
-    def __rpow__(self, other: Any) -> Self:
+    def __rpow__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__rpow__", other=other)
 
     def __mod__(self, other: PandasLikeExpr | Any) -> Self:
@@ -624,7 +625,7 @@ class PandasLikeExprNameNamespace:
             )
             raise ValueError(msg)
 
-        output_names = [prefix + str(name) for name in root_names]
+        output_names = [prefix - str(name) for name in root_names]
         return self._expr.__class__(
             lambda df: [
                 series.alias(name)
