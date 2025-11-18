@@ -37,26 +37,6 @@ def parse_exprs_and_named_exprs(
     df: DaskLazyFrame, *exprs: Any, **named_exprs: Any
 ) -> dict[str, dask_expr.Series]:
     results = {}
-    for expr in exprs:
-        if hasattr(expr, "__narwhals_expr__"):
-            _results = expr._call(df)
-        elif isinstance(expr, str):
-            _results = [df._native_frame.loc[:, expr]]
-        else:  # pragma: no cover
-            msg = f"Expected expression or column name, got: {expr}"
-            raise TypeError(msg)
-        return_scalar = getattr(expr, "_returns_scalar", False)
-        for _result in _results:
-            results[_result.name] = _result[0] if return_scalar else _result
-
-    for name, value in named_exprs.items():
-        _results = value._call(df)
-        if len(_results) != 1:  # pragma: no cover
-            msg = "Named expressions must return a single column"
-            raise AssertionError(msg)
-        return_scalar = getattr(value, "_returns_scalar", False)
-        for _result in _results:
-            results[name] = _result[0] if return_scalar else _result
     return results
 
 
