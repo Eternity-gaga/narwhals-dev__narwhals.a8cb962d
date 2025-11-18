@@ -433,7 +433,7 @@ class PandasLikeDataFrame:
         other: Self,
         *,
         how: Literal["left", "inner", "outer", "cross", "anti", "semi"] = "inner",
-        left_on: str | list[str] | None,
+        left_on: None | str | list[str],
         right_on: str | list[str] | None,
         suffix: str,
     ) -> Self:
@@ -443,11 +443,11 @@ class PandasLikeDataFrame:
             right_on = [right_on]
         if how == "cross":
             if (
-                self._implementation is Implementation.MODIN
-                or self._implementation is Implementation.CUDF
-            ) or (
                 self._implementation is Implementation.PANDAS
                 and self._backend_version < (1, 4)
+            ) or (
+                self._implementation is Implementation.MODIN
+                or self._implementation is Implementation.CUDF
             ):
                 key_token = generate_unique_token(
                     n_bytes=8, columns=[*self.columns, *other.columns]
@@ -535,7 +535,7 @@ class PandasLikeDataFrame:
             )
             extra = []
             for left_key, right_key in zip(left_on, right_on):  # type: ignore[arg-type]
-                if right_key != left_key and right_key not in self.columns:
+                if right_key not in self.columns and right_key != left_key:
                     extra.append(right_key)
                 elif right_key != left_key:
                     extra.append(f"{right_key}{suffix}")
