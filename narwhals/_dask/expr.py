@@ -71,27 +71,6 @@ class DaskExpr:
             backend_version=backend_version,
         )
 
-    @classmethod
-    def from_column_indices(
-        cls: type[Self],
-        *column_indices: int,
-        backend_version: tuple[int, ...],
-    ) -> Self:
-        def func(df: DaskLazyFrame) -> list[dask_expr.Series]:
-            return [
-                df._native_frame.iloc[:, column_index] for column_index in column_indices
-            ]
-
-        return cls(
-            func,
-            depth=0,
-            function_name="nth",
-            root_names=None,
-            output_names=None,
-            returns_scalar=False,
-            backend_version=backend_version,
-        )
-
     def _from_call(
         self,
         # First argument to `call` should be `dask_expr.Series`
@@ -244,14 +223,6 @@ class DaskExpr:
             returns_scalar=False,
         )
 
-    def __pow__(self, other: Any) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.__pow__(other),
-            "__pow__",
-            other,
-            returns_scalar=False,
-        )
-
     def __rpow__(self, other: Any) -> Self:
         return self._from_call(
             lambda _input, other: _input.__rpow__(other),
@@ -312,14 +283,6 @@ class DaskExpr:
         return self._from_call(
             lambda _input, other: _input.__le__(other),
             "__le__",
-            other,
-            returns_scalar=False,
-        )
-
-    def __lt__(self, other: DaskExpr) -> Self:
-        return self._from_call(
-            lambda _input, other: _input.__lt__(other),
-            "__lt__",
             other,
             returns_scalar=False,
         )
@@ -514,13 +477,6 @@ class DaskExpr:
             returns_scalar=False,
         )
 
-    def diff(self: Self) -> Self:
-        return self._from_call(
-            lambda _input: _input.diff(),
-            "diff",
-            returns_scalar=False,
-        )
-
     def n_unique(self: Self) -> Self:
         return self._from_call(
             lambda _input: _input.nunique(dropna=False),
@@ -594,19 +550,6 @@ class DaskExpr:
         return self._from_call(
             func,
             "is_last_distinct",
-            returns_scalar=False,
-        )
-
-    def is_duplicated(self: Self) -> Self:
-        def func(_input: dask_expr.Series) -> dask_expr.Series:
-            _name = _input.name
-            return (
-                _input.to_frame().groupby(_name).transform("size", meta=(_name, int)) > 1
-            )
-
-        return self._from_call(
-            func,
-            "is_duplicated",
             returns_scalar=False,
         )
 
