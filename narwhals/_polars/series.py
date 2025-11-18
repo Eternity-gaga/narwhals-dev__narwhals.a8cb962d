@@ -45,10 +45,6 @@ class PolarsSeries:
         pl = get_polars()
         if isinstance(series, pl.Series):
             return self._from_native_series(series)
-        if isinstance(series, pl.DataFrame):
-            from narwhals._polars.dataframe import PolarsDataFrame
-
-            return PolarsDataFrame(series, backend_version=self._backend_version)
         # scalar
         return series
 
